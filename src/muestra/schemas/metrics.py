@@ -217,7 +217,7 @@ class SidechainCheck(ContractModel):
 
 
 class LowEndMasking(ContractModel):
-    """Who owns the low end (the "el bombo se come al sample" alarm).
+    """Who owns the low end (the "the kick swallows the sample" alarm).
 
     ``energy_db`` maps each track id to its mean energy (dB) inside
     ``band_hz``; ``dominant_track`` is the loudest there. Track roles
@@ -573,7 +573,7 @@ class AlarmLocation(ContractModel):
 class Alarm(ContractModel):
     """A computed heads-up for the agent ("metrics are alarms").
 
-    ``message`` is a one-line explanation in Spanish, in musical terms;
+    ``message`` is a one-line explanation in English, in musical terms;
     ``fix`` a concrete suggested song.yaml change. ``error`` = problem.
     """
 
@@ -620,7 +620,7 @@ class Metrics(ContractModel):
     )
     summary: str = Field(
         default="",
-        description="Compact Spanish summary (a handful of lines) for inline "
+        description="Compact English summary (a handful of lines) for inline "
         "display in the render tool result; details live in the other fields.",
     )
     skipped: list[str] = Field(
@@ -672,4 +672,4 @@ class MetricsDelta(ContractModel):
     alarms_fixed: list[AlarmRef] = Field(default_factory=list)
     alarms_introduced: list[AlarmRef] = Field(default_factory=list)
     alarms_kept: list[AlarmRef] = Field(default_factory=list)
-    notes: list[str] = Field(default_factory=list, description="Short Spanish notes.")
+    notes: list[str] = Field(default_factory=list, description="Short English notes.")

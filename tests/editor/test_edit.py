@@ -127,7 +127,7 @@ def test_hit_ops_edit_exactly_one_hit(editor_project):
     from muestra.project import load_song
 
     data = ok(editor_project, CASES["remove_hit"])
-    assert data["changes"] == ["Saqué el bombo de la batería del tercer tiempo del compás 7"]
+    assert data["changes"] == ["Removed the kick on the drums from the third beat of bar 7"]
     song = load_song(editor_project)
     hits = [h for h in pattern_hits(song, song.tracks[1]) if h.lane == "kick"]
     assert len(hits) == 63
@@ -154,15 +154,15 @@ def test_atomic_all_or_nothing(editor_project):
     )
     assert not r.ok
     assert r.errors[0].code == "edit_rejected"
-    assert "inválida" in r.errors[0].message
+    assert "invalid" in r.errors[0].message
     assert any(e.code == "clip_overrun" for e in r.errors)
     assert editor_project.song_path.read_bytes() == before
 
 
-def test_bad_path_is_a_spanish_error(editor_project):
+def test_bad_path_is_a_readable_error(editor_project):
     r = edit(editor_project, [{"op": "set", "path": "tracks.nope.gain_db", "value": 1}])
     assert not r.ok and r.errors[0].code == "invalid_path"
-    assert "«nope»" in r.errors[0].message
+    assert "'nope'" in r.errors[0].message
 
 
 def test_conflict_when_the_agent_changed_the_same_element(editor_project):
@@ -207,9 +207,9 @@ def test_revert_to_version_writes_its_exact_bytes(versioned_project):
     ok(project, CASES["move_clip"])
     state = run_tool("song.state", {"project": str(project.root)}).data
     assert state["dirty"] and state["base_version"] == "v001"
-    assert state["summary"].startswith("Edición manual: ")
-    assert "saqué el bombo de la batería del tercer tiempo del compás 7" in state["summary"]
-    assert "moví el clip del chop c1 del compás 1 al 3" in state["summary"]
+    assert state["summary"].startswith("Manual edit: ")
+    assert "removed the kick on the drums from the third beat of bar 7" in state["summary"]
+    assert "moved the clip of chop c1 from bar 1 to 3" in state["summary"]
     data = ok(project, [{"op": "revert_to", "version": "v001"}])
     assert project.song_path.read_bytes() == v1_bytes
     state = run_tool("song.state", {"project": str(project.root)}).data

@@ -88,7 +88,7 @@ export function commentCounts(events: FeedbackEvent[]): Record<VersionId, number
 
 /**
  * The agent reads feedback before each iteration (spec 9), so an event is
- * "pendiente de leer por el agente" until a version created after it exists.
+ * "not read by the agent yet" until a version created after it exists.
  */
 export function isPending(e: FeedbackEvent, newestVersionTs: number): boolean {
   const t = Date.parse(e.ts);
@@ -124,33 +124,33 @@ export function loudnessOffsets(lufs: Record<VersionId, number | null | undefine
 // ------------------------------------------------------------ readable diff
 
 const PARAM_NAMES: Record<string, string> = {
-  cutoff_hz: "corte",
-  gain_db: "volumen",
-  pan: "paneo",
-  pitch_semitones: "afinación",
-  steps: "patrón",
+  cutoff_hz: "cutoff",
+  gain_db: "volume",
+  pan: "pan",
+  pitch_semitones: "pitch",
+  steps: "pattern",
   bpm: "tempo",
-  key: "tonalidad",
-  length_bars: "largo",
-  depth: "profundidad",
+  key: "key",
+  length_bars: "length",
+  depth: "depth",
   release_ms: "release",
-  attack_ms: "ataque",
-  drive_db: "saturación",
-  mix: "mezcla",
+  attack_ms: "attack",
+  drive_db: "saturation",
+  mix: "mix",
   ratio: "ratio",
-  threshold_db: "umbral",
-  ceiling_db: "techo",
-  target_lufs: "loudness objetivo",
-  start_downbeat: "downbeat de inicio",
-  start_offset_beats: "corrimiento",
-  length_beats: "largo",
-  mode: "modo",
+  threshold_db: "threshold",
+  ceiling_db: "ceiling",
+  target_lufs: "target loudness",
+  start_downbeat: "start downbeat",
+  start_offset_beats: "offset",
+  length_beats: "length",
+  mode: "mode",
   swing: "swing",
   fade_ms: "fade",
-  wet_level: "nivel húmedo",
-  room_size: "tamaño de sala",
-  time_beats: "tiempo",
-  feedback: "realimentación",
+  wet_level: "wet level",
+  room_size: "room size",
+  time_beats: "time",
+  feedback: "feedback",
 };
 
 const UNITS: [RegExp, string][] = [
@@ -171,11 +171,11 @@ function unitFor(param: string): string {
 function fmtVal(v: unknown, unit: string): string {
   if (v == null) return "—";
   if (typeof v === "number") {
-    const s = Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("es-AR") : String(Math.round(v * 100) / 100);
+    const s = Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : String(Math.round(v * 100) / 100);
     return s + unit;
   }
   if (typeof v === "string") return v.length > 40 ? `“${v.slice(0, 38)}…”` : `“${v}”`;
-  if (typeof v === "boolean") return v ? "sí" : "no";
+  if (typeof v === "boolean") return v ? "yes" : "no";
   if (typeof v === "object") {
     const o = v as Record<string, unknown>;
     if (typeof o.type === "string") return `${o.type}${o.id ? ` (${String(o.id)})` : ""}`;
@@ -192,32 +192,32 @@ export interface ReadableDiff {
   kind: "added" | "removed" | "changed";
 }
 
-/** Turn an ID-based diff path (contracts.md R10) into Spanish words. */
+/** Turn an ID-based diff path (contracts.md R10) into plain words. */
 export function readableDiff(d: DiffEntry): ReadableDiff {
   const parts = d.path.split(".");
   const last = parts[parts.length - 1] ?? d.path;
   const lastName = last.replace(/\[\d+\]$/, "");
   let where: string;
   if (parts[0] === "tracks" && parts.length >= 2) {
-    where = `pista ${parts[1].replace(/\[\d+\]$/, "")}`;
+    where = `track ${parts[1].replace(/\[\d+\]$/, "")}`;
     const fxIdx = parts.indexOf("fx");
-    if (fxIdx > 0 && parts[fxIdx + 1]) where += ` · efecto ${parts[fxIdx + 1]}`;
+    if (fxIdx > 0 && parts[fxIdx + 1]) where += ` · effect ${parts[fxIdx + 1]}`;
     const lanesIdx = parts.indexOf("lanes");
     if (lanesIdx > 0 && parts[lanesIdx + 1]) where += ` · ${parts[lanesIdx + 1]}`;
     const clip = /clips\[(\d+)\]/.exec(d.path);
     if (clip) where += ` · clip ${Number(clip[1]) + 1}`;
-    if (/\.fx\[\d+\]$/.test(d.path)) where += ` · efecto ${Number(/\[(\d+)\]$/.exec(d.path)![1]) + 1}`;
+    if (/\.fx\[\d+\]$/.test(d.path)) where += ` · effect ${Number(/\[(\d+)\]$/.exec(d.path)![1]) + 1}`;
   } else if (parts[0] === "chops" && parts[1]) {
     where = `chop ${parts[1]}`;
   } else if (parts[0] === "master") {
     where = "master";
     const fx = /fx\[(\d+)\]/.exec(d.path);
-    if (fx) where += ` · efecto ${Number(fx[1]) + 1}`;
-    else if (parts[1] === "fx" && parts[2]) where += ` · efecto ${parts[2]}`;
+    if (fx) where += ` · effect ${Number(fx[1]) + 1}`;
+    else if (parts[1] === "fx" && parts[2]) where += ` · effect ${parts[2]}`;
   } else if (parts[0] === "meta") {
-    where = "canción";
+    where = "song";
   } else if (parts[0] === "automation") {
-    where = "automatización";
+    where = "automation";
   } else {
     where = parts.slice(0, -1).join(" · ");
   }
@@ -228,23 +228,23 @@ export function readableDiff(d: DiffEntry): ReadableDiff {
   return { where, what, from: fmtVal(d.from, unit), to: fmtVal(d.to, unit), kind };
 }
 
-/** Relative time in Spanish ("hace 3 min"). */
+/** Relative time ("3 min ago"). */
 export function timeAgo(iso: string | null | undefined, now: number = Date.now()): string {
   const t = Date.parse(iso ?? "");
   if (!Number.isFinite(t)) return "";
   const s = Math.max(0, Math.round((now - t) / 1000));
-  if (s < 45) return "recién";
+  if (s < 45) return "just now";
   const m = Math.round(s / 60);
-  if (m < 60) return `hace ${m} min`;
+  if (m < 60) return `${m} min ago`;
   const h = Math.round(m / 60);
-  if (h < 24) return `hace ${h} h`;
+  if (h < 24) return `${h} h ago`;
   const d = Math.round(h / 24);
-  if (d < 7) return `hace ${d} d`;
-  return new Date(t).toLocaleDateString("es-AR", { day: "numeric", month: "short" });
+  if (d < 7) return `${d} d ago`;
+  return new Date(t).toLocaleDateString("en-US", { day: "numeric", month: "short" });
 }
 
 export function clockTime(iso: string | null | undefined): string {
   const t = Date.parse(iso ?? "");
   if (!Number.isFinite(t)) return "";
-  return new Date(t).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+  return new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 }

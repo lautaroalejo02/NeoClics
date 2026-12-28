@@ -1,4 +1,4 @@
-"""A take -> song.edit ops (WP17): what "usar esta toma" writes into song.yaml.
+"""A take -> song.edit ops (WP17): what "use this take" writes into song.yaml.
 
 Drum/slice pads become free hits (``pattern.hits``) of a pattern track — a
 new pads track, or layered into an existing drum track (a pad whose sound
@@ -116,8 +116,7 @@ def commit_ops(
     if at_bar > song.meta.length_bars:
         raise MuestraError.one(
             "out_of_range",
-            f"La canción tiene {song.meta.length_bars} compases: no puedo poner la toma "
-            f"en el compás {at_bar}.",
+            f"The song has {song.meta.length_bars} bars: the take cannot go at bar {at_bar}.",
             path="at_bar",
             value=at_bar,
             hint="Use a bar inside the song, or extend meta.length_bars first.",
@@ -135,7 +134,7 @@ def commit_ops(
             if existing is None or existing.pattern is None:
                 raise MuestraError.one(
                     "ref_not_found",
-                    f"«{track}» no es un track de batería (patrón) de la canción.",
+                    f"'{track}' is not a drum (pattern) track of the song.",
                     path="track",
                     value=track,
                     hint="Pick a pattern track id (song.state) or target new_track.",
@@ -148,7 +147,7 @@ def commit_ops(
             if plan.track in by_id:
                 raise MuestraError.one(
                     "duplicate_id",
-                    f"Ya hay un track «{plan.track}».",
+                    f"There is already a track '{plan.track}'.",
                     path="new_track_id",
                     value=plan.track,
                     hint="Choose another id, or omit it (pads, pads-2, ...).",
@@ -237,12 +236,12 @@ def commit_ops(
         t = by_id.get(tid)
         evs = [e for e in note_events if take.pads[e.pad].note.track == tid]
         if t is None or t.instrument is None:
-            plan.messages.append(f"El track «{tid}» no es un instrumento: dejé afuera sus notas.")
+            plan.messages.append(f"Track '{tid}' is not an instrument: its notes were left out.")
             plan.dropped += len(evs)
             continue
         if t.midi is not None:
             plan.messages.append(
-                f"«{tid}» toca un archivo MIDI: no puedo sumarle notas; pasalo a notas primero."
+                f"'{tid}' plays a MIDI file: notes cannot be added; convert it to notes first."
             )
             plan.dropped += len(evs)
             continue
@@ -274,21 +273,21 @@ def commit_ops(
         plan.track = plan.track or tid
     if plan.dropped:
         plan.messages.append(
-            f"Dejé afuera {plan.dropped} "
-            + ("golpe" if plan.dropped == 1 else "golpes")
-            + " que caían fuera del lugar elegido (antes del comienzo o después del final)."
+            f"Left out {plan.dropped} "
+            + ("hit" if plan.dropped == 1 else "hits")
+            + " that fell outside the chosen place (before the start or after the end)."
         )
     return plan
 
 
 def pads_from_track(song: Song, track_id: str, keys: list[str]) -> list[Pad]:
-    """ "Armar pads desde este track": one pad per lane of a drum track, in lane
+    """ "Build pads from this track": one pad per lane of a drum track, in lane
     order, on ``keys`` (the UI passes its layout's key order)."""
     t = next((x for x in song.tracks if x.id == track_id), None)
     if t is None or t.pattern is None:
         raise MuestraError.one(
             "ref_not_found",
-            f"«{track_id}» no es un track de batería.",
+            f"'{track_id}' is not a drum track.",
             path="track",
             value=track_id,
             hint="Use a pattern track id.",

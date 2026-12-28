@@ -43,7 +43,7 @@ export function barBeatToSeconds(bar: number, beat: number, t: Pick<Timing, "bpm
   return beatsToSeconds((bar - t.firstBar) * BEATS_PER_BAR + (beat - 1), t.bpm);
 }
 
-/** "5.3" — compás.tiempo (both 1-indexed). */
+/** "5.3" — bar.beat (both 1-indexed). */
 export function formatBarBeat(seconds: number, t: Pick<Timing, "bpm" | "firstBar">): string {
   const { bar, beat } = secondsToBarBeat(seconds, t);
   return `${bar}.${Math.floor(beat)}`;

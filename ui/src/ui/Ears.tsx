@@ -3,7 +3,7 @@ import type { Alarm, Metrics, VersionId } from "../api/types";
 import { formatBarBeat, formatClock } from "../music/time";
 import { useApp, useStore } from "../state/react";
 import { timingOf } from "../state/store";
-import { alarmCopy, fmtDb, fmtLufs, fmtMs, fmtNum, fmtPct, keyLabel, parseKey, sameTonic, severityLabel } from "../text/es";
+import { alarmCopy, fmtDb, fmtLufs, fmtMs, fmtNum, fmtPct, keyLabel, parseKey, sameTonic, severityLabel } from "../text/en";
 import * as I from "./icons";
 
 interface Tip {
@@ -21,10 +21,10 @@ export function EarsPanel() {
   const metas = useApp((s) => s.metas);
   const blind = useApp((s) => s.blind);
   const [tip, setTip] = useState<Tip | null>(null);
-  if (blind && !blind.picked) return <div className="curtain">Las métricas se ocultan en el modo ciego (te dirían cuál es cuál).</div>;
+  if (blind && !blind.picked) return <div className="curtain">Metrics are hidden in blind mode (they would tell you which is which).</div>;
   const m = active ? metrics[active] : null;
-  if (!active) return <p className="empty-small">Elegí una versión.</p>;
-  if (!m) return <p className="empty-small">Esta versión no tiene métricas todavía (metrics.json). El agente las genera con cada render.</p>;
+  if (!active) return <p className="empty-small">Pick a version.</p>;
+  if (!m) return <p className="empty-small">This version has no metrics yet (metrics.json). The agent generates them with every render.</p>;
   const other = active === a ? b : a;
   const om = other ? metrics[other] ?? null : null;
   const t = timingOf(metas[active]);
@@ -45,11 +45,11 @@ export function EarsPanel() {
   return (
     <div data-testid="ears" onMouseLeave={() => setTip(null)}>
       <h3 className="card-title" style={{ fontSize: 13, margin: "0 0 8px" }}>
-        Alarmas de {active}
+        Alarms for {active}
       </h3>
       {sorted.length === 0 ? (
         <p className="empty-small" style={{ paddingTop: 0 }}>
-          <I.Check size={14} /> Sin alarmas: nada raro en lo que se puede medir. Igual, confiá en tu oído.
+          <I.Check size={14} /> No alarms: nothing odd in what can be measured. Still, trust your ears.
         </p>
       ) : (
         <ul className="alarms">
@@ -62,59 +62,59 @@ export function EarsPanel() {
       )}
       <div className="ears-grid">
         <div className="metric">
-          <h4>Volumen (loudness integrado)</h4>
+          <h4>Volume (integrated loudness)</h4>
           <div className="big mono">
             {fmtNum(lufs, 1)}
             <small>LUFS</small>
           </div>
           <p>
-            Pico real {fmtNum(m.loudness.true_peak_dbtp, 1)} dBTP
-            {m.loudness.clipping ? ` · ¡clipping! (${m.loudness.clipped_samples} muestras)` : " · sin clipping"}
+            True peak {fmtNum(m.loudness.true_peak_dbtp, 1)} dBTP
+            {m.loudness.clipping ? ` · clipping! (${m.loudness.clipped_samples} samples)` : " · no clipping"}
           </p>
           {dl != null && other && (
             <p data-testid="lufs-delta">
               {Math.abs(dl) < 0.3
-                ? `Igual de fuerte que ${other}.`
-                : `${fmtDb(Math.abs(dl))} ${dl > 0 ? "más fuerte" : "más bajo"} que ${other}.`}
+                ? `As loud as ${other}.`
+                : `${fmtDb(Math.abs(dl))} ${dl > 0 ? "louder" : "quieter"} than ${other}.`}
             </p>
           )}
           <LoudnessScale series={series} onTip={showTip} onLeave={() => setTip(null)} />
         </div>
         <div className="metric">
-          <h4>Balance de frecuencias (mix)</h4>
+          <h4>Frequency balance (mix)</h4>
           <Legend series={series} />
           <SpectralChart series={series} onTip={showTip} onLeave={() => setTip(null)} />
           <p>{spectralNote(m, om, other)}</p>
         </div>
         <div className="metric">
           <h4>
-            Graves {m.low_end_masking.band_hz[0]}–{m.low_end_masking.band_hz[1]} Hz por pista
+            Low end {m.low_end_masking.band_hz[0]}–{m.low_end_masking.band_hz[1]} Hz per track
           </h4>
           <MaskingChart m={m} color={series.find((s) => s.v === active)!.color} onTip={showTip} onLeave={() => setTip(null)} />
           <p>{maskingNote(m)}</p>
         </div>
         <div className="metric">
-          <h4>Tonalidad, grilla y cortes</h4>
+          <h4>Key, grid and cuts</h4>
           <p data-testid="tonal-note">
             <TonalNote m={m} />
           </p>
           <p>
-            Desfase máximo de transientes: <strong className="mono">{fmtMs(m.alignment.max_abs_offset_ms)}</strong>
-            {m.alignment.max_abs_offset_ms > 10 ? " (se nota, algo está corrido)" : " (dentro de lo normal)"}.
+            Largest transient offset: <strong className="mono">{fmtMs(m.alignment.max_abs_offset_ms)}</strong>
+            {m.alignment.max_abs_offset_ms > 10 ? " (noticeable, something is shifted)" : " (within the normal range)"}.
           </p>
           <p>
-            Clicks en bordes de chops: <strong className="mono">{m.clicks.count}</strong>
+            Clicks at chop edges: <strong className="mono">{m.clicks.count}</strong>
           </p>
           {m.style_similarity && (
             <p>
-              Parecido a tus referencias: <strong className="mono">{fmtPct(m.style_similarity.mean_score)}</strong>
+              Similarity to your references: <strong className="mono">{fmtPct(m.style_similarity.mean_score)}</strong>
             </p>
           )}
         </div>
       </div>
       <details style={{ marginTop: 12 }}>
         <summary className="hint" style={{ cursor: "pointer" }}>
-          Ver los números en tabla
+          See the numbers as a table
         </summary>
         <MetricsTable series={series} />
       </details>
@@ -133,7 +133,7 @@ function sev(s: Alarm["severity"]): number {
 
 function AlarmRow({ al, onJump, where }: { al: Alarm; onJump: (() => void) | null; where: string | null }) {
   const copy = alarmCopy(al.code);
-  // the backend writes its message in Spanish, with the specifics: prefer it
+  // the backend writes its own message, with the specifics: prefer it
   const msg = al.message?.trim() ? al.message : copy.explain;
   const content = (
     <>
@@ -149,7 +149,7 @@ function AlarmRow({ al, onJump, where }: { al: Alarm; onJump: (() => void) | nul
     </>
   );
   return onJump ? (
-    <button type="button" className={`alarm ${al.severity}`} data-code={al.code} onClick={onJump} aria-label={`${copy.title}: ${msg}. Ir a ${where}`}>
+    <button type="button" className={`alarm ${al.severity}`} data-code={al.code} onClick={onJump} aria-label={`${copy.title}: ${msg}. Go to ${where}`}>
       {content}
     </button>
   ) : (
@@ -157,13 +157,13 @@ function AlarmRow({ al, onJump, where }: { al: Alarm; onJump: (() => void) | nul
   );
 }
 
-/** "Suena en Eb mayor (confianza 100%), como la canción: en tono". Enharmonic
+/** "Sounds in Eb major (confidence 100%); the song is in Eb major: in key". Enharmonic
  *  spellings are the same note (D# = Eb) and one spelling is shown. */
 function TonalNote({ m }: { m: Metrics }) {
   const est = m.tonal.estimated;
   const target = m.tonal.target_key;
   const pk = parseKey(target);
-  if (!est) return <>Tonalidad objetivo {target}: sin estimación del audio.</>;
+  if (!est) return <>Target key {target}: no estimate from the audio.</>;
   const same = sameTonic(est.tonic, target);
   const inKey = m.tonal.in_key || (same && m.tonal.mode_match);
   // the song's own spelling wins (D# and Eb are the same note: show one)
@@ -171,9 +171,9 @@ function TonalNote({ m }: { m: Metrics }) {
   const targetMode = pk?.mode ?? (m.tonal.mode_match ? est.mode : null);
   return (
     <>
-      Suena en {keyLabel(est.tonic, est.mode, target)} (confianza {fmtPct(est.confidence)}); la canción está en {keyLabel(tonicText, targetMode, target)}
+      Sounds in {keyLabel(est.tonic, est.mode, target)} (confidence {fmtPct(est.confidence)}); the song is in {keyLabel(tonicText, targetMode, target)}
       {": "}
-      <strong style={{ color: inKey ? "var(--ok)" : "var(--warn)" }}>{inKey ? "en tono" : "no coincide"}</strong>.
+      <strong style={{ color: inKey ? "var(--ok)" : "var(--warn)" }}>{inKey ? "in key" : "does not match"}</strong>.
     </>
   );
 }
@@ -225,9 +225,9 @@ function LoudnessScale({ series, onTip, onLeave }: { series: Series; onTip: TipF
 }
 
 const BANDS = [
-  { k: "low_db", label: "graves" },
-  { k: "mid_db", label: "medios" },
-  { k: "high_db", label: "agudos" },
+  { k: "low_db", label: "lows" },
+  { k: "mid_db", label: "mids" },
+  { k: "high_db", label: "highs" },
 ] as const;
 
 function SpectralChart({ series, onTip, onLeave }: { series: Series; onTip: TipFn; onLeave: () => void }) {
@@ -240,7 +240,7 @@ function SpectralChart({ series, onTip, onLeave }: { series: Series; onTip: TipF
   const groupW = (W - 30) / BANDS.length;
   const barW = Math.min(26, (groupW - 16) / series.length - 2);
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Nivel por banda: ${series.map((s) => `${s.v} graves ${fmtDb(s.m.spectral.mix.low_db)}, medios ${fmtDb(s.m.spectral.mix.mid_db)}, agudos ${fmtDb(s.m.spectral.mix.high_db)}`).join("; ")}`}>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Level per band: ${series.map((s) => `${s.v} lows ${fmtDb(s.m.spectral.mix.low_db)}, mids ${fmtDb(s.m.spectral.mix.mid_db)}, highs ${fmtDb(s.m.spectral.mix.high_db)}`).join("; ")}`}>
       {[top, Math.round((top + floor) / 2 / 6) * 6, floor].map((g) => (
         <g key={g}>
           <line className="gridl" x1={30} x2={W} y1={y(g)} y2={y(g)} />
@@ -285,7 +285,7 @@ function SpectralChart({ series, onTip, onLeave }: { series: Series; onTip: TipF
 
 function MaskingChart({ m, color, onTip, onLeave }: { m: Metrics; color: string; onTip: TipFn; onLeave: () => void }) {
   const entries = Object.entries(m.low_end_masking.energy_db).sort((a, b) => b[1] - a[1]);
-  if (entries.length === 0) return <p className="hint">Sin datos por pista.</p>;
+  if (entries.length === 0) return <p className="hint">No per-track data.</p>;
   const W = 260;
   const rowH = 24;
   const floor = Math.min(-48, Math.floor(Math.min(...entries.map(([, v]) => Math.max(v, -90))) / 6) * 6);
@@ -293,12 +293,12 @@ function MaskingChart({ m, color, onTip, onLeave }: { m: Metrics; color: string;
   const labelW = 64;
   const x = (v: number) => labelW + ((Math.max(floor, v) - floor) / (top - floor)) * (W - labelW - 96);
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${entries.length * rowH + 4}`} role="img" aria-label={`Energía en graves: ${entries.map(([k, v]) => `${k} ${fmtDb(v)}`).join(", ")}`}>
+    <svg className="chart" viewBox={`0 0 ${W} ${entries.length * rowH + 4}`} role="img" aria-label={`Low-end energy: ${entries.map(([k, v]) => `${k} ${fmtDb(v)}`).join(", ")}`}>
       {entries.map(([k, v], i) => {
         const yy = i * rowH + 4;
         const w = Math.max(2, x(v) - labelW);
         const dom = k === m.low_end_masking.dominant_track;
-        const label = `${k}: ${v <= -90 ? "silencio" : fmtDb(v)}${dom ? " (domina)" : ""}`;
+        const label = `${k}: ${v <= -90 ? "silence" : fmtDb(v)}${dom ? " (dominant)" : ""}`;
         return (
           <g key={k} tabIndex={0} onMouseEnter={(e) => onTip(e, label)} onFocus={(e) => onTip(e, label)} onMouseLeave={onLeave} onBlur={onLeave} aria-label={label}>
             <text x={labelW - 6} y={yy + 13} textAnchor="end">
@@ -307,7 +307,7 @@ function MaskingChart({ m, color, onTip, onLeave }: { m: Metrics; color: string;
             <path d={`M${labelW},${yy} H${labelW + w - 4} a4,4 0 0 1 4,4 V${yy + 12} a4,4 0 0 1 -4,4 H${labelW} Z`} fill={color} opacity={dom ? 1 : 0.55} />
             <text x={labelW + w + 6} y={yy + 13} style={{ fontWeight: dom ? 700 : 400 }}>
               {v <= -90 ? "—" : fmtNum(v, 0)}
-              {dom ? " · domina" : ""}
+              {dom ? " · dominant" : ""}
             </text>
           </g>
         );
@@ -319,14 +319,14 @@ function MaskingChart({ m, color, onTip, onLeave }: { m: Metrics; color: string;
 function spectralNote(m: Metrics, om: Metrics | null, other: VersionId | null): string {
   const s = m.spectral.mix;
   const parts: string[] = [];
-  if (s.high_db < s.mid_db - 12) parts.push("Los agudos están bastante abajo: puede sonar opaco.");
-  else if (s.low_db > s.mid_db + 6) parts.push("Mucho grave respecto de los medios.");
-  else parts.push("Balance razonable entre graves, medios y agudos.");
+  if (s.high_db < s.mid_db - 12) parts.push("The highs are quite low: it may sound dull.");
+  else if (s.low_db > s.mid_db + 6) parts.push("A lot of low end relative to the mids.");
+  else parts.push("Reasonable balance between lows, mids and highs.");
   if (om && other) {
     const dh = s.high_db - om.spectral.mix.high_db;
     const dlow = s.low_db - om.spectral.mix.low_db;
-    if (Math.abs(dh) >= 1.5) parts.push(`${dh > 0 ? "Más" : "Menos"} brillo que ${other} (${fmtDb(dh, { sign: true })} en agudos).`);
-    if (Math.abs(dlow) >= 1.5) parts.push(`${dlow > 0 ? "Más" : "Menos"} graves que ${other} (${fmtDb(dlow, { sign: true })}).`);
+    if (Math.abs(dh) >= 1.5) parts.push(`${dh > 0 ? "Brighter" : "Darker"} than ${other} (${fmtDb(dh, { sign: true })} in the highs).`);
+    if (Math.abs(dlow) >= 1.5) parts.push(`${dlow > 0 ? "More" : "Less"} low end than ${other} (${fmtDb(dlow, { sign: true })}).`);
   }
   return parts.join(" ");
 }
@@ -335,26 +335,26 @@ function maskingNote(m: Metrics): string {
   const e = Object.entries(m.low_end_masking.energy_db).sort((a, b) => b[1] - a[1]);
   if (e.length < 2) return "";
   const gap = e[0][1] - e[1][1];
-  if (gap < 3) return `${e[0][0]} y ${e[1][0]} compiten en los graves (a ${fmtDb(gap)}): el caso "el bombo se come al sample".`;
-  return `${e[0][0]} manda en los graves con ${fmtDb(gap)} de ventaja.`;
+  if (gap < 3) return `${e[0][0]} and ${e[1][0]} compete in the low end (${fmtDb(gap)} apart): the "kick swallows the sample" case.`;
+  return `${e[0][0]} leads the low end by ${fmtDb(gap)}.`;
 }
 
 function MetricsTable({ series }: { series: Series }) {
   const rows: [string, (m: Metrics) => string][] = [
     ["Loudness (LUFS)", (m) => fmtNum(m.loudness.integrated_lufs, 1)],
     ["True peak (dBTP)", (m) => fmtNum(m.loudness.true_peak_dbtp, 1)],
-    ["Graves (dB)", (m) => fmtNum(m.spectral.mix.low_db, 1)],
-    ["Medios (dB)", (m) => fmtNum(m.spectral.mix.mid_db, 1)],
-    ["Agudos (dB)", (m) => fmtNum(m.spectral.mix.high_db, 1)],
-    ["Desfase máx. (ms)", (m) => fmtNum(m.alignment.max_abs_offset_ms, 1)],
+    ["Lows (dB)", (m) => fmtNum(m.spectral.mix.low_db, 1)],
+    ["Mids (dB)", (m) => fmtNum(m.spectral.mix.mid_db, 1)],
+    ["Highs (dB)", (m) => fmtNum(m.spectral.mix.high_db, 1)],
+    ["Max offset (ms)", (m) => fmtNum(m.alignment.max_abs_offset_ms, 1)],
     ["Clicks", (m) => String(m.clicks.count)],
-    ["Alarmas", (m) => String(m.alarms.length)],
+    ["Alarms", (m) => String(m.alarms.length)],
   ];
   return (
     <table style={{ width: "100%", fontSize: 12.5, borderCollapse: "collapse", marginTop: 8 }}>
       <thead>
         <tr>
-          <th style={{ textAlign: "left", padding: 4 }}>Métrica</th>
+          <th style={{ textAlign: "left", padding: 4 }}>Metric</th>
           {series.map((s) => (
             <th key={s.v} style={{ textAlign: "right", padding: 4 }} className="mono">
               {s.letter} {s.v}

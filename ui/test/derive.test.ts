@@ -66,26 +66,26 @@ describe("loudness match", () => {
 });
 
 describe("readable diff (contract R10 paths)", () => {
-  it("names tracks, fx and units in Spanish", () => {
+  it("names tracks, fx and units in plain words", () => {
     expect(readableDiff({ path: "tracks.sample.fx.lp.cutoff_hz", from: 18000, to: 1400 })).toEqual({
-      where: "pista sample · efecto lp",
-      what: "corte",
-      from: "18.000 Hz",
-      to: "1.400 Hz",
+      where: "track sample · effect lp",
+      what: "cutoff",
+      from: "18,000 Hz",
+      to: "1,400 Hz",
       kind: "changed",
     });
-    expect(readableDiff({ path: "chops.c1.warp.pitch_semitones", from: 0, to: 1 })).toMatchObject({ where: "chop c1", what: "afinación", to: "1 st" });
-    expect(readableDiff({ path: "meta.bpm", from: 120, to: 124 })).toMatchObject({ where: "canción", what: "tempo", to: "124 BPM" });
-    expect(readableDiff({ path: "tracks.drums.pattern.lanes.kick.steps", from: "x...", to: "x.x." })).toMatchObject({ where: "pista drums · kick", what: "patrón" });
-    expect(readableDiff({ path: "master.fx[1]", from: null, to: { type: "saturation" } })).toMatchObject({ where: "master · efecto 2", kind: "added", to: "saturation" });
-    expect(readableDiff({ path: "tracks.bass.clips[0]", from: { chop: "c1" }, to: null })).toMatchObject({ where: "pista bass · clip 1", kind: "removed" });
+    expect(readableDiff({ path: "chops.c1.warp.pitch_semitones", from: 0, to: 1 })).toMatchObject({ where: "chop c1", what: "pitch", to: "1 st" });
+    expect(readableDiff({ path: "meta.bpm", from: 120, to: 124 })).toMatchObject({ where: "song", what: "tempo", to: "124 BPM" });
+    expect(readableDiff({ path: "tracks.drums.pattern.lanes.kick.steps", from: "x...", to: "x.x." })).toMatchObject({ where: "track drums · kick", what: "pattern" });
+    expect(readableDiff({ path: "master.fx[1]", from: null, to: { type: "saturation" } })).toMatchObject({ where: "master · effect 2", kind: "added", to: "saturation" });
+    expect(readableDiff({ path: "tracks.bass.clips[0]", from: { chop: "c1" }, to: null })).toMatchObject({ where: "track bass · clip 1", kind: "removed" });
   });
 
   it("relative time reads naturally", () => {
     const now = Date.parse("2026-11-17T12:00:00Z");
-    expect(timeAgo("2026-11-17T11:59:50Z", now)).toBe("recién");
-    expect(timeAgo("2026-11-17T11:57:00Z", now)).toBe("hace 3 min");
-    expect(timeAgo("2026-11-17T09:00:00Z", now)).toBe("hace 3 h");
+    expect(timeAgo("2026-11-17T11:59:50Z", now)).toBe("just now");
+    expect(timeAgo("2026-11-17T11:57:00Z", now)).toBe("3 min ago");
+    expect(timeAgo("2026-11-17T09:00:00Z", now)).toBe("3 h ago");
   });
 });
 

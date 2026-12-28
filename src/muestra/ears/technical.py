@@ -39,13 +39,13 @@ def measure_technical(ctx: RenderContext) -> tuple[TechnicalReport, list[Alarm]]
                 tl,
                 "dc_offset",
                 "warn",
-                f"El mix tiene corrimiento de continua ({dsp.db(dc):.0f} dBFS): come headroom y "
-                "puede hacer clicks al cortar.",
+                f"The mix has a DC offset ({dsp.db(dc):.0f} dBFS): it eats headroom and "
+                "can click at cuts.",
                 value=dsp.db(dc),
                 threshold=th.dc_warn_db,
                 unit="dBFS",
-                fix="agregá `{type: highpass, cutoff_hz: 20}` al principio de `master.fx` "
-                "(o al track que lo genera, ver technical.tracks).",
+                fix="add `{type: highpass, cutoff_hz: 20}` at the start of `master.fx` "
+                "(or to the track that causes it, see technical.tracks).",
             )
         )
     if low_has_energy and (low_corr < th.low_corr_warn or mono_loss > th.mono_loss_warn_db):
@@ -54,13 +54,13 @@ def measure_technical(ctx: RenderContext) -> tuple[TechnicalReport, list[Alarm]]
                 tl,
                 "low_end_phase",
                 "warn",
-                f"Los graves están abiertos/en contrafase (correlación {low_corr:.2f}, en mono "
-                f"se pierden {mono_loss:.1f} dB): en un parlante mono o un club el grave "
-                "desaparece.",
+                f"The low end is wide/out of phase (correlation {low_corr:.2f}, "
+                f"{mono_loss:.1f} dB lost in mono): on a mono speaker or in a club the low end "
+                "disappears.",
                 value=low_corr,
                 threshold=th.low_corr_warn,
-                fix="dejá bajo y bombo centrados (`pan: 0`) y sacá chorus/reverb/phaser de los "
-                "tracks con graves (o ponele highpass a esos efectos).",
+                fix="keep bass and kick centred (`pan: 0`) and remove chorus/reverb/phaser "
+                "from the tracks with low end (or high-pass those effects).",
             )
         )
 
@@ -89,14 +89,14 @@ def measure_technical(ctx: RenderContext) -> tuple[TechnicalReport, list[Alarm]]
                     tl,
                     "track_silent",
                     "warn",
-                    f"`{tid}` no suena en este render (pico {dsp.db(peak):.0f} dBFS) y no está "
-                    "muteado.",
+                    f"`{tid}` makes no sound in this render (peak {dsp.db(peak):.0f} dBFS) and "
+                    "is not muted.",
                     track=tid,
                     value=dsp.db(peak),
                     threshold=th.silent_peak_db,
                     unit="dBFS",
-                    fix=f"revisá `tracks.{tid}` (clips/notas dentro de `range_bars`, `gain_db`, "
-                    "plugin/preset) o muteálo con `mute: true`.",
+                    fix=f"check `tracks.{tid}` (clips/notes inside `range_bars`, `gain_db`, "
+                    "plugin/preset) or mute it with `mute: true`.",
                 )
             )
             continue
@@ -119,20 +119,20 @@ def measure_technical(ctx: RenderContext) -> tuple[TechnicalReport, list[Alarm]]
             if share < th.inaudible_max_share:
                 inaudible.append(tid)
                 tr = tracks.get(tid)
-                gain = f" (hoy {tr.gain_db:g})" if tr else ""
+                gain = f" (now {tr.gain_db:g})" if tr else ""
                 alarms.append(
                     make_alarm(
                         tl,
                         "track_inaudible",
                         "warn",
-                        f"`{tid}` queda tapado por el resto en todas las bandas: en el mix no "
-                        "se escucha.",
+                        f"`{tid}` is masked by the rest in every band: it cannot be heard "
+                        "in the mix.",
                         track=tid,
                         value=share,
                         threshold=th.inaudible_max_share,
                         unit="share",
-                        fix=f"subí `tracks.{tid}.gain_db`{gain} unos 6-10 dB o sacalo si no "
-                        "aporta.",
+                        fix=f"raise `tracks.{tid}.gain_db`{gain} by about 6-10 dB or remove it "
+                        "if it adds nothing.",
                     )
                 )
     report = TechnicalReport(

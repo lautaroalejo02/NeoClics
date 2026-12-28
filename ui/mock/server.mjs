@@ -65,16 +65,16 @@ function freshProject() {
   // rewrite the file on the seeded timeline so "pendiente" reads right.
   const lines = [
     { ts: at(2), version: "v001", type: "rating", value: "like" },
-    { ts: at(3), version: "v001", type: "comment", at_s: Math.min(12, durationS - 1), track: "drums", text: "acá el bombo se come al sample" },
+    { ts: at(3), version: "v001", type: "comment", at_s: Math.min(12, durationS - 1), track: "drums", text: "the kick swallows the sample here" },
     { ts: at(4), version: "v001", type: "chop_choice", candidate_id: "cs001/cand1" },
     { ts: at(11), version: "v002", type: "rating", value: "dislike" },
-    { ts: at(12), version: "v002", type: "comment", at_s: 2.0, track: "bass", text: "el bajo tapa todo acá, bajalo un poco" },
+    { ts: at(12), version: "v002", type: "comment", at_s: 2.0, track: "bass", text: "the bass covers everything here, turn it down a bit" },
     { ts: at(13), type: "ab_choice", a: "v001", b: "v002", winner: "v001" },
     { ts: at(20), version: "v003", type: "rating", value: "like" },
-    { ts: at(21), version: "v003", type: "comment", at_s: 6.0, text: "este corte suena re bien, que se repita" },
-    { ts: at(22), type: "comment", text: "en general va mejor, pero el final queda medio vacío" },
+    { ts: at(21), version: "v003", type: "comment", at_s: 6.0, text: "this cut sounds really good, repeat it" },
+    { ts: at(22), type: "comment", text: "overall it is going better, but the ending feels a bit empty" },
     // after v004 (26 min): still unread by the agent
-    { ts: at(40), version: "v004", type: "comment", at_s: 9.5, track: "sample", text: "el sample quedó muy atrás en el compás 5" },
+    { ts: at(40), version: "v004", type: "comment", at_s: 9.5, track: "sample", text: "the sample ended up too far back in bar 5" },
   ];
   fs.writeFileSync(path.join(PROJECT, "feedback.jsonl"), lines.map((e) => JSON.stringify(e)).join("\n") + "\n");
   received.length = 0;
@@ -114,7 +114,7 @@ function runJob(job, ms, finish) {
       updateJob(job, {
         status: "done",
         progress: 1,
-        message: "listo",
+        message: "done",
         result: { tool: job.tool, ok: true, data, files: data?.files ?? [], errors: [], hint: null },
       });
     } catch (e) {
@@ -129,7 +129,7 @@ function runJob(job, ms, finish) {
 }
 
 function startRender(ms = RENDER_MS) {
-  const job = newJob("render", "renderizando el loop…");
+  const job = newJob("render", "rendering the loop…");
   return runJob(job, ms, () => {
     const meta = renderNext(PROJECT);
     broadcast("version.created", { version: meta.version, meta, metrics: readMetrics(meta.version) });
@@ -138,7 +138,7 @@ function startRender(ms = RENDER_MS) {
 }
 
 function startSeparate(sourceId = "src1", ms = 45_000) {
-  const job = newJob("source.separate", `separando stems de ${sourceId} (BS-RoFormer)…`);
+  const job = newJob("source.separate", `separating stems of ${sourceId} (BS-RoFormer)…`);
   return runJob(job, ms, () => ({ source_id: sourceId, files: [] }));
 }
 
@@ -155,12 +155,12 @@ function readFeedbackFile() {
     try {
       const e = JSON.parse(line);
       if (!validateFeedback(e)) {
-        skipped.push({ path: "feedback.jsonl", line: i + 1, message: ajv.errorsText(validateFeedback.errors), hint: "Corregí o borrá la línea." });
+        skipped.push({ path: "feedback.jsonl", line: i + 1, message: ajv.errorsText(validateFeedback.errors), hint: "Fix or delete the line." });
         return;
       }
       events.push({ line: i + 1, e });
     } catch {
-      skipped.push({ path: "feedback.jsonl", line: i + 1, message: "JSON inválido", hint: "Corregí o borrá la línea." });
+      skipped.push({ path: "feedback.jsonl", line: i + 1, message: "invalid JSON", hint: "Fix or delete the line." });
     }
   });
   return { events, skipped, lines: lines.length };
@@ -171,7 +171,7 @@ function appendFeedback(event) {
   if (!e.ts) e.ts = new Date().toISOString();
   const ok = validateFeedback(e);
   received.push({ event: e, valid: !!ok, errors: ok ? [] : validateFeedback.errors });
-  if (!ok) throw toolError(`evento inválido: ${ajv.errorsText(validateFeedback.errors)}`, "invalid_value", "event");
+  if (!ok) throw toolError(`invalid event: ${ajv.errorsText(validateFeedback.errors)}`, "invalid_value", "event");
   fs.appendFileSync(path.join(PROJECT, "feedback.jsonl"), JSON.stringify(e) + "\n");
   broadcast("feedback.appended", e); // data = the event line (schemas/api.py)
   return { files: ["feedback.jsonl"], appended: 1, path: "feedback.jsonl" };
@@ -226,7 +226,7 @@ function makeDraft(label) {
   const rel = `cache/previews/drafts/${id}.wav`;
   fs.mkdirSync(path.join(PROJECT, "cache/previews/drafts"), { recursive: true });
   fs.writeFileSync(path.join(PROJECT, rel), encodeWav(out, "pcm24"));
-  const d = { id, path: rel, created_at: new Date().toISOString(), label: label ?? "Probando el bajo (compases 1-2)", range_bars: [1, 1 + bars], duration_s: frames / wav.sampleRate, kind: "draft" };
+  const d = { id, path: rel, created_at: new Date().toISOString(), label: label ?? "Trying the bass (bars 1-2)", range_bars: [1, 1 + bars], duration_s: frames / wav.sampleRate, kind: "draft" };
   drafts.push(d);
   return d;
 }
@@ -272,13 +272,13 @@ function runTool(name, params) {
       return listVersions();
     case "versions_get": {
       const meta = readMeta(params.version);
-      if (!meta) throw toolError(`no existe la versión ${params.version}`, "file_not_found", "version");
+      if (!meta) throw toolError(`version ${params.version} does not exist`, "file_not_found", "version");
       const songPath = path.join(PROJECT, "renders", params.version, "song.yaml");
       return { files: [], version: params.version, meta, metrics: readMetrics(params.version), song_yaml: fs.existsSync(songPath) ? fs.readFileSync(songPath, "utf8") : "" };
     }
     case "versions_diff": {
       const b = readMeta(params.b);
-      if (!b || !readMeta(params.a)) throw toolError("versión inexistente", "file_not_found", "a");
+      if (!b || !readMeta(params.a)) throw toolError("version does not exist", "file_not_found", "a");
       const same = b.parent === params.a;
       return { files: [], a: params.a, b: params.b, diff: same ? b.diff : [], musical_summary: same ? b.summary : null, changes: same && b.summary ? [b.summary] : [], metrics_delta: [], identical: !same };
     }
@@ -290,7 +290,7 @@ function runTool(name, params) {
       return { files: ["feedback.jsonl"], events: slice, next_cursor: lines, latest_ts: slice.length ? slice[slice.length - 1].ts : null, count: slice.length, skipped };
     }
     case "feedback_append": {
-      if (!params.event || typeof params.event !== "object") throw toolError("falta 'event'", "missing_field", "event");
+      if (!params.event || typeof params.event !== "object") throw toolError("'event' is missing", "missing_field", "event");
       return appendFeedback(params.event);
     }
     case "chops_list": {
@@ -306,10 +306,10 @@ function runTool(name, params) {
       }
       const [setId, local] = params.candidate_id.split("/");
       const setPath = chopSetPaths().find((p) => path.basename(p) === `${setId}.json`);
-      if (!setPath) throw toolError(`set ${setId} no encontrado`, "ref_not_found", "candidate_id");
+      if (!setPath) throw toolError(`set ${setId} not found`, "ref_not_found", "candidate_id");
       const set = JSON.parse(fs.readFileSync(setPath, "utf8"));
       const cand = set.candidates.find((c) => c.id === local || c.id === params.candidate_id);
-      if (!cand) throw toolError(`candidato ${params.candidate_id} no encontrado`, "ref_not_found", "candidate_id");
+      if (!cand) throw toolError(`candidate ${params.candidate_id} not found`, "ref_not_found", "candidate_id");
       const mode = params.mode ?? "manual";
       const adjust = params.adjust ?? { start_beats: 0, length_beats: 0 };
       set.chosen = { candidate_id: params.candidate_id, mode, adjust: { start_beats: adjust.start_beats ?? 0, length_beats: adjust.length_beats ?? 0 }, at: new Date().toISOString() };
@@ -339,7 +339,7 @@ function runTool(name, params) {
     case "source_separate":
       return startSeparate(params.source_id);
     default:
-      throw toolError(`herramienta desconocida: ${name}`, "unknown_tool", "");
+      throw toolError(`unknown tool: ${name}`, "unknown_tool", "");
   }
 }
 
@@ -457,7 +457,7 @@ function serveStatic(req, res, pathname) {
   let abs = path.resolve(DIST, rel);
   if (!abs.startsWith(DIST) || !fs.existsSync(abs) || fs.statSync(abs).isDirectory()) abs = path.join(DIST, "index.html");
   if (!fs.existsSync(abs)) {
-    send(res, 200, `muestra mock\nproyecto: ${PROJECT}\nSin ui/dist: corré "npm run build", o "npm run dev" (Vite, puerto 5173).\n`);
+    send(res, 200, `muestra mock\nproject: ${PROJECT}\nNo ui/dist: run "npm run build", or "npm run dev" (Vite, port 5173).\n`);
     return;
   }
   serveFile(req, res, abs);
@@ -485,7 +485,7 @@ const API_PREFIXES = ["/tools/", "/files/", "/jobs/", "/project", "/waveform"];
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://x");
   if (TOKEN && API_PREFIXES.some((p) => url.pathname.startsWith(p)) && !authorized(req, url)) {
-    return send(res, 401, { detail: "token requerido" });
+    return send(res, 401, { detail: "token required" });
   }
   let pathname;
   try {
@@ -541,7 +541,7 @@ const server = http.createServer(async (req, res) => {
       try {
         params = body ? JSON.parse(body) : {};
       } catch {
-        return send(res, 422, { detail: "JSON inválido" });
+        return send(res, 422, { detail: "invalid JSON" });
       }
     } else {
       for (const [k, v] of url.searchParams) {
@@ -577,22 +577,22 @@ const server = http.createServer(async (req, res) => {
       return send(res, 403, { detail: "Use an audio path inside renders/ or cache/previews/." });
     }
     const abs = path.join(PROJECT, rel);
-    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) return send(res, 404, { detail: "no encontrado" });
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) return send(res, 404, { detail: "not found" });
     return serveFile(req, res, abs);
   }
 
   // ---- contract: jobs ----
   if (pathname.startsWith("/jobs/")) {
     const job = jobs.get(pathname.slice("/jobs/".length));
-    return job ? send(res, 200, job) : send(res, 404, { detail: "job no encontrado" });
+    return job ? send(res, 200, job) : send(res, 404, { detail: "job not found" });
   }
 
   // ---- optional accelerators ----
   if (ACCEL && (pathname === "/project" || pathname === "/project/summary")) return send(res, 200, projectView());
   if (ACCEL && (pathname === "/waveform" || pathname === "/waveform/peaks")) {
     const rel = url.searchParams.get("path") ?? "";
-    if (!/^(renders|cache\/previews)\/.+\.wav$/.test(rel) || rel.split("/").includes("..")) return send(res, 403, { detail: "path inválido" });
-    if (!fs.existsSync(path.join(PROJECT, rel))) return send(res, 404, { detail: "no encontrado" });
+    if (!/^(renders|cache\/previews)\/.+\.wav$/.test(rel) || rel.split("/").includes("..")) return send(res, 403, { detail: "invalid path" });
+    if (!fs.existsSync(path.join(PROJECT, rel))) return send(res, 404, { detail: "not found" });
     const points = Math.min(8192, Math.max(1, Number(url.searchParams.get("points") ?? 1024)));
     return send(res, 200, waveformFor(rel, points));
   }
@@ -604,7 +604,7 @@ const server = http.createServer(async (req, res) => {
 const wss = new WebSocketServer({
   server,
   path: "/events",
-  verifyClient: (info, cb) => (authorized(info.req, new URL(info.req.url ?? "/", "http://x")) ? cb(true) : cb(false, 401, "token requerido")),
+  verifyClient: (info, cb) => (authorized(info.req, new URL(info.req.url ?? "/", "http://x")) ? cb(true) : cb(false, 401, "token required")),
 });
 wss.on("connection", (ws) => {
   clients.add(ws);
@@ -618,7 +618,7 @@ wss.on("connection", (ws) => {
 freshProject();
 server.listen(PORT, () => {
   const port = server.address().port;
-  console.log(`[muestra-mock] proyecto: ${PROJECT}`);
+  console.log(`[muestra-mock] project: ${PROJECT}`);
   console.log(`[muestra-mock] http://localhost:${port}  (ws /events, accel ${ACCEL ? "on" : "off"}, demo ${DEMO ? "on" : "off"})`);
   if (DEMO) {
     // Live-update demo: a long stem separation and, later, the "agent"

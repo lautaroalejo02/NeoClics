@@ -2,7 +2,7 @@
   "$defs": {
     "Alarm": {
       "additionalProperties": false,
-      "description": "A computed heads-up for the agent (\"metrics are alarms\").\n\n``message`` is a one-line explanation in Spanish, in musical terms;\n``fix`` a concrete suggested song.yaml change. ``error`` = problem.",
+      "description": "A computed heads-up for the agent (\"metrics are alarms\").\n\n``message`` is a one-line explanation in English, in musical terms;\n``fix`` a concrete suggested song.yaml change. ``error`` = problem.",
       "properties": {
         "at_s": {
           "anyOf": [
@@ -993,7 +993,7 @@
     },
     "LowEndMasking": {
       "additionalProperties": false,
-      "description": "Who owns the low end (the \"el bombo se come al sample\" alarm).\n\n``energy_db`` maps each track id to its mean energy (dB) inside\n``band_hz``; ``dominant_track`` is the loudest there. Track roles\n(kick/bass/sample) are identified by track id/name.",
+      "description": "Who owns the low end (the \"the kick swallows the sample\" alarm).\n\n``energy_db`` maps each track id to its mean energy (dB) inside\n``band_hz``; ``dominant_track`` is the loudest there. Track roles\n(kick/bass/sample) are identified by track id/name.",
       "properties": {
         "band_hz": {
           "default": [
@@ -1204,7 +1204,7 @@
         },
         "summary": {
           "default": "",
-          "description": "Compact Spanish summary (a handful of lines) for inline display in the render tool result; details live in the other fields.",
+          "description": "Compact English summary (a handful of lines) for inline display in the render tool result; details live in the other fields.",
           "title": "Summary",
           "type": "string"
         },
@@ -2626,7 +2626,7 @@
         }
       ],
       "default": null,
-      "description": "Compact Spanish ears summary (headline + worst alarms).",
+      "description": "Compact English ears summary (headline + worst alarms).",
       "title": "Metrics Summary"
     },
     "mix": {

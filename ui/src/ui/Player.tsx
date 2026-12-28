@@ -6,7 +6,7 @@ import { formatBarBeat, formatClock } from "../music/time";
 import { useApp, useEngine, useSideLabel, useStore } from "../state/react";
 import { isPending, newestVersionTs } from "../state/derive";
 import { timingOf } from "../state/store";
-import { fmtBpm, fmtDb } from "../text/es";
+import { fmtBpm, fmtDb } from "../text/en";
 import * as I from "./icons";
 import { Waveform, type WaveMarker } from "./Waveform";
 
@@ -78,7 +78,7 @@ export function Player() {
   }, [draft]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <section className="card player" aria-label="Reproductor" ref={sectionRef}>
+    <section className="card player" aria-label="Player" ref={sectionRef}>
       {layout === "narrow" && offscreen && !typing && <MiniBar />}
       <div className="player-top">
         <div className="now-version mono" data-testid="now-version">
@@ -86,18 +86,18 @@ export function Player() {
         </div>
         <div className="now-meta">
           <span className="now-summary">
-            {hidden ? "Modo ciego: escuchá sin saber cuál es cuál." : meta?.summary ?? meta?.request ?? ""}
+            {hidden ? "Blind mode: listen without knowing which is which." : meta?.summary ?? meta?.request ?? ""}
           </span>
           {timing && meta && !hidden && (
             <span className="card-sub mono">
-              {fmtBpm(meta.bpm)} BPM · {meta.key} · compases {meta.range_bars[0]}–{meta.range_bars[1] - 1}
+              {fmtBpm(meta.bpm)} BPM · {meta.key} · bars {meta.range_bars[0]}–{meta.range_bars[1] - 1}
             </span>
           )}
         </div>
         {wantStems && (
           <span className="stem-badge" role="status" data-testid="stems-badge">
             <I.Layers size={14} />
-            {eng.listening === "stems" ? "escuchando stems sin master" : "cargando stems…"}
+            {eng.listening === "stems" ? "listening to stems without master" : "loading stems…"}
           </span>
         )}
       </div>
@@ -111,7 +111,7 @@ export function Player() {
         getPosition={() => store.engine.getPosition()}
         onSeek={(s) => store.seek(s)}
         onLoop={(rel) => store.setLoopRel(rel, true)}
-        label={`Forma de onda de ${label(active)}`}
+        label={`Waveform of ${label(active)}`}
       />
       <Transport />
       {draft && <QuickComment />}
@@ -129,16 +129,16 @@ function MiniBar() {
   const active = useApp((s) => s.active);
   const label = useSideLabel();
   return (
-    <div className="minibar" role="region" aria-label="Controles rápidos">
-      <button type="button" className="play-btn" onClick={() => store.togglePlay()} aria-label={eng.playing ? "Pausa" : "Reproducir"}>
+    <div className="minibar" role="region" aria-label="Quick controls">
+      <button type="button" className="play-btn" onClick={() => store.togglePlay()} aria-label={eng.playing ? "Pause" : "Play"}>
         {eng.playing ? <I.Pause size={18} /> : <I.Play size={18} />}
       </button>
       <TimeReadout />
       <span className="grow" />
-      <button type="button" className="btn small" onClick={() => void store.flip()} disabled={!a || !b} aria-label="Cambiar A/B">
+      <button type="button" className="btn small" onClick={() => void store.flip()} disabled={!a || !b} aria-label="Switch A/B">
         <span className="mono">{label(active)}</span> <I.Swap size={14} />
       </button>
-      <button type="button" className="btn small" onClick={() => store.openDraft()} aria-label="Comentar en este punto">
+      <button type="button" className="btn small" onClick={() => store.openDraft()} aria-label="Comment at this point">
         <I.Comment size={15} />
       </button>
     </div>
@@ -165,7 +165,7 @@ function TimeReadout() {
     if (secsRef.current) secsRef.current.textContent = secs;
   });
   return (
-    <div className="time" aria-label="Posición (compás.tiempo y segundos)">
+    <div className="time" aria-label="Position (bar.beat and seconds)">
       <span className="time-bars" ref={barsRef} data-testid="time-bars">
         {timing ? formatBarBeat(0, timing) : "–.–"}
       </span>
@@ -190,7 +190,7 @@ function Transport() {
         type="button"
         className="play-btn"
         onClick={() => store.togglePlay()}
-        aria-label={eng.playing ? "Pausa (espacio)" : "Reproducir (espacio)"}
+        aria-label={eng.playing ? "Pause (space)" : "Play (space)"}
         disabled={!active}
         data-testid="play"
       >
@@ -201,8 +201,8 @@ function Transport() {
         type="button"
         className="icon-btn"
         aria-pressed={loopOn}
-        aria-label="Loop por compases (L)"
-        title="Loop (L) — arrastrá sobre la onda para elegir los compases"
+        aria-label="Loop by bars (L)"
+        title="Loop (L) — drag over the waveform to pick the bars"
         onClick={() => store.toggleLoop()}
         data-testid="loop-toggle"
       >
@@ -213,17 +213,17 @@ function Transport() {
         className="btn small"
         onClick={() => store.openDraft()}
         disabled={!active}
-        title="Comentar en este punto (M)"
+        title="Comment at this point (M)"
         data-testid="comment-here"
       >
-        <I.Comment size={15} /> Comentar <kbd className="hide-narrow">M</kbd>
+        <I.Comment size={15} /> Comment <kbd className="hide-narrow">M</kbd>
       </button>
       <span className="grow" />
-      {eng.audio === "suspended" && !eng.playing && <span className="hint hide-narrow">Tocá play para activar el audio</span>}
-      {eng.audio === "unsupported" && <span className="hint">Este navegador no tiene Web Audio</span>}
+      {eng.audio === "suspended" && !eng.playing && <span className="hint hide-narrow">Tap play to enable audio</span>}
+      {eng.audio === "unsupported" && <span className="hint">This browser has no Web Audio</span>}
       <label className="volume">
         {volume === 0 ? <I.Mute /> : <I.Volume />}
-        <span className="sr-only">Volumen</span>
+        <span className="sr-only">Volume</span>
         <input type="range" min={0} max={1} step={0.01} value={volume} onChange={(e) => store.setVolume(Number(e.target.value))} />
       </label>
     </div>
@@ -262,19 +262,19 @@ function QuickComment() {
           store.closeDraft();
         }
       }}
-      aria-label="Comentario en el punto de reproducción"
+      aria-label="Comment at the playback point"
       data-testid="quick-comment"
     >
       <div className="qc-head">
         <span className="tag a">{label(draft.version)}</span>
         {timing && (
           <span className="mono">
-            compás {formatBarBeat(draft.atS, timing)} · {formatClock(draft.atS)}
+            bar {formatBarBeat(draft.atS, timing)} · {formatClock(draft.atS)}
           </span>
         )}
         <span className="grow" />
         <span className="hint hide-narrow">
-          <kbd>Enter</kbd> envía · <kbd>Esc</kbd> cancela
+          <kbd>Enter</kbd> sends · <kbd>Esc</kbd> cancels
         </span>
       </div>
       <input
@@ -282,15 +282,15 @@ function QuickComment() {
         type="text"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="¿Qué pasa acá? (ej: el bombo se come al sample)"
-        aria-label="Texto del comentario"
+        placeholder="What happens here? (e.g. the kick swallows the sample)"
+        aria-label="Comment text"
         maxLength={2000}
         data-testid="quick-comment-input"
       />
       {tracks.length > 0 && (
-        <div className="chips" role="group" aria-label="Pista (opcional)">
+        <div className="chips" role="group" aria-label="Track (optional)">
           <button type="button" className="chip" aria-pressed={draft.track == null} onClick={() => store.updateDraft({ track: null })}>
-            toda la mezcla
+            the whole mix
           </button>
           {tracks.map((t) => (
             <button key={t.id} type="button" className="chip" aria-pressed={draft.track === t.id} onClick={() => store.updateDraft({ track: t.id })}>
@@ -300,13 +300,13 @@ function QuickComment() {
         </div>
       )}
       <div className="fb-compose-row">
-        <span className="hint">Lo lee el agente antes de la próxima versión.</span>
+        <span className="hint">The agent reads it before the next version.</span>
         <span style={{ display: "flex", gap: 6 }}>
           <button type="button" className="btn ghost small" onClick={() => store.closeDraft()}>
-            Cancelar
+            Cancel
           </button>
           <button type="submit" className="btn primary small" disabled={!text.trim()}>
-            Enviar
+            Send
           </button>
         </span>
       </div>
@@ -329,7 +329,7 @@ function ABBar() {
     const picked = blind.picked;
     return (
       <div className="ab" data-testid="ab-bar">
-        <div className="ab-sides" role="group" aria-label="Modo ciego">
+        <div className="ab-sides" role="group" aria-label="Blind mode">
           {(["x", "y"] as const).map((slot) => (
             <button
               key={slot}
@@ -340,7 +340,7 @@ function ABBar() {
               data-testid={`blind-${slot}`}
             >
               <span className="letter">{slot.toUpperCase()}</span>
-              <span className="v">{picked ? blind[slot] : "oculto"}</span>
+              <span className="v">{picked ? blind[slot] : "hidden"}</span>
             </button>
           ))}
         </div>
@@ -348,23 +348,23 @@ function ABBar() {
           <div className="blind-reveal" role="status" data-testid="blind-reveal">
             <I.Eye />
             <span>
-              Elegiste <strong>{picked.toUpperCase()}</strong>: era <strong className="mono">{blind[picked]}</strong>. Lo anoté para el agente.
+              You picked <strong>{picked.toUpperCase()}</strong>: it was <strong className="mono">{blind[picked]}</strong>. I noted it for the agent.
             </span>
             <button type="button" className="btn small" onClick={() => store.stopBlind()}>
-              Salir del modo ciego
+              Leave blind mode
             </button>
           </div>
         ) : (
           <div className="ab-opts">
-            <span className="hint">¿Cuál va?</span>
+            <span className="hint">Which one?</span>
             <button type="button" className="btn small" onClick={() => void store.chooseWinner(blind.x)} data-testid="pick-x">
-              Me quedo con X
+              I pick X
             </button>
             <button type="button" className="btn small" onClick={() => void store.chooseWinner(blind.y)} data-testid="pick-y">
-              Me quedo con Y
+              I pick Y
             </button>
             <button type="button" className="btn ghost small" onClick={() => store.stopBlind()}>
-              Cancelar
+              Cancel
             </button>
           </div>
         )}
@@ -374,51 +374,51 @@ function ABBar() {
 
   return (
     <div className="ab" data-testid="ab-bar">
-      <div className="ab-sides" role="group" aria-label="Comparación A/B">
+      <div className="ab-sides" role="group" aria-label="A/B comparison">
         <button type="button" className="ab-side a" aria-pressed={!!a && active === a} onClick={() => void store.hearSide("a")} disabled={!a} data-testid="hear-a">
           <span className="letter">A</span>
           <span className="v">{label(a)}</span>
         </button>
         <button type="button" className="ab-side b" aria-pressed={!!b && active === b} onClick={() => void store.hearSide("b")} disabled={!b} data-testid="hear-b">
           <span className="letter">B</span>
-          <span className="v">{b ? label(b) : "elegí una"}</span>
+          <span className="v">{b ? label(b) : "pick one"}</span>
         </button>
       </div>
-      <button type="button" className="icon-btn" onClick={() => void store.flip()} aria-label="Cambiar A/B (S)" title="Cambiar A/B (S)" disabled={!a || !b} data-testid="flip">
+      <button type="button" className="icon-btn" onClick={() => void store.flip()} aria-label="Switch A/B (S)" title="Switch A/B (S)" disabled={!a || !b} data-testid="flip">
         <I.Swap />
       </button>
       <div className="ab-opts">
-        <label className="toggle" title="Lo más fuerte siempre parece mejor: igualamos el loudness (LUFS) para comparar en serio.">
+        <label className="toggle" title="Louder always seems better: loudness (LUFS) is matched so the comparison is fair.">
           <input type="checkbox" checked={loudnessMatch} onChange={(e) => store.setLoudnessMatch(e.target.checked)} data-testid="loudness-match" />
-          Igualar volumen
+          Match loudness
         </label>
         <button type="button" className="btn small" onClick={() => store.startBlind()} disabled={!a || !b} data-testid="blind-start">
-          <I.Eye size={14} /> A ciegas
+          <I.Eye size={14} /> Blind
         </button>
         {a && b && (
           <span className="hide-narrow" style={{ display: "inline-flex", gap: 4 }}>
-            <button type="button" className="btn ghost small" onClick={() => void store.chooseWinner(a)} title="Anotar que preferís A">
-              Gana A
+            <button type="button" className="btn ghost small" onClick={() => void store.chooseWinner(a)} title="Note that you prefer A">
+              A wins
             </button>
-            <button type="button" className="btn ghost small" onClick={() => void store.chooseWinner(b)} title="Anotar que preferís B">
-              Gana B
+            <button type="button" className="btn ghost small" onClick={() => void store.chooseWinner(b)} title="Note that you prefer B">
+              B wins
             </button>
           </span>
         )}
       </div>
       <p className="ab-note" data-testid="loudness-note">
         {!a || !b
-          ? "Elegí B en la lista de versiones para comparar en el mismo punto."
+          ? "Pick B in the version list to compare at the same point."
           : loudnessMatch
             ? off
               ? Object.entries(off).some(([, d]) => d < -0.05)
-                ? `Volumen igualado: ${Object.entries(off)
+                ? `Loudness matched: ${Object.entries(off)
                     .filter(([, d]) => d < -0.05)
-                    .map(([v, d]) => `${v} baja ${fmtDb(Math.abs(d))}`)
-                    .join(", ")} (lo más fuerte siempre suena "mejor").`
-                : "Ya suenan igual de fuerte (LUFS)."
-              : "No hay LUFS de alguna versión: no puedo igualar el volumen."
-            : "Sin igualar: ojo, la más fuerte va a parecer mejor."}
+                    .map(([v, d]) => `${v} down ${fmtDb(Math.abs(d))}`)
+                    .join(", ")} (louder always sounds "better").`
+                : "They are already equally loud (LUFS)."
+              : "One of the versions has no LUFS: I cannot match the loudness."
+            : "Not matched: careful, the louder one will seem better."}
       </p>
     </div>
   );

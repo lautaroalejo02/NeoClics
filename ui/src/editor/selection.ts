@@ -1,5 +1,5 @@
-// What the person has selected in the timeline, its Spanish label, and the
-// structured `selection` a "Pedile al agente" request carries (feedback
+// What the person has selected in the timeline, its plain-words label, and the
+// structured `selection` an "Ask the agent" request carries (feedback
 // contract, WP16).
 
 import { BEATS_PER_BAR, clipBaseLength, clipStart0, noteName, passBeats, patternHits, trackById, trackNotes, type SongJson } from "./song";
@@ -40,23 +40,24 @@ export function selCount(s: Selection): number {
 }
 
 const LANE_NAMES: Record<string, string> = {
-  kick: "bombo",
-  bd: "bombo",
-  bombo: "bombo",
-  snare: "caja",
-  sd: "caja",
+  kick: "kick",
+  bd: "kick",
+  bombo: "kick",
+  snare: "snare",
+  sd: "snare",
+  caja: "snare",
   clap: "clap",
   hat: "hi-hat",
   hh: "hi-hat",
-  chat: "hi-hat cerrado",
-  ch: "hi-hat cerrado",
-  ohat: "hi-hat abierto",
-  oh: "hi-hat abierto",
+  chat: "closed hi-hat",
+  ch: "closed hi-hat",
+  ohat: "open hi-hat",
+  oh: "open hi-hat",
   ride: "ride",
   crash: "crash",
   tom: "tom",
   rim: "rim",
-  perc: "percusión",
+  perc: "percussion",
   shaker: "shaker",
 };
 
@@ -64,27 +65,25 @@ export function laneName(lane: string): string {
   return LANE_NAMES[lane] ?? LANE_NAMES[lane.split(/[-_0-9]/)[0]] ?? lane;
 }
 
-const ORD = ["primer", "segundo", "tercer", "cuarto"];
-
 export function beatLabel(beat0: number): string {
   const bar = Math.floor(beat0 / BEATS_PER_BAR + 1e-9) + 1;
   const inBar = beat0 - (bar - 1) * BEATS_PER_BAR;
   const b = Math.floor(inBar + 1e-9);
   const frac = Math.round((inBar - b) * 4);
-  const sub = ["", " (semicorchea 2)", " (contratiempo)", " (semicorchea 4)"][frac] ?? "";
-  return `compás ${bar}, ${ORD[b] ?? `${b + 1}º`} tiempo${sub}`;
+  const sub = ["", " (2nd sixteenth)", " (off-beat)", " (4th sixteenth)"][frac] ?? "";
+  return `bar ${bar}, beat ${b + 1}${sub}`;
 }
 
 function barsText(a: number, b: number): string {
-  return a === b ? `compás ${a}` : `compases ${a} a ${b}`;
+  return a === b ? `bar ${a}` : `bars ${a} to ${b}`;
 }
 
 export function selectionLabel(song: SongJson, s: Selection): string {
   switch (s.kind) {
     case "none":
-      return "nada";
+      return "nothing";
     case "track":
-      return `todo el track ${s.track}`;
+      return `the whole ${s.track} track`;
     case "range": {
       const a = Math.floor(s.startBeat / BEATS_PER_BAR) + 1;
       const b = Math.max(a, Math.ceil(s.endBeat / BEATS_PER_BAR));
@@ -94,7 +93,7 @@ export function selectionLabel(song: SongJson, s: Selection): string {
       const lanes = [...new Set(s.items.map((h) => laneName(h.lane)))];
       if (s.items.length === 1) return `${lanes[0]} · ${beatLabel(s.items[0].beat0)}`;
       const bars = s.items.map((h) => h.bar);
-      return `${s.items.length} golpes de ${lanes.join(" y ")} · ${barsText(Math.min(...bars), Math.max(...bars))}`;
+      return `${s.items.length} ${lanes.join(" and ")} hits · ${barsText(Math.min(...bars), Math.max(...bars))}`;
     }
     case "clips": {
       const t = trackById(song, s.track);
@@ -105,17 +104,17 @@ export function selectionLabel(song: SongJson, s: Selection): string {
         const len = passBeats(c, clipBaseLength(song, c));
         const start = clipStart0(c) + (instance ? (instance - 1) * len : 0);
         const bar = Math.floor(start / BEATS_PER_BAR + 1e-9) + 1;
-        return instance ? `${what}, repetición ${instance} (compás ${bar})` : `clip del ${what} (desde el compás ${bar})`;
+        return instance ? `${what}, repeat ${instance} (bar ${bar})` : `clip of ${what} (from bar ${bar})`;
       });
-      return `${s.track} · ${parts.slice(0, 3).join("; ")}${parts.length > 3 ? ` y ${parts.length - 3} más` : ""}`;
+      return `${s.track} · ${parts.slice(0, 3).join("; ")}${parts.length > 3 ? ` and ${parts.length - 3} more` : ""}`;
     }
     case "notes": {
-      if (s.items.length === 1) return `${s.track} · nota ${noteName(s.items[0].pitch)} en el ${beatLabel(s.items[0].beat - 1)}`;
+      if (s.items.length === 1) return `${s.track} · note ${noteName(s.items[0].pitch)} at ${beatLabel(s.items[0].beat - 1)}`;
       const bars = s.items.map((n) => Math.floor((n.beat - 1) / BEATS_PER_BAR) + 1);
-      return `${s.track} · ${s.items.length} notas · ${barsText(Math.min(...bars), Math.max(...bars))}`;
+      return `${s.track} · ${s.items.length} notes · ${barsText(Math.min(...bars), Math.max(...bars))}`;
     }
     case "points":
-      return `${s.track} · automatización ${s.target.split(".").slice(2).join(".")} (${s.items.length} ${s.items.length === 1 ? "punto" : "puntos"})`;
+      return `${s.track} · automation ${s.target.split(".").slice(2).join(".")} (${s.items.length} ${s.items.length === 1 ? "point" : "points"})`;
   }
 }
 

@@ -89,7 +89,7 @@
       "type": "array"
     },
     "listen": {
-      "description": "Spanish instructions to give the human.",
+      "description": "Instructions to give the human (English text).",
       "title": "Listen",
       "type": "string"
     },

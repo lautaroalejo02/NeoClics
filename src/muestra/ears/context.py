@@ -487,19 +487,19 @@ def load_context(project: Project, version: str) -> RenderContext:
     for tm in track_refs:
         p = project.path(tm.stem)
         if not p.is_file():
-            skipped.append(f"stem de '{tm.id}' no encontrado ({tm.stem})")
+            skipped.append(f"stem for '{tm.id}' not found ({tm.stem})")
             continue
         x, s2 = dsp.read_audio(p)
         if s2 != sr:
-            skipped.append(f"stem de '{tm.id}' a {s2} Hz != mix {sr} Hz: ignorado")
+            skipped.append(f"stem for '{tm.id}' at {s2} Hz != mix {sr} Hz: ignored")
             continue
         if x.shape[0] != n:
-            skipped.append(f"stem de '{tm.id}' tiene {x.shape[0]} frames != mix {n}: ajustado")
+            skipped.append(f"stem for '{tm.id}' has {x.shape[0]} frames != mix {n}: adjusted")
         stems[tm.id] = _fit(x, n)
         for lane in tm.lanes:
             lp = project.path(lane.stem)
             if not lp.is_file():
-                skipped.append(f"stem del carril '{tm.id}.{lane.id}' no encontrado")
+                skipped.append(f"stem for lane '{tm.id}.{lane.id}' not found")
                 continue
             y, s3 = dsp.read_audio(lp)
             if s3 == sr:

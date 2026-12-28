@@ -196,28 +196,28 @@ def _alarms(ctx: RenderContext, events: list[ClickEvent]) -> list[Alarm]:
         worst = max(evs, key=lambda e: e.level_db or -200)
         sev = "error" if (worst.level_db or -200) > th.click_error_db else "warn"
         if kind == "seam":
-            who = f"`{track}`" if track else "el mix"
-            msg = f"Click en la vuelta del loop ({who}): el final no empalma con el principio."
+            who = f"`{track}`" if track else "the mix"
+            msg = f"Click at the loop point ({who}): the end does not join the start."
             fix = _fade_fix(ctx, chop) or (
-                "agregá fade al primer clip (`fade_ms` del chop) o revisá que nada suene "
-                "cortado al empezar el compás 1."
+                "add a fade to the first clip (the chop's `fade_ms`) or check that nothing "
+                "starts cut off at bar 1."
             )
             code = "loop_seam_click"
         else:
             track_obj = ctx.track(track) if track else None
             if track_obj is not None and track_obj.instrument is not None:
-                msg = f"Clicks en los bordes de las notas de `{track}` ({len(evs)})."
+                msg = f"Clicks at the note edges of `{track}` ({len(evs)})."
                 fix = (
-                    f"usá un preset con ataque/release más suaves en `tracks.{track}.instrument` "
-                    "o evitá notas que se corten en seco."
+                    f"use a preset with a softer attack/release in `tracks.{track}.instrument` "
+                    "or avoid notes that are cut off abruptly."
                 )
             else:
-                where = f" del chop `{chop}`" if chop else ""
+                where = f" of chop `{chop}`" if chop else ""
                 msg = (
-                    f"Clicks en los bordes{where} en `{track}` ({len(evs)}): se oyen como "
-                    "un 'tic' al repetir."
+                    f"Clicks at the edges{where} in `{track}` ({len(evs)}): they sound like "
+                    "a 'tick' on every repeat."
                 )
-                fix = _fade_fix(ctx, chop) or "agregá fades en los bordes de los clips."
+                fix = _fade_fix(ctx, chop) or "add fades at the clip edges."
             code = "click"
         out.append(
             make_alarm(
@@ -247,4 +247,4 @@ def _fade_fix(ctx: RenderContext, chop_id: str | None) -> str | None:
     if chop is None:
         return None
     new = max(10.0, chop.fade_ms * 2)
-    return f"subí `chops.{chop.id}.fade_ms` de {chop.fade_ms:g} a {new:g}."
+    return f"raise `chops.{chop.id}.fade_ms` from {chop.fade_ms:g} to {new:g}."

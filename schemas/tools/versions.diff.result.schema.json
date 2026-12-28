@@ -190,7 +190,7 @@
           "title": "Lufs Delta"
         },
         "notes": {
-          "description": "Short Spanish notes.",
+          "description": "Short English notes.",
           "items": {
             "type": "string"
           },
@@ -270,7 +270,7 @@
       "type": "string"
     },
     "changes": {
-      "description": "The musical diff as separate Spanish sentences (one bullet each).",
+      "description": "The musical diff as separate English sentences (one bullet each).",
       "items": {
         "type": "string"
       },
@@ -311,7 +311,7 @@
       "description": "Structured ears comparison (loudness, brightness, low end, per-track levels, alarms fixed/introduced/kept); null unless both versions have metrics."
     },
     "metrics_delta": {
-      "description": "Spanish phrases on how the metrics moved; empty unless both versions have a metrics.json.",
+      "description": "English phrases on how the metrics moved; empty unless both versions have a metrics.json.",
       "items": {
         "type": "string"
       },
@@ -328,7 +328,7 @@
         }
       ],
       "default": null,
-      "description": "Human-readable musical diff in Spanish (WP5).",
+      "description": "Human-readable musical diff in English (WP5).",
       "title": "Musical Summary"
     }
   },

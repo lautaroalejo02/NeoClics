@@ -63,4 +63,4 @@ def score(
     try:
         return _SCORER.score(mix, sr, refs), None
     except Exception as e:  # a broken optional model must never break the render
-        return None, f"style_similarity ({_SCORER.model}) falló: {e}"
+        return None, f"style_similarity ({_SCORER.model}) failed: {e}"

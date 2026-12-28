@@ -1053,3 +1053,23 @@ test_plain_file_lanes_render_bit_identically` + the WP16 identity test), with on
   stem bus delay of the base and the per-output calibrated offset (tap-along helper,
   stored in localStorage per output device + latency class). ≥ 80 ms output latency is
   reported as "parecen auriculares Bluetooth: usá cable".
+
+### 2026-12-28 — Product text is English
+
+Owner ruling: everything the product says is English (it was rioplatense Spanish).
+This supersedes every earlier entry and contract line that specified Spanish output.
+
+- **Backend**: the musical diff (`versions/describe.py`), ears findings (`message`, `fix`,
+  `summary`), ingest reasons and grid labels, editor/pads messages, the feedback digest,
+  tool/model descriptions (schemas regenerated) and `mcp/guide.md`.
+- **UI**: all copy (`ui/src/text/es.ts` → `en.ts`), `en-US` number and time formatting,
+  `lang="en"`, and the text the UI sends to the agent (render requests, selection labels).
+- **Unchanged (data, not text)**: enum values, alarm codes, JSON field names, storage
+  formats, the stored view ids `arreglo`/`escuchar`. Spanish track/lane ids (`bombo`,
+  `bajo`, `caja`…) and Spanish library queries are still recognised. Text already stored
+  in a project (old summaries, `metrics.json`, bank/take names) is shown as stored; the UI
+  still parses the old Spanish chop-score labels.
+- **Still Spanish**: the agent skill (`skills/muestra/`), `docs/skill.md`,
+  `docs/skill-findings.md` and `docs/spec.md` (read-only). The skill quotes product
+  messages in their old Spanish wording until it is translated.
+- Earlier entries in this log quote the Spanish strings that existed when they were written.

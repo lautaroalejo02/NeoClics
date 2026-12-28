@@ -35,7 +35,7 @@ class EarsAnalyzeResult(ToolOutput):
     metrics_path: RelPath
     summary: str = Field(
         default="",
-        description="Compact Spanish summary (same text as metrics.summary).",
+        description="Compact English summary (same text as metrics.summary).",
     )
 
 

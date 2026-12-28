@@ -59,19 +59,19 @@ Every alarm has: `severity` (`info` < `warn` < `error`; `error` is the
 "problem" level), a stable `code`, where (`at_s`, `bar`, `beat`, a
 capped `where[]` list of occurrences, `track`/`lane`/`clip`/`chop`
 ids), the measured `value` against its `threshold` with a `unit`, a
-one-line Spanish `message` in musical terms, and a `fix` written as a
+one-line English `message` in musical terms, and a `fix` written as a
 `song.yaml` change using the automation path grammar, with the current
 value when it exists, e.g.:
 
 ```
-- PROBLEMA low_end_collision [c.1, x24]: `bass` y el bombo suenan juntos en 40-150 Hz
-  en 24 de 32 golpes ... -> agregá `{id: sc, type: sidechain, key_track: drums,
-  key_lane: kick, depth: 0.6, release_ms: 120}` a `tracks.bass.fx` ...
+- PROBLEM low_end_collision [bar 1, x24]: `bass` and the kick sound together at 40-150 Hz
+  on 24 of 32 hits ... -> add `{id: sc, type: sidechain, key_track: drums,
+  key_lane: kick, depth: 0.6, release_ms: 120}` to `tracks.bass.fx` ...
 ```
 
 `metrics.summary` is what the render tool should inline: one headline
 (LUFS vs target, true peak, PLR, counts) plus at most 5 alarm lines,
-worst first, then `(+N más en metrics.json)`. It stays under ~2 KB.
+worst first, then `(+N more in metrics.json)`. It stays under ~2 KB.
 `metrics.skipped` lists every check that could not run and why — ears
 never guesses silently.
 
@@ -79,7 +79,7 @@ never guesses silently.
 `louder|quieter|same` (0.5 LU), `brighter|darker` and
 `heavier|lighter` (1 dB change of the 4-20 kHz / 20-250 Hz share of the
 mix), per-track RMS deltas, and alarms fixed / introduced / kept
-(matched on `code` + `track`, info excluded), plus short Spanish notes.
+(matched on `code` + `track`, info excluded), plus short English notes.
 
 ## The metrics
 
@@ -307,7 +307,7 @@ before the edge) is the material being played either way, and the loop
 seam stays the junction end→start. Verified on a skill-check render: 0
 click events (was 1 `loop_seam_click` before the effects at the wrap were
 warmed). `fade_ms` now means the crossfade length, so the `click` fix
-("subí `fade_ms`") still applies.
+("raise `fade_ms`") still applies.
 
 - **Method.** Ears knows every edge (clip instance starts/ends, note
   starts/ends, the loop seam end->start), so it only looks there, ±3
@@ -393,13 +393,13 @@ lands within ~1 dB of it (same sound, never silent).
 
 | code | severity | fires when | fix |
 |---|---|---|---|
-| `balance` | info | always: `balance: bombo 0, bajo -2, sample -5, resto de batería -8 dB` | — |
+| `balance` | info | always: `balance: kick 0, bass -2, sample -5, rest of drums -8 dB` | — |
 | `balance_buried` | error | a core role (kick/drums/bass/sample) ≥ `balance_buried_db` (16) under the loudest role | lower the dominant track's `gain_db` or raise the buried one — never everything |
 | `balance_kick_back` / `balance_drums_back` / `balance_bass_back` | warn | the role ≥ `balance_back_db` (10) under the loudest melodic role (sample or other) | same relative-level fixes |
 | `balance_sample_back` | warn | the sample ≥ `balance_sample_back_db` (12) under the kick | raise the sample or lower the kick |
 | `balance_bass_front` | warn | the bass ≥ `balance_front_db` (10) over the kick | lower the bass or raise the kick |
 | `balance_drums_front` | warn | the rest of the kit ≥ `balance_drums_front_db` (14) over the sample | lower the drums |
-| `balance_dominant` | warn | the loudest role ≥ `balance_dominant_db` (14) over the runner-up | "subir `gain_db` ya no lo hace sonar más": the master nivela and the limiter works for that track |
+| `balance_dominant` | warn | the loudest role ≥ `balance_dominant_db` (14) over the runner-up | "raising `gain_db` no longer makes it louder": the master levels and the limiter works for that track |
 
 Fixes always change **relative** levels (`tracks.<id>.gain_db` or
 `tracks.<id>.pattern.lanes.<lane>.gain_db`), never master gain, and say
@@ -419,7 +419,7 @@ fire on real extremes (a bass 15–25 dB under the bus, a drum bus 16 dB
 over the loop) — reported, not silenced.
 
 `ears.compare` adds `balance_delta_db` (per-role level change, dB) and
-notes like "el sample bajó 28 dB respecto de la batería".
+notes like "the sample dropped 28 dB relative to the drums".
 
 **Limits.** The readout measures stem loudness, not perception:
 frequency masking, pan and arrangement decide what a listener actually
@@ -564,14 +564,14 @@ a problem is exactly what the reference model cannot know (see
    tuning used to be ignored and the prediction (which assumes the record is at A440)
    alarmed with a fix that re-detuned a compensated record. Now a weak measurement
    overrides a predicted alarm (silences it when the render measures in tune; otherwise it
-   sets the value and the fix, basis "medido, señal débil"). A weak measurement never
+   sets the value and the fix, basis "measured, weak signal"). A weak measurement never
    creates an alarm the prediction does not have, so noisy material cannot add false
    alarms. Test: a record at -30 cents compensated by a +30-cent resample, measurement
    forced weak → no alarm (the prediction alone says +30).
 3. **Fourths/fifths are not transpositions.** Key profiles cannot tell a tonic from its
    dominant: `track_transposed` at ±5/±7 semitones, or for a track whose bass/sample pair
-   fits (`best_shift_semitones` 0, fit ≥ 0.5), is now `info` ("probablemente a
-   propósito"). Test: the corpus (F#m) with `meta.key: Bm` → two `track_transposed` at -5,
+   fits (`best_shift_semitones` 0, fit ≥ 0.5), is now `info` ("probably on
+   purpose"). Test: the corpus (F#m) with `meta.key: Bm` → two `track_transposed` at -5,
    both info.
 
 ## Validation on the four real projects (WP18, 2026-11-18)
@@ -586,48 +586,48 @@ lowered 12 dB.
 | version | balance readout (dB) | alarms |
 |---|---|---|
 | **demo-check-12410** | | |
-| v001 | resto batería 0, bombo -6.6, sample -15.7, bajo -15.9, otros -18.9 | W:drums_front |
-| v002 | resto batería 0, bombo -6.6, sample -16.6, otros -18.9, bajo -25.3 | E:buried ×2, W:drums_front |
-| v003 | resto batería 0, bombo -6.6, sample -15.7, bajo -15.9, otros -18.9 | W:drums_front |
-| v004 | resto batería 0, bombo -6.6, sample -15.7, bajo -20.7, otros -27.7 | E:buried, W:drums_front |
+| v001 | rest of drums 0, kick -6.6, sample -15.7, bass -15.9, others -18.9 | W:drums_front |
+| v002 | rest of drums 0, kick -6.6, sample -16.6, others -18.9, bass -25.3 | E:buried ×2, W:drums_front |
+| v003 | rest of drums 0, kick -6.6, sample -15.7, bass -15.9, others -18.9 | W:drums_front |
+| v004 | rest of drums 0, kick -6.6, sample -15.7, bass -20.7, others -27.7 | E:buried, W:drums_front |
 | **session-codex** | | |
-| v001 | resto batería 0, sample -0.6, bombo -1.1, bajo -2.6 | — |
-| v002 | bajo 0, resto batería -2.2, sample -2.9, bombo -3.3 | — |
-| v003 | bajo 0, sample -2.1, resto batería -2.2, bombo -5.3 | — |
-| v004 | bajo 0, sample -2.4, resto batería -2.8, bombo -5.8 | — |
-| v005 | bajo 0, sample -2.5, resto batería -2.8, bombo -5.8 | — |
-| v006 | bajo 0, resto batería -2.3, sample -2.9, bombo -5.3 | — |
-| v007 | bajo 0, resto batería -0.8, sample -2.9, bombo -4.5 | — |
-| v008 | bajo 0, resto batería -0.8, sample -2.6, bombo -4.5 | — |
+| v001 | rest of drums 0, sample -0.6, kick -1.1, bass -2.6 | — |
+| v002 | bass 0, rest of drums -2.2, sample -2.9, kick -3.3 | — |
+| v003 | bass 0, sample -2.1, rest of drums -2.2, kick -5.3 | — |
+| v004 | bass 0, sample -2.4, rest of drums -2.8, kick -5.8 | — |
+| v005 | bass 0, sample -2.5, rest of drums -2.8, kick -5.8 | — |
+| v006 | bass 0, rest of drums -2.3, sample -2.9, kick -5.3 | — |
+| v007 | bass 0, rest of drums -0.8, sample -2.9, kick -4.5 | — |
+| v008 | bass 0, rest of drums -0.8, sample -2.6, kick -4.5 | — |
 | **skill-check** | | |
-| v001 | bombo 0, resto batería -0.9, sample -4.5, bajo -18.3 | E:buried |
-| v002 | resto batería 0, sample -0.6, bombo -1.1, bajo -8.1 | — |
-| v003 | resto batería 0, sample -0.6, bombo -1.1, bajo -5.6 | — |
-| v004 | resto batería 0, sample -0.6, bombo -1.1, bajo -2.6 | — |
-| v005 | bajo 0, resto batería -4.3, sample -4.9, bombo -5.4 | — |
-| v006 | bajo 0, sample -4.2, resto batería -4.3, bombo -7.4 | — |
-| v007 | bajo 0, sample -2.1, resto batería -2.2, bombo -5.3 | — |
-| v008 | bajo 0, sample -2.1, resto batería -2.2, bombo -5.2 | — |
-| v009 | resto batería 0, sample -0.6, bombo -1.1, bajo -2.6 | — |
-| v010 | sample 0, resto batería -5.1, bombo -6.4, bajo -15.3 | W:bass_back |
-| v011 | bombo 0, resto batería -1.8, sample -4, bajo -4.7 | — |
-| v012 | sample 0, bombo -7, resto batería -7.7 | — |
-| v013 | resto batería 0, bombo -1.1, bajo -9.3, sample -11.2 | — |
-| v014 | sample 0, resto batería -5.1, bombo -6.4, bajo -15.3 | W:bass_back |
-| v015 | bombo 0, resto batería -1.8, sample -4, bajo -4.9 | — |
-| v016 | sample 0, bombo -3.6, resto batería -7.3 | — |
-| v017 | bombo 0, resto batería -1.8, sample -4, bajo -6.8 | — |
+| v001 | kick 0, rest of drums -0.9, sample -4.5, bass -18.3 | E:buried |
+| v002 | rest of drums 0, sample -0.6, kick -1.1, bass -8.1 | — |
+| v003 | rest of drums 0, sample -0.6, kick -1.1, bass -5.6 | — |
+| v004 | rest of drums 0, sample -0.6, kick -1.1, bass -2.6 | — |
+| v005 | bass 0, rest of drums -4.3, sample -4.9, kick -5.4 | — |
+| v006 | bass 0, sample -4.2, rest of drums -4.3, kick -7.4 | — |
+| v007 | bass 0, sample -2.1, rest of drums -2.2, kick -5.3 | — |
+| v008 | bass 0, sample -2.1, rest of drums -2.2, kick -5.2 | — |
+| v009 | rest of drums 0, sample -0.6, kick -1.1, bass -2.6 | — |
+| v010 | sample 0, rest of drums -5.1, kick -6.4, bass -15.3 | W:bass_back |
+| v011 | kick 0, rest of drums -1.8, sample -4, bass -4.7 | — |
+| v012 | sample 0, kick -7, rest of drums -7.7 | — |
+| v013 | rest of drums 0, kick -1.1, bass -9.3, sample -11.2 | — |
+| v014 | sample 0, rest of drums -5.1, kick -6.4, bass -15.3 | W:bass_back |
+| v015 | kick 0, rest of drums -1.8, sample -4, bass -4.9 | — |
+| v016 | sample 0, kick -3.6, rest of drums -7.3 | — |
+| v017 | kick 0, rest of drums -1.8, sample -4, bass -6.8 | — |
 | **session-devin** | | |
-| v001 | sample 0, resto batería -1.7, bombo -3, bajo -11.9 | W:bass_back |
-| v002 | sample 0, resto batería -1.6, bombo -2.9, bajo -11.8 | W:bass_back |
-| v003 | resto batería 0, sample -0.4, bombo -3.2, bajo -12.2 | W:bass_back |
-| v004 | resto batería 0, sample -0.4, bombo -3.2, bajo -12.2, otros -12.9 | W:bass_back |
-| v005 | resto batería 0, sample -0.3, bombo -3.2, bajo -12.2, otros -13.4 | W:bass_back |
-| v006 | sample 0, bombo -20.7, resto batería -20.8 | E:buried ×2, W:dominant |
-| v007 | sample 0, bombo -17.7, resto batería -20.8, bajo -35.4 | E:buried ×3, W:dominant |
-| v008 | sample 0, bombo -17.7, resto batería -20.8, bajo -31.9 | E:buried ×3, W:dominant |
-| v009 | sample 0, bombo -17.7, resto batería -20.8, bajo -31.9 | E:buried ×3, W:dominant |
-| v010 | bajo 0, resto batería -0.1, bombo -1.3, sample -10.5 | — |
+| v001 | sample 0, rest of drums -1.7, kick -3, bass -11.9 | W:bass_back |
+| v002 | sample 0, rest of drums -1.6, kick -2.9, bass -11.8 | W:bass_back |
+| v003 | rest of drums 0, sample -0.4, kick -3.2, bass -12.2 | W:bass_back |
+| v004 | rest of drums 0, sample -0.4, kick -3.2, bass -12.2, others -12.9 | W:bass_back |
+| v005 | rest of drums 0, sample -0.3, kick -3.2, bass -12.2, others -13.4 | W:bass_back |
+| v006 | sample 0, kick -20.7, rest of drums -20.8 | E:buried ×2, W:dominant |
+| v007 | sample 0, kick -17.7, rest of drums -20.8, bass -35.4 | E:buried ×3, W:dominant |
+| v008 | sample 0, kick -17.7, rest of drums -20.8, bass -31.9 | E:buried ×3, W:dominant |
+| v009 | sample 0, kick -17.7, rest of drums -20.8, bass -31.9 | E:buried ×3, W:dominant |
+| v010 | bass 0, rest of drums -0.1, kick -1.3, sample -10.5 | — |
 
 Worth saying out loud: the check fires on some versions of the
 "acceptable" projects — `demo-check-12410` keeps a drum bus 16 dB over

@@ -161,8 +161,8 @@ def source_analyze(p: SourceAnalyzeParams, progress: Progress | None = None) -> 
         hint = (hint + " " if hint else "") + report.reason
         if report.ask_human:
             hint += (
-                " Usá source.preview_grid (alternatives=true) y preguntale al humano si los "
-                "clicks caen en los golpes y el acento en el uno."
+                " Use source.preview_grid (alternatives=true) and ask the human whether the "
+                "clicks land on the hits and the accent on the downbeat."
             )
     return SourceAnalyzeResult(
         source_id=p.source_id,
@@ -195,7 +195,7 @@ class SourceFindChopsParams(ProjectScoped):
     )
     at_s: float | str | None = Field(
         default=None,
-        description="Exact spot ('el riff del 0:15'): seconds or 'm:ss'. Candidate 1 starts "
+        description="Exact spot ('the riff at 0:15'): seconds or 'm:ss'. Candidate 1 starts "
         "on the downbeat nearest it; set length_beats too.",
     )
 
@@ -268,10 +268,10 @@ def source_find_chops(p: SourceFindChopsParams) -> SourceFindChopsResult:
         previews=previews,
         files=[rel, *previews],
         downbeats_s=downbeats,
-        hint="Incluye regiones dudosas; confirmá con source.preview_grid."
+        hint="Includes doubtful regions; confirm with source.preview_grid."
         if p.allow_unreliable
-        else "Solo regiones fiables del análisis completo; "
-        "allow_unreliable=true permite explorar otras.",
+        else "Only reliable regions of the full analysis; "
+        "allow_unreliable=true lets you explore others.",
     )
 
 
@@ -315,7 +315,7 @@ class ChopsChooseResult(ToolOutput):
         default_factory=list,
         description="Clip repeats rescaled so each clip keeps its span in beats.",
     )
-    message: str | None = Field(default=None, description="Spanish, shown to the human.")
+    message: str | None = Field(default=None, description="English text, shown to the human.")
     agent_todo: str | None = Field(
         default=None, description="What the agent must still change in song.yaml, if anything."
     )

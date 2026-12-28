@@ -57,5 +57,5 @@ def test_dense_jittered_onsets_are_reported_unverified_not_alarmed(tmp_path, mon
     assert al.onsets_per_beat is not None and al.onsets_per_beat >= 3
     notes = [a for a in m.alarms if a.code == "grid_unverified"]
     assert len(notes) == 1 and notes[0].severity == "info"
-    assert "No pude verificar" in notes[0].message
+    assert "Could not verify" in notes[0].message
     assert not any(a.code in ("grid_offset", "grid_drift") for a in m.alarms)

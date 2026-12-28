@@ -57,7 +57,7 @@ test("listen, A/B, mute a track and leave a comment the agent can read", async (
   if (info.project.name.startsWith("phone")) await page.getByTestId("tab-mixer").tap();
   await page.getByTestId("mute-drums").click();
   await expect.poll(async () => (await snap(page)).listening, { timeout: 10_000 }).toBe("stems");
-  await expect(page.getByTestId("stems-badge")).toContainText("stems sin master");
+  await expect(page.getByTestId("stems-badge")).toContainText("stems without master");
   expect((await snap(page)).playing).toBe(true);
 
   // M → type → Enter
@@ -65,18 +65,18 @@ test("listen, A/B, mute a track and leave a comment the agent can read", async (
   await page.keyboard.press("m");
   const input = page.getByTestId("quick-comment-input");
   await expect(input).toBeFocused();
-  await input.fill("acá el bombo se come al sample");
+  await input.fill("the kick swallows the sample here");
   await input.press("Enter");
   await expect(page.getByTestId("quick-comment")).toHaveCount(0);
 
   await expect
     .poll(async () => {
       const rec = (await (await request.get("/debug/received")).json()) as { event: Record<string, unknown>; valid: boolean }[];
-      return rec.find((r) => r.event.type === "comment" && r.event.text === "acá el bombo se come al sample");
+      return rec.find((r) => r.event.type === "comment" && r.event.text === "the kick swallows the sample here");
     })
     .toBeTruthy();
   const rec = (await (await request.get("/debug/received")).json()) as { event: Record<string, unknown>; valid: boolean }[];
-  const ev = rec.find((r) => r.event.text === "acá el bombo se come al sample")!;
+  const ev = rec.find((r) => r.event.text === "the kick swallows the sample here")!;
   expect(ev.valid).toBe(true);
   expect(validFeedback(ev.event), ajv.errorsText(validFeedback.errors)).toBe(true);
   expect(ev.event.version).toBe("v002");
@@ -86,7 +86,7 @@ test("listen, A/B, mute a track and leave a comment the agent can read", async (
   const fbRes = await request.post("/tools/feedback_read", { data: {} });
   const fbBody = (await fbRes.json()) as { ok: boolean; data: { events: { text?: string }[] } };
   expect(fbBody.ok).toBe(true);
-  expect(fbBody.data.events.some((e) => e.text === "acá el bombo se come al sample")).toBe(true);
+  expect(fbBody.data.events.some((e) => e.text === "the kick swallows the sample here")).toBe(true);
 
   // stems are 32-bit float WAV: decoded by the browser natively
   const decode = await page.evaluate(() => (window as unknown as { __muestra: Diag }).__muestra.engine.decodeLog);

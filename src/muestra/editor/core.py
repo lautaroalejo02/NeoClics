@@ -160,7 +160,7 @@ def _write_atomic(path: Path, data: bytes) -> None:
     tmp.unlink(missing_ok=True)
     raise MuestraError.one(
         "file_busy",
-        "No pude guardar song.yaml: otro programa lo tiene abierto.",
+        "Could not save song.yaml: another program has it open.",
         path="song.yaml",
         hint="Close the program holding song.yaml and retry.",
     )
@@ -215,7 +215,7 @@ def apply_edit(
             # never write a file that does not read back as the intended song
             raise MuestraError.one(
                 "internal_error",
-                "No pude escribir la edición sin romper el formato de song.yaml; no cambié nada.",
+                "Could not write the edit without breaking song.yaml's format; nothing changed.",
                 path="song.yaml",
                 hint="Report it; edit song.yaml by hand meanwhile.",
             )
@@ -246,9 +246,13 @@ def _rejected(issues: list[Issue]) -> MuestraError:
     lead = Issue(
         path=issues[0].path if issues else "",
         code="edit_rejected",
-        message="No apliqué la edición: dejaría la canción inválida ("
+        message="The edit was not applied: it would leave the song invalid ("
         + "; ".join(i.message for i in issues[:2])
-        + (f"; y {len(issues) - 2} problemas más" if len(issues) > 2 else "")
+        + (
+            f"; and {len(issues) - 2} more {'problem' if len(issues) == 3 else 'problems'}"
+            if len(issues) > 2
+            else ""
+        )
         + ").",
         hint="Nothing was written. Fix the op (see the following issues) and retry.",
     )

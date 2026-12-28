@@ -1,53 +1,62 @@
 # Muestra
 
-Un estudio de música para hacer canciones **como se programa**: vos decís lo
-que querés en tu idioma, un agente de código (Claude Code, Codex o el que
-uses) edita un `song.yaml`, renderiza versiones y te explica qué cambió; vos
-escuchás en el navegador, comparás versiones, comentás en el segundo justo y
-el agente sigue. Muestra no llama a ningún modelo de lenguaje propio: el
-cerebro es el agente que ya pagás.
+A music studio for making songs **the way you write code**: you say what you
+want in your own words, a coding agent (Claude Code, Codex or whichever you
+use) edits a `song.yaml`, renders versions and explains what changed; you
+listen in the browser, compare versions, comment at the exact second, and the
+agent carries on. Muestra calls no language model of its own: the brain is the
+agent you already pay for.
 
-Qué hace: importa un disco, separa stems (batería, bajo, voz, resto), detecta
-tempo, compases y secciones, propone loops cortados en downbeats, arma la
-canción con samples de tu librería, instrumentos (Surge XT, SFZ) y efectos,
-renderiza mix + stems, versiona todo en git con un diff musical en castellano,
-y le da "oídos" al agente: métricas que avisan de clicks, sidechain que no
-bombea, bombo que se pisa con el bajo, desafinación, loudness.
+What it does: imports a record, separates stems (drums, bass, vocals, other),
+detects tempo, bars and sections, proposes loops cut on downbeats, builds the
+song from samples in your library, instruments (Surge XT, SFZ) and effects,
+renders mix + stems, versions everything in git with a musical diff, and gives
+the agent "ears": metrics that flag clicks, a sidechain that does not pump, a
+kick that clashes with the bass, out-of-tune parts, loudness.
 
-La especificación completa está en [docs/spec.md](docs/spec.md).
+In the browser you also get an arrangement editor that plays and edits the
+working song directly, and performance pads to play sounds from the computer
+keyboard and record takes over the track.
 
-## Instalación (una vez)
+Everything the product says is in English: the UI, the musical diff, the ears
+findings and tool messages. You can still talk to the agent in any language.
+The agent skill (`skills/muestra/`) and the original specification,
+[docs/spec.md](docs/spec.md), are still written in Spanish.
 
-Funciona en Windows y macOS. Necesitás [uv](https://docs.astral.sh/uv/),
-git, ffmpeg y Node.js 20 o más nuevo.
+## Install (once)
 
-1. **Herramientas.** Windows (PowerShell):
+Works on Windows and macOS. You need [uv](https://docs.astral.sh/uv/), git,
+ffmpeg and Node.js 20 or newer.
+
+1. **Tools.** Windows (PowerShell):
    `winget install astral-sh.uv Git.Git Gyan.FFmpeg OpenJS.NodeJS.LTS`.
-   macOS: `brew install uv git ffmpeg node`. Abrí una terminal nueva después.
-2. **El código.** `git clone <url-de-este-repo> Muestra` y `cd Muestra`.
-3. **Python y dependencias.** `uv sync --extra separation`
-   (sin `--extra separation` se instala todo menos la separación de stems,
-   que es lo pesado; los pesos de los modelos se bajan solos la primera vez).
-4. **La interfaz.** `cd ui`, `npm ci`, `npm run build`, `cd ..`.
-5. **Tu primer proyecto.** `uv run muestra project create --name mi-tema --dir <carpeta-de-tus-temas>`.
-6. **Chequeo.** `uv run muestra doctor --project <carpeta-de-tus-temas>/mi-tema`
-   (ver abajo).
-7. **Conectar tu agente.** `uv run muestra agent-setup --project <...>/mi-tema --write <carpeta-donde-corre-tu-agente>`
-   y sumale la skill de Muestra a esa carpeta (ver "Conectar un agente").
-8. **Abrir el estudio.** `uv run muestra serve --project <...>/mi-tema --open`.
+   macOS: `brew install uv git ffmpeg node`. Open a new terminal afterwards.
+2. **The code.** `git clone <this-repo-url> Muestra` and `cd Muestra`.
+3. **Python and dependencies.** `uv sync --extra separation`
+   (without `--extra separation` everything is installed except stem
+   separation, which is the heavy part; model weights download by themselves
+   the first time).
+4. **The UI.** `cd ui`, `npm ci`, `npm run build`, `cd ..`.
+5. **Your first project.** `uv run muestra project create --name my-song --dir <your-songs-folder>`.
+6. **Check.** `uv run muestra doctor --project <your-songs-folder>/my-song`
+   (see below).
+7. **Connect your agent.** `uv run muestra agent-setup --project <...>/my-song --write <folder-where-your-agent-runs>`
+   and add the Muestra skill to that folder (see "Connecting an agent").
+8. **Open the studio.** `uv run muestra serve --project <...>/my-song --open`.
 
-La librería de samples vive en `Documentos/MuestraLibrary` (se detecta sola;
-otra carpeta: variable `MUESTRA_LIBRARY` o `[library] roots` en
-`muestra.toml`). Después de agregar samples, indexala una vez:
-`uv run muestra library index --project <...>/mi-tema`.
+The sample library lives in `Documents/MuestraLibrary` (found automatically;
+for another folder set the `MUESTRA_LIBRARY` variable or `[library] roots` in
+`muestra.toml`). After adding samples, index it once:
+`uv run muestra library index --project <...>/my-song`.
 
-En Windows, preferí rutas con `/` (`C:/Musica/disco.mp3`): todos los tools
-aceptan ambos separadores. Guardá `song.yaml` como UTF-8.
+On Windows, prefer paths with `/` (`C:/Music/record.mp3`): every tool accepts
+both separators. Save `song.yaml` as UTF-8.
 
 ## `muestra doctor`
 
-Revisa todo sin bajar nada ni abrir plugins, y para cada cosa que falta dice
-**exactamente qué falta y el comando que lo arregla**:
+Checks everything without downloading anything or opening plugins, and for
+each missing piece says **exactly what is missing and the command that fixes
+it**:
 
 ```text
 OK       git: C:\Program Files\Git\cmd\git.exe
@@ -57,136 +66,160 @@ OPTIONAL ffmpeg: ffmpeg is installed at ...\ffmpeg.exe but is not on this termin
 OK       python-core: Core packages installed (server, MCP, effects, beat tracking).
 OPTIONAL python-separation: Stem separation is not installed (source.separate will fail; everything else works). ...
          Fix: uv sync --extra separation   (run in the Muestra checkout: cd "...\Muestra")
-OK       model:htdemucs: C:\Users\vos\.cache\demucs-infer\955717e8-8726e21a.th
+OK       model:htdemucs: C:\Users\you\.cache\demucs-infer\955717e8-8726e21a.th
 MISSING  ui: The listening UI is not built.
          Fix: cd "...\Muestra\ui" && npm ci && npm run build   (needs Node.js 20+)
-OK       library:C:\Users\vos\Documents\MuestraLibrary: ... (indexed)
+OK       library:C:\Users\you\Documents\MuestraLibrary: ... (indexed)
 OK       plugin:slap-bass: ...\Surge XT.vst3\Contents\x86_64-win\Surge XT.vst3
 OK       plugin:rhodes: ...\MuestraLibrary\instruments\jrhodes\muestra-rhodes.sfz
 ```
 
-(Los mensajes de `doctor` están en inglés; los arreglos son comandos para copiar y pegar.)
+`MISSING` = something central does not work; `OPTIONAL` = an optional part
+(for example, without stem separation everything else works). It exits with
+code 1 if anything is `MISSING`.
 
-`MISSING` = algo central no anda; `OPTIONAL` = una parte opcional (por
-ejemplo, sin separación de stems todo lo demás funciona). Sale con código 1 si
-hay algún `MISSING`.
+## Connecting an agent
 
-## Conectar un agente
+`uv run muestra agent-setup --project <song>` prints the exact configuration
+for your machine (absolute paths, the right `uv`). With `--write <folder>` it
+also writes `.mcp.json` (Claude Code) and `.codex/config.toml` (Codex) **in
+that folder**, without touching your global configuration. Details in
+[docs/agents.md](docs/agents.md).
 
-`uv run muestra agent-setup --project <tema>` imprime la configuración exacta
-para tu máquina (rutas absolutas, el `uv` que corresponde). Con
-`--write <carpeta>` además deja escritos `.mcp.json` (Claude Code) y
-`.codex/config.toml` (Codex) **en esa carpeta**, sin tocar tu configuración
-global. Detalle en [docs/agents.md](docs/agents.md).
+**The skill.** What the agent needs to know (the workflow, the future funk
+recipe, how to write `song.yaml`, how to read the "ears", how to translate
+what you say) is in the skill [`skills/muestra/`](skills/muestra/SKILL.md);
+how to install it in Claude Code, Codex or another agent:
+[docs/skill.md](docs/skill.md). Without the skill, the MCP server still hands
+the agent a short guide (`muestra_guide`).
 
-**La skill.** Lo que el agente tiene que saber (el flujo, la receta future funk, cómo
-escribir `song.yaml`, cómo leer los "oídos", cómo traducir lo que decís) está en la skill
-[`skills/muestra/`](skills/muestra/SKILL.md); cómo instalarla en Claude Code, Codex u otro
-agente: [docs/skill.md](docs/skill.md). Sin skill, el servidor MCP igual le pasa una guía
-corta (`muestra_guide`).
+- **Claude Code.** Open `claude` in the folder where `.mcp.json` was written,
+  approve the `muestra` server and check `/mcp`. Separating a whole record
+  takes minutes (4–6.5 for a 3–4 min song on the reference laptop): the server
+  reports progress, and if your Claude Code cuts long tools short, raise its
+  limit with the `MCP_TOOL_TIMEOUT` variable (milliseconds, for example
+  `1800000`) before opening it.
+- **Codex.** Use the `[mcp_servers.muestra]` block that `agent-setup` prints
+  (in `~/.codex/config.toml` or in the trusted workspace's
+  `.codex/config.toml`). It already sets `tool_timeout_sec = 1800`: without
+  it, Codex cuts off at 60 s and separation never finishes.
+- **Any MCP client.** stdio server: command `uv`, arguments
+  `run --directory <Muestra> muestra mcp --project <song>`. Ask the agent to
+  call `muestra_guide` first.
+- **No MCP, terminal only.** The same tools are commands:
+  `uv run --directory <Muestra> muestra song validate --project <song>`,
+  `... muestra render --project <song> --summary "..."`,
+  `... muestra feedback read --project <song>`. Output is JSON when
+  redirected; progress of long steps goes to stderr. `muestra tools` lists
+  everything.
 
-- **Claude Code.** Abrí `claude` en la carpeta donde escribió `.mcp.json`,
-  aprobá el servidor `muestra` y mirá `/mcp`. Separar un disco entero tarda
-  minutos (4–6,5 para un tema de 3–4 min en esta laptop): el servidor manda progreso, y si
-  tu Claude Code corta herramientas largas, subí su límite con la variable
-  `MCP_TOOL_TIMEOUT` (milisegundos, por ejemplo `1800000`) antes de abrirlo.
-- **Codex.** Usá el bloque `[mcp_servers.muestra]` que imprime
-  `agent-setup` (en `~/.codex/config.toml` o en el `.codex/config.toml` del
-  workspace de confianza). Ya trae `tool_timeout_sec = 1800`: sin eso, Codex
-  corta a los 60 s y la separación no llega a terminar.
-- **Cualquier cliente MCP.** Servidor stdio: comando `uv`, argumentos
-  `run --directory <Muestra> muestra mcp --project <tema>`. Pedile al agente
-  que llame primero a `muestra_guide`.
-- **Sin MCP, solo terminal.** Las mismas herramientas son comandos:
-  `uv run --directory <Muestra> muestra song validate --project <tema>`,
-  `... muestra render --project <tema> --summary "..."`,
-  `... muestra feedback read --project <tema>`. La salida es JSON cuando se
-  redirige; el progreso de lo largo va por stderr. `muestra tools` lista todo.
+## Opening the studio (and from your phone)
 
-## Abrir el estudio (y desde el celular)
+`uv run muestra serve --project <song> --open` opens `http://127.0.0.1:8765`
+(if the port is taken it picks another and prints it). Leave it open: when the
+agent renders from another terminal, the new version shows up by itself.
 
-`uv run muestra serve --project <tema> --open` abre `http://127.0.0.1:8765`
-(si el puerto está ocupado elige otro y lo imprime). Dejala abierta: cuando el
-agente renderiza desde otra terminal, la versión nueva aparece sola.
+To listen from your **phone** on the same Wi-Fi network:
+`uv run muestra serve --project <song> --host 0.0.0.0`. The terminal prints an
+address like `http://192.168.0.23:8765/?token=…`: open it as is on the phone
+(the `token` is the key; it changes every time you start the server, and the
+phone remembers it until then). From the phone you can listen, comment, rate
+and pick chops; rendering, restoring or importing is done only from the
+computer. Windows may ask for firewall permission the first time. Use it on a
+network you trust (the connection is not encrypted).
 
-Para escuchar desde el **celular** en la misma red Wi-Fi:
-`uv run muestra serve --project <tema> --host 0.0.0.0`. La terminal imprime una
-dirección como `http://192.168.0.23:8765/?token=…`: abrila tal cual en el
-celular (el `token` es la llave; cambia cada vez que arrancás el servidor, y
-el celular la recuerda hasta entonces). Desde el celular podés escuchar,
-comentar, puntuar y elegir chops; renderizar, restaurar o importar se hace
-solo desde la compu. Windows puede pedir permiso en el firewall la primera
-vez. Usalo en una red de confianza (la conexión no va cifrada).
+The page has two views:
 
-En la página: barra espaciadora para play, `S` para saltar entre A y B en la
-misma posición, `M` para comentar en el punto que suena, mute/solo por pista
-(usa los stems, no re-renderiza), me gusta / no me gusta, y la pestaña Oídos
-con las alarmas que el agente va a leer.
+- **Arrangement** (the editor, the default): shows and plays the
+  working `song.yaml`, not a render. A timeline with clips, drum step grids,
+  piano roll and automation; an inspector with the real parameters of the
+  selection and a library sound browser; a source view to create and adjust
+  chops; undo/redo; "Ask the agent" anchored to whatever
+  is selected. `F` renders a draft of the current state.
+- **Listen to versions** (the listening room): space bar to play, `S` to jump
+  between A and B at the same position, `M` to comment at the point that is
+  playing, mute/solo per track (uses the stems, no re-render), like /
+  dislike, and the Ears tab with the alarms the agent is going to
+  read.
 
-## Primera sesión
+**Pads.** `K` in the Arrangement view opens a 3×8 pad grid on the computer
+keyboard (rows Z…, A…, Q…; 4 banks; mouse and touch also work). Assign library
+one-shots, a starter kit, slices of a chop or source region, the lanes of a
+drum track or the notes of an instrument, then play over the track. `Enter`
+records a take over a loop or after a count-in; takes are kept as played,
+quantising is non-destructive, and a take only enters the song when you (or
+the agent, with `pads.commit`) place it. `Esc` gives the keyboard back to the
+editor. See [ui/README.md](ui/README.md) for the full key map.
 
-Así se ve desde tu lado (el detalle de lo que hace el agente está en la skill):
+## First session
 
-1. Poné tu disco en cualquier carpeta y decile al agente:
-   *"Importá `C:/Musica/nos-siguen-pegando-abajo.wav` en mi-tema y chequeá la grilla"*.
-   Llama a `source.import` y **primero `source.analyze` sobre el mix** (~20–30 s,
-   sin separar). Informa regiones fiables y dudosas; un intro libre o un compás
-   irregular no bloquea el disco. Escuchá los clicks de `source.preview_grid`
-   en la región elegida y confirmá el uno; `source.regrid` permite corregirlo.
-   Después `source.separate` si hacen falta stems (minutos, luego caché);
-   la grilla sigue válida sin otro análisis.
-2. *"Armame un loop future funk de 16 compases con el riff del inicio"*. El
-   agente busca candidatos de chop (`source.find_chops`: cada uno con un
-   preview al tempo del tema, en la pestaña Chops), elige uno y explica por
-   qué (podés elegir otro vos), escribe `song.yaml` (chop con filtros y
-   sidechain al bombo, batería de un kit de la librería con `library.kits`,
-   un bajo de `plugins.list`), lo valida y renderiza **v001**.
-   *"El riff del 0:15"* es una llamada: `source.find_chops(at_s="0:15",
-   length_beats=8)`. Usa el análisis completo y regiones fiables por defecto.
-   Las líneas repetidas de bajo se escriben como `phrases`.
-3. Escuchá. Comentá en el segundo justo (`M`), marcá me gusta / no me gusta.
-4. *"Más filtrado en la intro, el bajo más gordo y el sample medio tono más arriba"*.
-   El agente lee tu feedback, edita, renderiza **v002** y te cuenta el diff
-   musical ("Subí el chop c1 un semitono…"), que también ves en Versiones.
-5. Hacé A/B entre v001 y v002 con `S`. Si preferís volver atrás:
-   *"volvé a la v001"* (`versions.restore`); lo próximo que renderice sale de ahí.
+This is what it looks like from your side (the detail of what the agent does
+is in the skill). You can talk to the agent in any language; Muestra's own
+messages come back in English.
 
-Todo vive en la carpeta del tema: `song.yaml` (la canción), `renders/vNNN/`
-(mix, stems, metadatos, métricas), `feedback.jsonl` (lo que dijiste) y un repo
-git con una versión = un commit. Borrar `renders/` no pierde nada:
-`muestra render --version v001` la vuelve a generar igual.
+1. Put your record in any folder and tell the agent:
+   *"Import `C:/Music/nos-siguen-pegando-abajo.wav` into my-song and check the grid"*.
+   It calls `source.import` and **first `source.analyze` on the mix** (~20–30 s,
+   no separation). It reports reliable and doubtful regions; a free intro or
+   an irregular bar does not block the record. Listen to the clicks from
+   `source.preview_grid` in the chosen region and confirm the downbeat;
+   `source.regrid` lets you correct it. Then `source.separate` if stems are
+   needed (minutes, cached afterwards); the grid stays valid without another
+   analysis.
+2. *"Make me a 16-bar future funk loop with the riff from the start"*. The
+   agent looks for chop candidates (`source.find_chops`: each with a preview
+   at the song's tempo, in the Chops tab), picks one and explains why (you can
+   pick another yourself), writes `song.yaml` (the chop with filters and
+   sidechain to the kick, drums from a library kit with `library.kits`, a bass
+   from `plugins.list`), validates it and renders **v001**.
+   *"The riff at 0:15"* is one call: `source.find_chops(at_s="0:15",
+   length_beats=8)`. It uses the full analysis and reliable regions by
+   default. Repeated bass lines are written as `phrases`.
+3. Listen. Comment at the exact second (`M`), mark like / dislike.
+4. *"More filtering in the intro, a fatter bass and the sample a semitone up"*.
+   The agent reads your feedback, edits, renders **v002** and tells you the
+   musical diff ("Pitched chop c1 up a semitone…"), which you also see
+   under Versions.
+5. A/B v001 and v002 with `S`. If you would rather go back:
+   *"go back to v001"* (`versions.restore`); the next render starts from
+   there.
 
-Para probar una zona: `muestra render --project <tema> --draft --range-bars '[5,9]'`.
-El borrador aparece y se reproduce en la UI, sin versión, commit ni tag.
-`--analyze` agrega ears; también podés pedir `ears.analyze(version=<draft_id>)`
-después. `versions.prune` propone una limpieza sin borrar; `--no-dry-run`
-la ejecuta conservando la historia y las versiones protegidas.
+Everything lives in the song's folder: `song.yaml` (the song),
+`renders/vNNN/` (mix, stems, metadata, metrics), `feedback.jsonl` (what you
+said), `pads/` (pad banks and takes) and a git repo where one version = one
+commit. Deleting `renders/` loses nothing: `muestra render --version v001`
+generates it again identically.
 
-Hay un tema de ejemplo armado de punta a punta (un loop sobre "Tiger Rag",
-grabación de 1928 de dominio público) en
-`Documentos/MuestraProjects/demo-e2e`: abrilo con
+To try out a section: `muestra render --project <song> --draft --range-bars '[5,9]'`.
+The draft shows up and plays in the UI, with no version, commit or tag.
+`--analyze` adds ears; you can also ask for `ears.analyze(version=<draft_id>)`
+afterwards. `versions.prune` proposes a clean-up without deleting;
+`--no-dry-run` runs it, keeping the history and the protected versions.
+
+There is an example song built end to end (a loop over "Tiger Rag", a 1928
+public-domain recording) in `Documents/MuestraProjects/demo-e2e`: open it with
 `uv run muestra serve --project <...>/demo-e2e --open`.
 
-## Tiempos de referencia (notebook Windows, CPU)
+## Reference timings (Windows laptop, CPU)
 
-| paso | tiempo |
+| step | time |
 |---|---|
-| separar un tema de 3–4 min (htdemucs) | ~4–6,5 min en las sesiones recientes; instantáneo después (caché) |
-| analizar (tempo, compases, secciones) | ~20-30 s |
-| buscar candidatos de chop + previews | ~5 s |
-| re-render de 16 compases (validar + commit + audio + metadatos + oídos) | ~6.5 s por MCP; ~11 s con `muestra render` desde la terminal (incluye arrancar Python) |
+| separate a 3–4 min song (htdemucs) | ~4–6.5 min in recent sessions; instant afterwards (cache) |
+| analyse (tempo, bars, sections) | ~20–30 s |
+| find chop candidates + previews | ~5 s |
+| re-render 16 bars (validate + commit + audio + metadata + ears) | ~6.5 s over MCP; ~11 s with `muestra render` from the terminal (includes starting Python) |
 
-## Para desarrollar
+## Development
 
 ```sh
 uv sync --all-extras
-uv run pytest                    # todo el repo (las pruebas lentas reales: MUESTRA_RUN_SLOW=1)
+uv run pytest                    # the whole repo (the slow real tests: MUESTRA_RUN_SLOW=1)
 uv run ruff check && uv run ruff format --check
 cd ui && npm run typecheck && npm run lint && npm test && npm run test:e2e && npm run test:e2e:real
-uv run python -m muestra.schemas.export   # regenerar schemas/ después de cambiar un modelo
+uv run python -m muestra.schemas.export   # regenerate schemas/ after changing a model
 ```
 
-Contratos: [docs/contracts.md](docs/contracts.md). Decisiones:
-[docs/decisions.md](docs/decisions.md). Por paquete: `docs/ingest.md`,
+Contracts: [docs/contracts.md](docs/contracts.md). Decisions:
+[docs/decisions.md](docs/decisions.md). Per package: `docs/ingest.md`,
 `docs/render.md`, `docs/instruments.md`, `docs/library.md`, `docs/versions.md`,
 `docs/ears.md`, `docs/server.md`, `docs/agents.md`, `ui/README.md`.

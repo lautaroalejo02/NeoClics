@@ -132,7 +132,7 @@ export interface CommentEvent {
   at_s?: number | null;
   track?: string | null;
   text: string;
-  /** WP16: what was selected in the editor ("Pedile al agente") */
+  /** WP16: what was selected in the editor ("Ask the agent") */
   selection?: Record<string, unknown> & { label?: string; track?: string; start_beat?: number; end_beat?: number };
   song_revision?: string;
 }
@@ -209,11 +209,11 @@ export interface VersionsDiffResult {
   a: VersionId;
   b: VersionId;
   diff: DiffEntry[];
-  /** Spanish producer-style description (WP5). */
+  /** Producer-style description (WP5). */
   musical_summary?: string | null;
   /** The same description, one sentence per change. */
   changes?: string[];
-  /** Spanish notes on how the ears metrics moved (empty without metrics). */
+  /** Notes on how the ears metrics moved (empty without metrics). */
   metrics_delta?: string[];
   identical?: boolean;
 }

@@ -157,7 +157,7 @@ def test_compare_reports_balance_change(tmp_path):
     project = open_project(root)
     d = compare(project, "v001", "v002")
     assert d.balance_delta_db["sample"] > 10
-    assert any("sample" in n and "respecto" in n for n in d.notes)
+    assert any("sample" in n and "relative to" in n for n in d.notes)
 
 
 def test_balance_check_is_cheap(tmp_path):

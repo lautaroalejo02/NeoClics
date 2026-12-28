@@ -25,13 +25,13 @@ describe("feedback event builders", () => {
   });
 
   it("comment pinned to a time and a track", () => {
-    const e = fb.comment({ text: "  acá el bombo se come al sample ", version: "v002", atS: 12.00049, track: "drums" }, now);
-    expect(e).toEqual({ ts: now.toISOString(), type: "comment", text: "acá el bombo se come al sample", version: "v002", at_s: 12, track: "drums" });
+    const e = fb.comment({ text: "  the kick swallows the sample here ", version: "v002", atS: 12.00049, track: "drums" }, now);
+    expect(e).toEqual({ ts: now.toISOString(), type: "comment", text: "the kick swallows the sample here", version: "v002", at_s: 12, track: "drums" });
     expectValid(e);
   });
 
   it("general comment omits optional fields instead of sending nulls", () => {
-    const e = fb.comment({ text: "en general va mejor" });
+    const e = fb.comment({ text: "overall it is going better" });
     expect(Object.keys(e).sort()).toEqual(["text", "ts", "type"]);
     expectValid(e);
   });

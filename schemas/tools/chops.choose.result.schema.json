@@ -196,7 +196,7 @@
         }
       ],
       "default": null,
-      "description": "Spanish, shown to the human.",
+      "description": "English text, shown to the human.",
       "title": "Message"
     },
     "notes": {

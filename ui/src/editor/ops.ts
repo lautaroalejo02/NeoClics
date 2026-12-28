@@ -34,7 +34,7 @@ export function parsePath(path: string): Step[] {
   const steps: Step[] = [];
   for (const seg of path.split(".")) {
     const m = /^([^.[\]]*)((?:\[\d+\])*)$/.exec(seg);
-    if (!m || (!m[1] && !m[2])) throw new PathError(`segmento «${seg}» mal formado`);
+    if (!m || (!m[1] && !m[2])) throw new PathError(`malformed segment “${seg}”`);
     if (m[1]) steps.push({ kind: "key", value: m[1] });
     for (const i of m[2].matchAll(/\[(\d+)\]/g)) steps.push({ kind: "index", value: Number(i[1]) });
   }
@@ -50,7 +50,7 @@ function isMap(v: unknown): v is Record<string, unknown> {
 /** [container, key] of the node at `path` (key = number for lists). */
 export function resolve(doc: unknown, path: string, create = false): [Container, string | number] {
   const steps = parsePath(path);
-  if (!steps.length) throw new PathError("ruta vacía");
+  if (!steps.length) throw new PathError("empty path");
   let node: unknown = doc;
   let parentKey: string | null = null;
   let i = 0;
@@ -60,7 +60,7 @@ export function resolve(doc: unknown, path: string, create = false): [Container,
     if (Array.isArray(node)) {
       if (step.kind === "index") {
         if (last) return [node, step.value];
-        if (step.value < 0 || step.value >= node.length) throw new PathError(`no hay elemento ${step.value}`);
+        if (step.value < 0 || step.value >= node.length) throw new PathError(`there is no element ${step.value}`);
         node = node[step.value];
         i += 1;
         continue;
@@ -74,7 +74,7 @@ export function resolve(doc: unknown, path: string, create = false): [Container,
           const k = node.findIndex((a) => isMap(a) && a.target === target);
           if (k >= 0) found = [k, n];
         }
-        if (!found) throw new PathError("no existe esa automatización");
+        if (!found) throw new PathError("that automation does not exist");
         i += found[1];
         if (i === steps.length) return [node, found[0]];
         node = node[found[0]];
@@ -82,18 +82,18 @@ export function resolve(doc: unknown, path: string, create = false): [Container,
         continue;
       }
       const k = node.findIndex((it) => isMap(it) && it.id === step.value);
-      if (k < 0) throw new PathError(`no hay ningún elemento con id «${step.value}»`);
+      if (k < 0) throw new PathError(`there is no element with id “${step.value}”`);
       if (last) return [node, k];
       node = node[k];
       i += 1;
       continue;
     }
-    if (!isMap(node)) throw new PathError("atraviesa un valor que no es lista ni mapeo");
-    if (step.kind !== "key") throw new PathError("un índice sobre un mapeo");
+    if (!isMap(node)) throw new PathError("it goes through a value that is neither a list nor a mapping");
+    if (step.kind !== "key") throw new PathError("an index on a mapping");
     const key = String(step.value);
     if (last) return [node, key];
     if (node[key] == null) {
-      if (!create) throw new PathError(`falta «${key}»`);
+      if (!create) throw new PathError(`“${key}” is missing`);
       node[key] = {};
     }
     node = node[key];
@@ -105,10 +105,10 @@ export function resolve(doc: unknown, path: string, create = false): [Container,
 export function getAt(doc: unknown, path: string): unknown {
   const [c, k] = resolve(doc, path);
   if (Array.isArray(c)) {
-    if (typeof k !== "number" || k < 0 || k >= c.length) throw new PathError(`no hay elemento ${k}`);
+    if (typeof k !== "number" || k < 0 || k >= c.length) throw new PathError(`there is no element ${k}`);
     return c[k];
   }
-  if (!(String(k) in c)) throw new PathError("no existe");
+  if (!(String(k) in c)) throw new PathError("it does not exist");
   return c[String(k)];
 }
 
@@ -141,7 +141,7 @@ export class ConflictError extends Error {}
 
 function checkExpect(op: { expect?: unknown }, current: unknown, path: string): void {
   if (!("expect" in op)) return;
-  if (!sameValue(current ?? null, op.expect ?? null)) throw new ConflictError(`«${path}» cambió`);
+  if (!sameValue(current ?? null, op.expect ?? null)) throw new ConflictError(`“${path}” changed`);
 }
 
 /** Apply one primitive op in place; return [the applied op (with expect), its inverse]. */
@@ -152,7 +152,7 @@ export function applyPrimitive(doc: SongJson, op: Op): [Op, Op[]] {
       let exists: boolean;
       let old: unknown;
       if (Array.isArray(c)) {
-        if (typeof k !== "number" || k < 0 || k >= c.length) throw new PathError(`no hay elemento ${k}`);
+        if (typeof k !== "number" || k < 0 || k >= c.length) throw new PathError(`there is no element ${k}`);
         exists = true;
         old = c[k];
       } else {
@@ -168,7 +168,7 @@ export function applyPrimitive(doc: SongJson, op: Op): [Op, Op[]] {
     }
     case "unset": {
       const [c, k] = resolve(doc, op.path);
-      if (Array.isArray(c)) throw new PathError("es un elemento de lista: usá remove");
+      if (Array.isArray(c)) throw new PathError("it is a list element: use remove");
       const exists = String(k) in c && c[String(k)] !== undefined;
       checkExpect(op, exists ? c[String(k)] : null, op.path);
       if (!exists) return [{ op: "unset", path: op.path, expect: null }, []];
@@ -184,7 +184,7 @@ export function applyPrimitive(doc: SongJson, op: Op): [Op, Op[]] {
         if (c[String(k)] == null) c[String(k)] = [];
         seq = c[String(k)];
       }
-      if (!Array.isArray(seq)) throw new PathError(`«${op.path}» no es una lista`);
+      if (!Array.isArray(seq)) throw new PathError(`“${op.path}” is not a list`);
       const index = op.index == null ? seq.length : Math.min(op.index, seq.length);
       seq.splice(index, 0, clone(op.value));
       return [{ op: "insert", path: op.path, index, value: clone(op.value) }, [{ op: "remove", path: `${op.path}[${index}]`, expect: clone(op.value) }]];
@@ -193,13 +193,13 @@ export function applyPrimitive(doc: SongJson, op: Op): [Op, Op[]] {
       const [c, k] = resolve(doc, op.path);
       if (Array.isArray(c)) {
         const i = k as number;
-        if (i < 0 || i >= c.length) throw new PathError(`no hay elemento ${i}`);
+        if (i < 0 || i >= c.length) throw new PathError(`there is no element ${i}`);
         checkExpect(op, c[i], op.path);
         const old = clone(c[i]);
         c.splice(i, 1);
         return [{ op: "remove", path: op.path, expect: old }, [{ op: "insert", path: listPathOf(op.path), index: i, value: old }]];
       }
-      if (!(String(k) in c)) throw new PathError("no existe");
+      if (!(String(k) in c)) throw new PathError("it does not exist");
       checkExpect(op, c[String(k)], op.path);
       const old = clone(c[String(k)]);
       delete c[String(k)];
@@ -207,7 +207,7 @@ export function applyPrimitive(doc: SongJson, op: Op): [Op, Op[]] {
     }
     case "move": {
       const [c, k] = resolve(doc, op.path);
-      if (!Array.isArray(c)) throw new PathError("no es un elemento de lista");
+      if (!Array.isArray(c)) throw new PathError("it is not a list element");
       const to = Math.min(op.to, c.length - 1);
       const [item] = c.splice(k as number, 1);
       c.splice(to, 0, item);

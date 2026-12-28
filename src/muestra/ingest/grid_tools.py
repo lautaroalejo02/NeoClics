@@ -163,7 +163,7 @@ class ChopGridChange(ContractModel):
     moved_ms: float | None = None
     rate_before: float | None = None
     rate_after: float | None = None
-    note: str = Field(description="Spanish: what this chop now refers to.")
+    note: str = Field(description="What this chop now refers to (English text).")
 
 
 class SourceRegridResult(ToolOutput):
@@ -186,7 +186,7 @@ class SourceRegridResult(ToolOutput):
 
 def source_regrid(p: SourceRegridParams) -> SourceRegridResult:
     """Fix a source's beat grid in one step: halve/double the tracked tempo and/or
-    move the downbeat ("el uno está corrido"). Derived from the raw tracker output
+    move the downbeat ("the one is off"). Derived from the raw tracker output
     kept in analysis.json, so it is reversible (reset=true) and idempotent (params
     are absolute); chop timing, warp, previews and ears all follow. Song chops on
     this source are rewritten to cut the same audio (update_song) and every move
@@ -258,13 +258,14 @@ class GridPreviewFile(ContractModel):
 class SourcePreviewGridResult(ToolOutput):
     source_id: IdStr
     previews: list[GridPreviewFile]
-    listen: str = Field(description="Spanish instructions to give the human.")
+    listen: str = Field(description="Instructions to give the human (English text).")
 
 
 LISTEN = (
-    "Escuchá: el click agudo y fuerte tiene que caer en el uno de cada compás y los clicks "
-    "suaves en cada negra (donde marcarías el pie). Si los clicks van al doble de rápido que "
-    "tu pie, a la mitad, o el agudo cae en otro tiempo, decime cuál de los archivos suena bien."
+    "Listen: the loud, high click should land on the downbeat of every bar and the soft "
+    "clicks on every quarter note (where you would tap your foot). If the clicks go twice as "
+    "fast as your foot, half as fast, or the high one lands on another beat, tell me which "
+    "of the files sounds right."
 )
 
 
@@ -296,8 +297,8 @@ def source_preview_grid(p: SourcePreviewGridParams) -> SourcePreviewGridResult:
         previews=[GridPreviewFile(**vars(x)) for x in previews],
         listen=LISTEN
         if previews[0].bpm is not None
-        else "No se detectaron pulsos: "
-        "este audio no tiene clicks agregados. Confirmá de oído si hay un pulso utilizable.",
+        else "No beats were detected: "
+        "this audio has no clicks added. Confirm by ear whether there is a usable pulse.",
         files=[x.path for x in previews] + [f"cache/previews/{p.source_id}/grid/index.json"],
     )
 

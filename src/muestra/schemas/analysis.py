@@ -98,7 +98,7 @@ class GridAlternative(ContractModel):
     beat_phase: Literal[0, 1] = 0
     downbeat_shift_beats: int = 0
     bpm: float = Field(gt=0.0, description="Global tempo of this reading.")
-    label: str = Field(description="Short Spanish description for the human.")
+    label: str = Field(description="Short English description for the human.")
 
 
 class GridStep(ContractModel):
@@ -151,7 +151,7 @@ class GridCorrection(ContractModel):
     ask_human: bool = Field(
         description="True when the agent should have the human confirm the grid by ear."
     )
-    reason: str = Field(description="Spanish: what was read, what was applied and why.")
+    reason: str = Field(description="English: what was read, what was applied and why.")
     alternatives: list[GridAlternative] = Field(default_factory=list)
     history: list[GridStep] = Field(default_factory=list)
 

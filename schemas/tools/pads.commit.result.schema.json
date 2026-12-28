@@ -2,7 +2,7 @@
   "additionalProperties": false,
   "properties": {
     "changes": {
-      "description": "Spanish, from song.edit.",
+      "description": "English, from song.edit.",
       "items": {
         "type": "string"
       },

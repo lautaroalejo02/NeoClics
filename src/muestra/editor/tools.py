@@ -2,7 +2,7 @@
 
 ``song.edit`` is how the browser editor (and any agent that prefers structured
 ops to hand-editing YAML) changes the working song. It never creates a
-version: ``render`` does that ("Guardar versión" in the UI).
+version: ``render`` does that ("Save version" in the UI).
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ class SongEditParams(ProjectScoped):
 
 class SongEditResult(ToolOutput):
     changes: list[str] = Field(
-        default_factory=list, description="What changed, in Spanish (musical terms)."
+        default_factory=list, description="What changed, in English (musical terms)."
     )
     revision: str = Field(description="Revision of song.yaml after the edit.")
     base_revision: str = Field(description="Revision the ops were applied to.")
@@ -112,10 +112,10 @@ class SongStateResult(ToolOutput):
     )
     dirty: bool = Field(description="The working song differs musically from base_version.")
     changes: list[str] = Field(
-        default_factory=list, description="Spanish description of the unsaved changes."
+        default_factory=list, description="English description of the unsaved changes."
     )
     summary: str | None = Field(
-        default=None, description="Suggested version summary ('Edición manual: ...')."
+        default=None, description="Suggested version summary ('Manual edit: ...')."
     )
     song: Song | None = None
     issues: list = Field(default_factory=list)
@@ -123,7 +123,7 @@ class SongStateResult(ToolOutput):
 
 def song_state(p: SongStateParams) -> SongStateResult:
     """The working song with its revision, and what changed since the last version
-    (Spanish), for the editor's 'cambios sin guardar' and the version summary."""
+    (English), for the editor's 'unsaved changes' and the version summary."""
     from ..project.validate import load_song
     from ..versions import core as versions
     from ..versions.describe import describe_song
@@ -155,10 +155,14 @@ def song_state(p: SongStateParams) -> SongStateResult:
 
 
 def manual_summary(changes: list[str], limit: int = 6) -> str:
-    """'Edición manual: saqué 2 golpes de bombo en el compás 7; moví el clip …'."""
+    """'Manual edit: removed 2 kick hits in bar 7; moved the clip …'."""
     parts = [c[:1].lower() + c[1:] for c in changes[:limit]]
-    more = f"; y {len(changes) - limit} cambios más" if len(changes) > limit else ""
-    return "Edición manual: " + "; ".join(parts) + more
+    more = (
+        f"; and {len(changes) - limit} more {'change' if len(changes) - limit == 1 else 'changes'}"
+        if len(changes) > limit
+        else ""
+    )
+    return "Manual edit: " + "; ".join(parts) + more
 
 
 def _pieces(*args, **kwargs):

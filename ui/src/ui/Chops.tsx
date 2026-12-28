@@ -7,7 +7,7 @@ import { useRaf } from "../hooks/hooks";
 import { formatClock } from "../music/time";
 import { useApp, useEngine, useStore } from "../state/react";
 import { timeAgo } from "../state/derive";
-import { describeChopScore, fmtBpm, humanizeJustification, fmtNum, fmtPct, scoreVerdict, signed } from "../text/es";
+import { describeChopScore, fmtBpm, humanizeJustification, fmtNum, fmtPct, scoreVerdict, signed } from "../text/en";
 import type { ChopOutcome } from "../state/store";
 import type { MuestraClient } from "../api/client";
 import * as I from "./icons";
@@ -42,8 +42,8 @@ export function ChopsPanel() {
       <div>
         <GridPanel />
         <div className="empty-small" data-testid="chops-empty">
-          Todavía no hay candidatos de chop. Cuando le pidas al agente algo como <em>«armame un loop con el riff del inicio»</em>, busca cortes alineados a los
-          downbeats, renderiza previews y los vas a ver acá para elegir otro si el suyo no te convence.
+          There are no chop candidates yet. When you ask the agent for something like <em>“make me a loop with the riff from the intro”</em>, it looks for cuts aligned to the
+          downbeats, renders previews and you will see them here, to pick another one if its choice does not convince you.
         </div>
       </div>
     );
@@ -53,7 +53,7 @@ export function ChopsPanel() {
     <div data-testid="chops">
       <GridPanel />
       {sets.length > 1 && (
-        <div className="chips" role="tablist" aria-label="Sets de candidatos" style={{ marginBottom: 10 }}>
+        <div className="chips" role="tablist" aria-label="Candidate sets" style={{ marginBottom: 10 }}>
           {sets.map((s) => (
             <button key={s.set_id} type="button" role="tab" className="chip" aria-pressed={s.set_id === current} aria-selected={s.set_id === current} onClick={() => setOpenSet(s.set_id)}>
               {s.set_id} · {s.source_id}
@@ -70,7 +70,7 @@ export function ChopsPanel() {
   );
 }
 
-/** "Escuchar la grilla": the source's beat grid as clicks over the record
+/** "Listen to the grid": the source's beat grid as clicks over the record
  *  (source.preview_grid), so the human can say if the "one" and the tempo are right. */
 export function GridPanel() {
   const analyses = useApp((s) => s.analyses);
@@ -101,33 +101,33 @@ function SourceGrid({ sourceId }: { sourceId: string }) {
       </span>
       <div style={{ flex: 1 }}>
         <div>
-          <strong>Grilla de {sourceId}</strong>
+          <strong>Grid of {sourceId}</strong>
           {bpm ? ` · ${Math.round(bpm * 10) / 10} BPM` : ""}
-          {corrected && raw ? ` (el detector leyó ${Math.round(raw * 10) / 10})` : ""}
+          {corrected && raw ? ` (the detector read ${Math.round(raw * 10) / 10})` : ""}
           {grid?.ask_human && (
             <span className="tag a" style={{ marginLeft: 8 }}>
-              confirmala de oído
+              confirm it by ear
             </span>
           )}
         </div>
         {grid?.reason && <div className="hint">{grid.reason}</div>}
         {analysis?.reliability && (
           <div className="hint">
-            Grilla consistente en {fmtPct(analysis.reliability.confidence)} de los compases. Confirmá el uno de oído.
+            Grid consistent in {fmtPct(analysis.reliability.confidence)} of the bars. Confirm the downbeat by ear.
             {" "}{analysis.reliability.regions.some((r) => r.reliable)
-              ? `Zonas estables: ${analysis.reliability.regions.filter((r) => r.reliable).map((r) => `${formatClock(r.start_s)}–${formatClock(r.end_s)}`).join(", ")}.`
-              : "No se detectaron zonas estables."}
+              ? `Stable regions: ${analysis.reliability.regions.filter((r) => r.reliable).map((r) => `${formatClock(r.start_s)}–${formatClock(r.end_s)}`).join(", ")}.`
+              : "No stable regions were detected."}
           </div>
         )}
         {index?.previews?.length ? (
           <div className="fb-compose-row" style={{ flexWrap: "wrap", gap: 6, marginTop: 6 }}>
-            <span className="hint">Escuchar la grilla (click suave en cada negra, agudo en el uno):</span>
+            <span className="hint">Listen to the grid (soft click on every beat, a higher one on the downbeat):</span>
             {index.previews.map((p) => (
               <GridPreviewButton key={p.path} sourceId={sourceId} preview={p} />
             ))}
           </div>
         ) : (
-          <div className="hint">Pedile al agente «haceme escuchar la grilla» para oír los clicks sobre el disco.</div>
+          <div className="hint">Ask the agent “let me hear the grid” to hear the clicks over the source.</div>
         )}
       </div>
     </div>
@@ -145,7 +145,7 @@ function GridPreviewButton({ sourceId, preview }: { sourceId: string; preview: G
   };
   return (
     <button type="button" className="btn small" onClick={toggle} aria-pressed={playing} title={`${preview.bpm} BPM · ${formatClock(preview.start_s)}–${formatClock(preview.end_s)}`} data-testid="grid-preview">
-      {playing ? <I.Stop size={13} /> : <I.Play size={14} />} {preview.applied ? "Actual" : preview.label}
+      {playing ? <I.Stop size={13} /> : <I.Play size={14} />} {preview.applied ? "Current" : preview.label}
     </button>
   );
 }
@@ -178,14 +178,14 @@ function CandidateSet({ set }: { set: ChopCandidateSet }) {
     <div>
       <div className="fb-compose-row">
         <span className="card-sub">
-          {set.set_id} · fuente <strong>{set.source_id}</strong>
-          {q.section ? ` · sección «${q.section}»` : ""}
+          {set.set_id} · source <strong>{set.source_id}</strong>
+          {q.section ? ` · section “${q.section}”` : ""}
           {q.stem ? ` · stem ${q.stem}` : ""}
           {q.length_beats ? ` · ${q.length_beats} beats` : ""} · {timeAgo(set.created_at)}
         </span>
         {set.chosen && (
           <span className={`tag ${set.chosen.mode === "manual" ? "a" : ""}`}>
-            elegido: {localId(set, set.chosen.candidate_id)} ({set.chosen.mode === "manual" ? "vos" : "agente"})
+            chosen: {localId(set, set.chosen.candidate_id)} ({set.chosen.mode === "manual" ? "you" : "agent"})
           </span>
         )}
       </div>
@@ -195,7 +195,7 @@ function CandidateSet({ set }: { set: ChopCandidateSet }) {
             <I.Info />
           </span>
           <span>
-            <strong>El agente eligió {localId(set, set.pick.candidate_id)}</strong>: {humanizeJustification(set.pick.justification)}
+            <strong>The agent picked {localId(set, set.pick.candidate_id)}</strong>: {humanizeJustification(set.pick.justification)}
           </span>
         </div>
       )}
@@ -229,20 +229,20 @@ function CandidateSet({ set }: { set: ChopCandidateSet }) {
           }}
         >
           <div className="grow">
-            <strong>Usar {globalCandidateId(set.set_id, selCand.id)}</strong>
+            <strong>Use {globalCandidateId(set.set_id, selCand.id)}</strong>
             <div className="hint">
               {adj.start_beats || adj.length_beats
-                ? `Con ajuste: inicio ${signed(adj.start_beats)} beats, largo ${selCand.length_beats + adj.length_beats} beats.`
-                : "Sin ajustes."}{" "}
-              Pisa la elección del agente y queda anotado en el feedback.
+                ? `Adjusted: start ${signed(adj.start_beats)} beats, length ${selCand.length_beats + adj.length_beats} beats.`
+                : "No adjustments."}{" "}
+              It overrides the agent's choice and is noted in the feedback.
             </div>
           </div>
           <label className="field">
-            chop en song.yaml
+            chop in song.yaml
             <input value={chopId} onChange={(e) => setChopId(e.target.value.trim())} aria-invalid={!validId} size={8} />
           </label>
           <button type="submit" className="btn primary" disabled={!validId || busy} data-testid="confirm-chop">
-            {busy ? <span className="spinner" /> : <I.Check />} Confirmar
+            {busy ? <span className="spinner" /> : <I.Check />} Confirm
           </button>
         </form>
       )}
@@ -251,7 +251,7 @@ function CandidateSet({ set }: { set: ChopCandidateSet }) {
   );
 }
 
-/** What happened to the last manual choice: Spanish message first, the
+/** What happened to the last manual choice: plain message first, the
  *  backend's raw text only as a secondary detail, and the one-click fallback. */
 function OutcomeBanner({ setId }: { setId: string }) {
   const store = useStore();
@@ -272,7 +272,7 @@ function OutcomeBanner({ setId }: { setId: string }) {
         {o.detail && (
           <details style={{ marginTop: 4 }}>
             <summary className="hint" style={{ cursor: "pointer" }}>
-              Detalle técnico
+              Technical detail
             </summary>
             <code className="hint" style={{ whiteSpace: "pre-wrap" }}>
               {o.detail}
@@ -292,7 +292,7 @@ function OutcomeBanner({ setId }: { setId: string }) {
             setBusy(false);
           }}
         >
-          {busy ? <span className="spinner" /> : <I.Comment size={14} />} Dejárselo al agente como comentario
+          {busy ? <span className="spinner" /> : <I.Comment size={14} />} Leave it to the agent as a comment
         </button>
       )}
     </div>
@@ -305,7 +305,7 @@ function SourceStrip({ set, analysis, sel, onSelect }: { set: ChopCandidateSet; 
   const pct = (s: number) => `${(Math.max(0, Math.min(dur, s)) / dur) * 100}%`;
   return (
     <div>
-      <div className="srcstrip" style={{ height: 24 + set.candidates.length * 21 }} aria-label={`Dónde está cada candidato en ${set.source_id}`} role="group">
+      <div className="srcstrip" style={{ height: 24 + set.candidates.length * 21 }} aria-label={`Where each candidate is in ${set.source_id}`} role="group">
         {analysis?.sections.map((s, i) => (
           <span key={i} className="sec" style={{ left: pct(s.start_s), width: `calc(${pct(s.end_s - s.start_s)})` }}>
             {s.label}
@@ -319,7 +319,7 @@ function SourceStrip({ set, analysis, sel, onSelect }: { set: ChopCandidateSet; 
             className={`cand${c.id === sel ? " sel" : ""}`}
             style={{ left: pct(c.start_s), width: pct(c.end_s - c.start_s), top: 20 + i * 21 }}
             onClick={() => onSelect(c.id)}
-            aria-label={`${c.id}: ${formatClock(c.start_s)} a ${formatClock(c.end_s)}`}
+            aria-label={`${c.id}: ${formatClock(c.start_s)} to ${formatClock(c.end_s)}`}
           >
             {c.id}
           </button>
@@ -327,7 +327,7 @@ function SourceStrip({ set, analysis, sel, onSelect }: { set: ChopCandidateSet; 
       </div>
       <div className="fb-compose-row hint">
         <span>0:00</span>
-        <span>{analysis ? `${set.source_id} · ${formatClock(dur)} · ${analysis.bpm_global == null ? "sin pulso detectado" : `${fmtBpm(analysis.bpm_global)} BPM`}${analysis.tempo_variable ? " (tempo variable)" : ""}` : "Sin análisis de la fuente: muestro solo los candidatos."}</span>
+        <span>{analysis ? `${set.source_id} · ${formatClock(dur)} · ${analysis.bpm_global == null ? "no pulse detected" : `${fmtBpm(analysis.bpm_global)} BPM`}${analysis.tempo_variable ? " (variable tempo)" : ""}` : "No analysis of the source: showing only the candidates."}</span>
         <span>{formatClock(dur)}</span>
       </div>
     </div>
@@ -417,11 +417,11 @@ function CandidateCard(p: {
   const name = localId(set, cand.id) ?? cand.id;
 
   return (
-    <article className={`cand-card${p.selected ? " sel" : ""}`} onClick={p.onSelect} data-testid={`cand-${name}`} aria-label={`Candidato ${name}`}>
+    <article className={`cand-card${p.selected ? " sel" : ""}`} onClick={p.onSelect} data-testid={`cand-${name}`} aria-label={`Candidate ${name}`}>
       <div className="cand-head">
         <strong className="mono">{name}</strong>
-        {p.picked && <span className="tag info">el agente</span>}
-        {p.chosen && <span className="tag ok">en uso</span>}
+        {p.picked && <span className="tag info">the agent</span>}
+        {p.chosen && <span className="tag ok">in use</span>}
         <span className="header-spacer" />
         <span className="tag">{cand.stem}</span>
       </div>
@@ -432,7 +432,7 @@ function CandidateCard(p: {
       </div>
       <div className="fb-compose-row">
         <button type="button" className="btn small" onClick={(e) => (e.stopPropagation(), toggle())} disabled={!cand.preview} aria-pressed={playing} data-testid={`preview-${name}`}>
-          {playing ? <I.Stop size={13} /> : <I.Play size={14} />} {playing ? "Parar" : "Escuchar en loop"}
+          {playing ? <I.Stop size={13} /> : <I.Play size={14} />} {playing ? "Stop" : "Listen in a loop"}
         </button>
         <span className="hint mono">
           {formatClock(cand.start_s)}–{formatClock(cand.end_s)}
@@ -440,7 +440,7 @@ function CandidateCard(p: {
         </span>
       </div>
       {score != null && (
-        <div title={`Puntaje ${fmtNum(score * 100, 0)} de 100`}>
+        <div title={`Score ${fmtNum(score * 100, 0)} out of 100`}>
           <div className="fb-compose-row hint">
             <span>{scoreVerdict(score)}</span>
             <span className="mono">{fmtNum(score * 100, 0)}/100</span>
@@ -452,13 +452,13 @@ function CandidateCard(p: {
       )}
       <ScoreFacets reasons={cand.score?.reasons} />
       <div className="nudge" onClick={(e) => e.stopPropagation()}>
-        <span>Inicio</span>
-        <Stepper value={adjust.start_beats} fmt={(v) => `${signed(v)} beats`} onChange={(v) => p.onAdjust({ ...adjust, start_beats: v })} min={-16} max={16} label={`Inicio de ${name}`} />
-        <span>Largo</span>
-        <Stepper value={len} fmt={(v) => `${v} beats`} onChange={(v) => p.onAdjust({ ...adjust, length_beats: v - cand.length_beats })} min={1} max={64} label={`Largo de ${name}`} />
+        <span>Start</span>
+        <Stepper value={adjust.start_beats} fmt={(v) => `${signed(v)} beats`} onChange={(v) => p.onAdjust({ ...adjust, start_beats: v })} min={-16} max={16} label={`Start of ${name}`} />
+        <span>Length</span>
+        <Stepper value={len} fmt={(v) => `${v} beats`} onChange={(v) => p.onAdjust({ ...adjust, length_beats: v - cand.length_beats })} min={1} max={64} label={`Length of ${name}`} />
       </div>
-      {outside && <p className="hint" style={{ margin: 0, color: "var(--warn)" }}>El preview no cubre este ajuste: escuchás la parte que hay; el agente renderiza el corte completo al confirmar.</p>}
-      {err && <p className="hint" style={{ margin: 0, color: "var(--err)" }}>No pude cargar el preview.</p>}
+      {outside && <p className="hint" style={{ margin: 0, color: "var(--warn)" }}>The preview does not cover this adjustment: you hear the part there is; the agent renders the full cut when you confirm.</p>}
+      {err && <p className="hint" style={{ margin: 0, color: "var(--err)" }}>Could not load the preview.</p>}
     </article>
   );
 }
@@ -469,7 +469,7 @@ function ScoreFacets({ reasons }: { reasons: readonly string[] | undefined }) {
   return (
     <div className="facets">
       {facets.length > 0 && (
-        <ul className="reasons" aria-label="Cómo suena este corte">
+        <ul className="reasons" aria-label="How this cut sounds">
           {facets.map((f) => (
             <li key={f.key} data-facet={f.key}>
               <strong>{f.label}:</strong> {f.verdict}
@@ -482,7 +482,7 @@ function ScoreFacets({ reasons }: { reasons: readonly string[] | undefined }) {
       {rest.length > 0 && (
         <details>
           <summary className="hint" style={{ cursor: "pointer" }}>
-            Notas del análisis
+            Analysis notes
           </summary>
           <ul className="reasons">
             {rest.map((r, i) => (
@@ -498,11 +498,11 @@ function ScoreFacets({ reasons }: { reasons: readonly string[] | undefined }) {
 function Stepper({ value, onChange, min, max, fmt, label }: { value: number; onChange: (v: number) => void; min: number; max: number; fmt: (v: number) => string; label: string }) {
   return (
     <span className="stepper" role="group" aria-label={label}>
-      <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={`${label}: un beat menos`}>
+      <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={`${label}: one beat less`}>
         −
       </button>
       <output aria-live="polite">{fmt(value)}</output>
-      <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`${label}: un beat más`}>
+      <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`${label}: one beat more`}>
         +
       </button>
     </span>

@@ -1,4 +1,4 @@
-// The Pads panel of the Arreglo view (WP17): a 3x8 pad grid on the computer
+// The Pads panel of the Arrangement view (WP17): a 3x8 pad grid on the computer
 // keyboard (by physical key), mouse and multi-touch; banks; the recorder
 // (loop overdub / count-in, metronome, quantise); takes; the latency
 // indicator and calibration. Pads light from the key handler directly (no
@@ -28,7 +28,7 @@ export function PadsPanel() {
   useEffect(() => {
     void pads.init();
   }, [pads]);
-  if (status === "unsupported") return <div className="card pads-panel muted">Este servidor no tiene pads (actualizá muestra).</div>;
+  if (status === "unsupported") return <div className="card pads-panel muted">This server has no pads (update muestra).</div>;
   if (status === "error") return <div className="card pads-panel" role="alert">{error}</div>;
   return (
     <section className={`card pads-panel ${on ? "on" : "off"}`} aria-label="Pads" data-testid="pads-panel">
@@ -58,42 +58,42 @@ function PadsBar({ onHelp, onCalib }: { onHelp: () => void; onCalib: () => void 
     const id = setInterval(() => pads.refreshLatency(), 2000);
     return () => clearInterval(id);
   }, [pads]);
-  const recLabel = rec.phase === "countin" ? "Cuenta…" : rec.phase === "recording" ? `Grabando${loop ? ` · pasada ${rec.cycle}` : ""} · ${rec.events}` : "Grabar";
+  const recLabel = rec.phase === "countin" ? "Count-in…" : rec.phase === "recording" ? `Recording${loop ? ` · pass ${rec.cycle}` : ""} · ${rec.events}` : "Record";
   return (
     <div className="pads-bar" role="toolbar" aria-label="Pads">
-      <button type="button" className={`btn small pads-power ${on ? "primary" : ""}`} aria-pressed={on} onClick={() => pads.setOn(!on)} data-testid="pads-power" title={on ? "El teclado toca los pads (Esc lo apaga)" : "Activar el teclado para los pads"}>
-        <span className={`dot ${on ? "ok" : ""}`} /> Teclado {on ? "ON" : "OFF"}
+      <button type="button" className={`btn small pads-power ${on ? "primary" : ""}`} aria-pressed={on} onClick={() => pads.setOn(!on)} data-testid="pads-power" title={on ? "The keyboard plays the pads (Esc turns it off)" : "Turn on the keyboard for the pads"}>
+        <span className={`dot ${on ? "ok" : ""}`} /> Keyboard {on ? "ON" : "OFF"}
       </button>
-      <span className="seg" role="group" aria-label="Bancos">
+      <span className="seg" role="group" aria-label="Banks">
         {banks.banks.map((b, i) => (
-          <button key={b.id} type="button" className="btn small" aria-pressed={b.id === banks.active_bank} onClick={() => pads.setBank(i)} title={`${b.name} (tecla ${i + 1})`} data-testid={`pads-bank-${b.id}`}>
+          <button key={b.id} type="button" className="btn small" aria-pressed={b.id === banks.active_bank} onClick={() => pads.setBank(i)} title={`${b.name} (key ${i + 1})`} data-testid={`pads-bank-${b.id}`}>
             {b.id.toUpperCase()}
           </button>
         ))}
       </span>
-      <button type="button" className={`btn small pads-rec ${rec.phase !== "idle" ? "recording" : ""}`} onClick={() => void pads.toggleRecord()} data-testid="pads-rec" title={loop ? "Grabar sobre el loop: cada vuelta suma (Enter)" : "Grabar (Enter). Con el transporte parado, cuenta antes de arrancar"}>
+      <button type="button" className={`btn small pads-rec ${rec.phase !== "idle" ? "recording" : ""}`} onClick={() => void pads.toggleRecord()} data-testid="pads-rec" title={loop ? "Record over the loop: every pass adds (Enter)" : "Record (Enter). With the transport stopped, it counts in before starting"}>
         <span className="rec-dot" aria-hidden="true" /> {recLabel}
       </button>
-      <button type="button" className="btn small" onClick={() => void pads.undoPass()} title="Deshacer la última pasada (⌫)" disabled={rec.phase === "idle" && !pads.state.selectedTake}>
-        ↶ Pasada
+      <button type="button" className="btn small" onClick={() => void pads.undoPass()} title="Undo last pass (⌫)" disabled={rec.phase === "idle" && !pads.state.selectedTake}>
+        ↶ Pass
       </button>
-      <label className="pads-opt" title="Metrónomo (0)">
-        <input type="checkbox" checked={metronome} onChange={(e) => pads.setMetronome(e.target.checked)} /> Metrónomo
+      <label className="pads-opt" title="Metronome (0)">
+        <input type="checkbox" checked={metronome} onChange={(e) => pads.setMetronome(e.target.checked)} /> Metronome
       </label>
-      <label className="pads-opt" title="Cuenta antes de grabar con el transporte parado">
-        Cuenta
+      <label className="pads-opt" title="Count-in before recording with the transport stopped">
+        Count-in
         <select value={countIn} onChange={(e) => pads.setCountIn(Number(e.target.value) as 0 | 1 | 2)} data-testid="pads-countin">
           <option value={0}>no</option>
-          <option value={1}>1 compás</option>
-          <option value={2}>2 compases</option>
+          <option value={1}>1 bar</option>
+          <option value={2}>2 bars</option>
         </select>
       </label>
-      <QuantizeControls value={q} onChange={(v) => pads.setQuantize(v)} label="Cuantizar tomas nuevas" />
+      <QuantizeControls value={q} onChange={(v) => pads.setQuantize(v)} label="Quantize new takes" />
       <span className="ed-spacer" />
       <button type="button" className={`pill lat-${lat.level}`} onClick={onCalib} title={latencyTitle(lat)} data-testid="pads-latency">
-        <span className={`dot ${lat.level === "ok" ? "ok" : lat.level === "warn" ? "warn" : "err"}`} /> {Math.round(lat.outputMs + lat.baseMs)} ms{lat.calibratedMs != null ? " · calibrado" : ""}
+        <span className={`dot ${lat.level === "ok" ? "ok" : lat.level === "warn" ? "warn" : "err"}`} /> {Math.round(lat.outputMs + lat.baseMs)} ms{lat.calibratedMs != null ? " · calibrated" : ""}
       </button>
-      <button type="button" className="icon-btn" onClick={onHelp} aria-label="Ayuda de los pads" title="Cómo se tocan">
+      <button type="button" className="icon-btn" onClick={onHelp} aria-label="Pads help" title="How to play them">
         ?
       </button>
       {lat.level === "bad" && (
@@ -108,30 +108,30 @@ function PadsBar({ onHelp, onCalib }: { onHelp: () => void; onCalib: () => void 
 function latencyTitle(l: ReturnType<typeof usePadsStore>["state"]["latency"]): string {
   return [
     l.text,
-    `Salida (outputLatency): ${l.outputMs} ms · base: ${l.baseMs} ms · demora de la base por el limitador: ${l.busMs} ms`,
-    l.schedP50 != null ? `Tecla → sonido programado: mediana ${l.schedP50} ms, p95 ${l.schedP95} ms, máx ${l.schedMax} ms` : "Tocá unos pads para medir tecla → sonido.",
-    l.calibratedMs != null ? `Calibración de esta salida: ${l.calibratedMs} ms` : "Sin calibrar: clic para calibrar.",
+    `Output (outputLatency): ${l.outputMs} ms · base: ${l.baseMs} ms · delay of the backing through the limiter: ${l.busMs} ms`,
+    l.schedP50 != null ? `Key → scheduled sound: median ${l.schedP50} ms, p95 ${l.schedP95} ms, max ${l.schedMax} ms` : "Play a few pads to measure key → sound.",
+    l.calibratedMs != null ? `Calibration of this output: ${l.calibratedMs} ms` : "Not calibrated: click to calibrate.",
   ].join("\n");
 }
 
 export function QuantizeControls({ value, onChange, label }: { value: QuantizeJson; onChange: (q: QuantizeJson) => void; label: string }) {
   return (
     <span className="pads-q" role="group" aria-label={label}>
-      <select value={value.grid} onChange={(e) => onChange({ ...value, grid: e.target.value as QuantizeGrid })} aria-label="Grilla de cuantización" data-testid="pads-q-grid">
+      <select value={value.grid} onChange={(e) => onChange({ ...value, grid: e.target.value as QuantizeGrid })} aria-label="Quantize grid" data-testid="pads-q-grid">
         {GRIDS.map((g) => (
           <option key={g} value={g}>
-            {g === "off" ? "Libre" : `Cuant. ${GRID_LABEL[g]}`}
+            {g === "off" ? "Free" : `Quant. ${GRID_LABEL[g]}`}
           </option>
         ))}
       </select>
       {value.grid !== "off" && (
         <>
-          <label title="Fuerza: cuánto se acerca cada golpe a la grilla">
-            <input type="range" min={0} max={100} step={5} value={Math.round(value.strength * 100)} onChange={(e) => onChange({ ...value, strength: Number(e.target.value) / 100 })} aria-label="Fuerza de la cuantización" />
+          <label title="Strength: how close each hit is pulled to the grid">
+            <input type="range" min={0} max={100} step={5} value={Math.round(value.strength * 100)} onChange={(e) => onChange({ ...value, strength: Number(e.target.value) / 100 })} aria-label="Quantize strength" />
             <span className="mono">{Math.round(value.strength * 100)}%</span>
           </label>
           {(value.grid === "1/16" || value.grid === "1/8") && (
-            <label title="Swing: atrasa los contratiempos (100% = tresillo)">
+            <label title="Swing: delays the off-beats (100% = triplet)">
               sw
               <input type="range" min={0} max={100} step={5} value={Math.round(value.swing * 100)} onChange={(e) => onChange({ ...value, swing: Number(e.target.value) / 100 })} aria-label="Swing" />
               <span className="mono">{Math.round(value.swing * 100)}%</span>
@@ -147,16 +147,16 @@ function PadsHelp() {
   return (
     <div className="pads-help small-text">
       <p>
-        <b>Tocar:</b> las tres filas de letras (Z…, A…, Q…) son los pads, por posición: funciona igual en teclados QWERTY, AZERTY o QWERTZ. <kbd>⇧</kbd> mientras tocás = acento (más fuerte). También con el mouse o con varios dedos en la pantalla.
+        <b>Play:</b> the three letter rows (Z…, A…, Q…) are the pads, by position: it works the same on QWERTY, AZERTY or QWERTZ keyboards. <kbd>⇧</kbd> while playing = accent (louder). Also with the mouse or with several fingers on the screen.
       </p>
       <p>
-        <kbd>1</kbd>–<kbd>4</kbd> banco · <kbd>Espacio</kbd> play/pausa · <kbd>Enter</kbd> grabar/parar · <kbd>⌫</kbd> deshacer la última pasada · <kbd>0</kbd> metrónomo · <kbd>Esc</kbd> apaga el teclado de los pads (vuelven los atajos del editor).
+        <kbd>1</kbd>–<kbd>4</kbd> bank · <kbd>Space</kbd> play/pause · <kbd>Enter</kbd> record/stop · <kbd>⌫</kbd> undo last pass · <kbd>0</kbd> metronome · <kbd>Esc</kbd> turns off the pads keyboard (the editor shortcuts come back).
       </p>
       <p>
-        <b>Grabar:</b> con un loop marcado, cada vuelta suma lo que tocás (como un looper). Parado, cuenta 1 o 2 compases y arranca. Lo que tocás se guarda tal cual en la toma; la cuantización se puede cambiar después sin perder lo tocado.
+        <b>Record:</b> with a loop set, every pass adds what you play (like a looper). Stopped, it counts in 1 or 2 bars and starts. What you play is stored as played in the take; the quantization can be changed later without losing what you played.
       </p>
       <p className="muted">
-        Ojo: muchos teclados de notebook no registran 3 o más teclas apretadas a la vez en ciertas combinaciones («ghosting»). Si un golpe no suena, probá otras teclas para ese pad o tocá en la pantalla. Auriculares Bluetooth agregan mucha demora: para tocar a tiempo usá cable o los parlantes.
+        Careful: many laptop keyboards do not register 3 or more keys pressed at once in certain combinations (“ghosting”). If a hit does not sound, try other keys for that pad or play on the screen. Bluetooth headphones add a lot of delay: to play in time use a cable or the speakers.
       </p>
     </div>
   );
@@ -171,7 +171,7 @@ function PadGrid() {
   const bank = banks.banks.find((b) => b.id === banks.active_bank) ?? banks.banks[0];
   const byKey = useMemo(() => new Map(bank.pads.map((p) => [p.key, p])), [bank]);
   return (
-    <div className="pad-grid" role="group" aria-label={`Pads del ${bank.name}`} data-testid="pad-grid">
+    <div className="pad-grid" role="group" aria-label={`${bank.name} pads`} data-testid="pad-grid">
       {ROWS.map((row, ri) => (
         <div className="pad-row" key={ri}>
           {row.map((code) => {
@@ -184,7 +184,7 @@ function PadGrid() {
                 className={`pad ${p ? "" : "empty"} ${selected === code ? "sel" : ""} ${p && missing.includes(code) ? "loading" : ""}`}
                 style={p?.color ? ({ "--pad": p.color } as React.CSSProperties) : undefined}
                 data-testid={`pad-${code}`}
-                aria-label={`${capLabel(code, layout)}: ${p ? p.name : "vacío"}`}
+                aria-label={`${capLabel(code, layout)}: ${p ? p.name : "empty"}`}
                 onPointerDown={(e) => {
                   e.preventDefault();
                   (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -199,8 +199,8 @@ function PadGrid() {
                 <span className="pname">{p ? p.name : "+"}</span>
                 {p && (
                   <span className="pmeta">
-                    {p.mode === "gate" ? "mantener" : ""}
-                    {p.choke ? ` · corte ${p.choke}` : ""}
+                    {p.mode === "gate" ? "hold" : ""}
+                    {p.choke ? ` · choke ${p.choke}` : ""}
                   </span>
                 )}
               </button>
@@ -226,44 +226,44 @@ function PadEditor() {
   return (
     <div className="pad-editor" data-testid="pad-editor">
       <div className="insp-row wrap">
-        <span className="small-text muted">Cargar en el banco:</span>
+        <span className="small-text muted">Load into the bank:</span>
         <button type="button" className="btn small" aria-pressed={mode === "kit"} onClick={() => setMode(mode === "kit" ? "none" : "kit")} data-testid="pads-kit">
-          Un kit entero
+          A whole kit
         </button>
         <button type="button" className="btn small" aria-pressed={mode === "slice"} onClick={() => setMode(mode === "slice" ? "none" : "slice")} data-testid="pads-slice">
-          Cortar un chop
+          Slice a chop
         </button>
         <button type="button" className="btn small" aria-pressed={mode === "track"} onClick={() => setMode(mode === "track" ? "none" : "track")} data-testid="pads-from-track">
-          Desde un track
+          From a track
         </button>
         <button type="button" className="btn small" aria-pressed={mode === "scale"} onClick={() => setMode(mode === "scale" ? "none" : "scale")}>
-          Notas de un instrumento
+          Notes from an instrument
         </button>
       </div>
       {mode === "kit" && <KitPicker onDone={() => setMode("none")} />}
       {mode === "slice" && <ChopSlicer song={song} onDone={() => setMode("none")} />}
       {mode === "track" && (
-        <TrackPicker song={song} kind="pattern" label="Armar pads desde" onPick={(id) => {
+        <TrackPicker song={song} kind="pattern" label="Build pads from" onPick={(id) => {
           const n = pads.fromTrack(song, id);
-          store.toast(`Cargué ${n} sonidos de «${id}» en los pads.`, "ok", undefined, 2500);
+          store.toast(`Loaded ${n} sounds from “${id}” into the pads.`, "ok", undefined, 2500);
           setMode("none");
         }} />
       )}
       {mode === "scale" && (
-        <TrackPicker song={song} kind="instrument" label={`Escala de ${song.meta.key} en la fila del medio para`} onPick={(id) => {
+        <TrackPicker song={song} kind="instrument" label={`${song.meta.key} scale on the middle row for`} onPick={(id) => {
           const n = pads.scalePads(song, id);
-          store.toast(n ? `Cargué ${n} notas de ${id} (escala de ${song.meta.key}) en la fila A–K.` : "Ese track no es un instrumento.", n ? "ok" : "warn", undefined, 3000);
+          store.toast(n ? `Loaded ${n} notes from ${id} (${song.meta.key} scale) into the A–K row.` : "That track is not an instrument.", n ? "ok" : "warn", undefined, 3000);
           setMode("none");
         }} />
       )}
       {selected && !p && mode === "none" && (
         <div>
-          <p className="small-text">Pad {selected.replace("Key", "")} vacío: elegí un sonido de la librería.</p>
+          <p className="small-text">Pad {selected.replace("Key", "")} is empty: pick a sound from the library.</p>
           <SoundBrowser lane="kick" current="" onAudition={(s) => audition(s)} onPick={(ref) => pads.assignSample(selected, ref)} />
         </div>
       )}
       {p && mode === "none" && <PadFields pad={p} />}
-      {!selected && mode === "none" && <p className="muted small-text">Tocá un pad para editarlo. Un pad vacío se llena desde la librería; o cargá un kit, cortá un chop o copiá un track entero.</p>}
+      {!selected && mode === "none" && <p className="muted small-text">Tap a pad to edit it. An empty pad is filled from the library; or load a kit, slice a chop or copy a whole track.</p>}
     </div>
   );
 }
@@ -275,14 +275,14 @@ function PadFields({ pad }: { pad: PadJson }) {
   const [ask, setAsk] = useState("");
   const set = (patch: Partial<PadJson>) => pads.setPad(pad.key, patch);
   const audition = (uri: string) => void editor.soundBuffer({ sample: uri }).then((b) => b && editor.engine.playOneShot(b));
-  const sound = pad.note ? `notas ${pad.note.pitches.join(", ")} de ${pad.note.track}` : laneSoundLabel({ sample: pad.sample, slice: pad.slice });
+  const sound = pad.note ? `notes ${pad.note.pitches.join(", ")} of ${pad.note.track}` : laneSoundLabel({ sample: pad.sample, slice: pad.slice });
   return (
     <div className="pad-fields">
       <div className="insp-row">
-        <input className="pad-name" value={pad.name} onChange={(e) => set({ name: e.target.value.slice(0, 40) || pad.name })} aria-label="Nombre del pad" />
-        <input type="color" value={pad.color ?? "#7aa2ff"} onChange={(e) => set({ color: e.target.value })} aria-label="Color del pad" />
+        <input className="pad-name" value={pad.name} onChange={(e) => set({ name: e.target.value.slice(0, 40) || pad.name })} aria-label="Pad name" />
+        <input type="color" value={pad.color ?? "#7aa2ff"} onChange={(e) => set({ color: e.target.value })} aria-label="Pad color" />
         <button type="button" className="btn small ghost" onClick={() => pads.clearPad(pad.key)}>
-          Vaciar
+          Clear
         </button>
       </div>
       <p className="mono small-text ellip" title={pad.sample ?? ""}>
@@ -290,28 +290,28 @@ function PadFields({ pad }: { pad: PadJson }) {
       </p>
       {!pad.note && (
         <button type="button" className="btn small" onClick={() => setBrowse(!browse)} aria-expanded={browse}>
-          Cambiar sonido
+          Change sound
         </button>
       )}
       {browse && <SoundBrowser lane={pad.lane ?? pad.name} current={pad.sample ?? ""} onAudition={(s) => audition(s)} onPick={(ref) => { pads.assignSample(pad.key, ref, pad.name); setBrowse(false); }} />}
       <div className="pad-knobs">
-        <Range label="Volumen" unit="dB" min={-24} max={12} step={0.5} value={pad.gain_db ?? 0} onChange={(v) => set({ gain_db: v })} />
-        <Range label="Paneo" min={-1} max={1} step={0.05} value={pad.pan ?? 0} onChange={(v) => set({ pan: v })} />
-        <Range label="Afinación" unit="st" min={-24} max={24} step={1} value={pad.pitch_semitones ?? 0} onChange={(v) => set({ pitch_semitones: v })} />
-        <Range label="Fuerza normal" unit="%" min={5} max={100} step={5} value={Math.round((pad.velocity ?? 0.8) * 100)} onChange={(v) => set({ velocity: v / 100 })} />
-        <Range label="Acento (⇧)" unit="%" min={5} max={100} step={5} value={Math.round((pad.accent ?? 1) * 100)} onChange={(v) => set({ accent: v / 100 })} />
+        <Range label="Volume" unit="dB" min={-24} max={12} step={0.5} value={pad.gain_db ?? 0} onChange={(v) => set({ gain_db: v })} />
+        <Range label="Pan" min={-1} max={1} step={0.05} value={pad.pan ?? 0} onChange={(v) => set({ pan: v })} />
+        <Range label="Tuning" unit="st" min={-24} max={24} step={1} value={pad.pitch_semitones ?? 0} onChange={(v) => set({ pitch_semitones: v })} />
+        <Range label="Normal velocity" unit="%" min={5} max={100} step={5} value={Math.round((pad.velocity ?? 0.8) * 100)} onChange={(v) => set({ velocity: v / 100 })} />
+        <Range label="Accent (⇧)" unit="%" min={5} max={100} step={5} value={Math.round((pad.accent ?? 1) * 100)} onChange={(v) => set({ accent: v / 100 })} />
       </div>
       <div className="insp-row wrap">
         <label className="pads-opt">
-          <input type="checkbox" checked={!!pad.reverse} onChange={(e) => set({ reverse: e.target.checked })} disabled={!!pad.note} /> Al revés
+          <input type="checkbox" checked={!!pad.reverse} onChange={(e) => set({ reverse: e.target.checked })} disabled={!!pad.note} /> Reversed
         </label>
-        <label className="pads-opt" title="Mantener: suena mientras apretás (se graba cuánto)">
-          <input type="checkbox" checked={pad.mode === "gate"} onChange={(e) => set({ mode: e.target.checked ? "gate" : "oneshot" })} /> Mantener para sonar
+        <label className="pads-opt" title="Hold: it sounds while you press (how long is recorded)">
+          <input type="checkbox" checked={pad.mode === "gate"} onChange={(e) => set({ mode: e.target.checked ? "gate" : "oneshot" })} /> Hold to sound
         </label>
-        <label className="pads-opt" title="Pads del mismo grupo se cortan entre sí (hi-hat abierto/cerrado, slices)">
-          Grupo de corte
+        <label className="pads-opt" title="Pads in the same group cut each other off (open/closed hi-hat, slices)">
+          Choke group
           <select value={pad.choke ?? 0} onChange={(e) => set({ choke: Number(e.target.value) || null })}>
-            <option value={0}>ninguno</option>
+            <option value={0}>none</option>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((g) => (
               <option key={g} value={g}>
                 {g}
@@ -321,11 +321,11 @@ function PadFields({ pad }: { pad: PadJson }) {
         </label>
       </div>
       <div className="insp-row wrap">
-        <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Pedile al agente algo sobre este pad" aria-label="Pedido al agente sobre el pad" className="take-ask" />
+        <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask the agent something about this pad" aria-label="Request to the agent about the pad" className="take-ask" />
         <button type="button" className="btn small" disabled={!ask.trim()} onClick={async () => {
           if (await editor.askAbout(ask, { label: `pad ${pad.name}`, pad: { bank: pads.bank().id, key: pad.key, name: pad.name } })) setAsk("");
         }}>
-          Pedile al agente
+          Ask the agent
         </button>
       </div>
     </div>
@@ -362,8 +362,8 @@ function KitPicker({ onDone }: { onDone: () => void }) {
       .then((r) => setKits(r.kits ?? []))
       .catch(() => setKits([]));
   }, [store]);
-  if (!kits) return <p className="muted small-text">Buscando kits…</p>;
-  if (!kits.length) return <p className="muted small-text">No encontré kits de inicio en la librería.</p>;
+  if (!kits) return <p className="muted small-text">Looking for kits…</p>;
+  if (!kits.length) return <p className="muted small-text">No starter kits found in the library.</p>;
   return (
     <ul className="pads-list">
       {kits.map((k) => (
@@ -375,15 +375,15 @@ function KitPicker({ onDone }: { onDone: () => void }) {
             setBusy(true);
             try {
               const n = await pads.dropKit(k.name);
-              store.toast(`Kit ${k.name}: ${n} sonidos en el banco (bombo, caja, hats abajo).`, "ok", undefined, 2500);
+              store.toast(`Kit ${k.name}: ${n} sounds in the bank (kick, snare, hats on the bottom row).`, "ok", undefined, 2500);
               onDone();
             } catch (e) {
-              store.toast(`No pude cargar el kit: ${String(e)}`, "warn");
+              store.toast(`Could not load the kit: ${String(e)}`, "warn");
             } finally {
               setBusy(false);
             }
           }}>
-            Cargar
+            Load
           </button>
         </li>
       ))}
@@ -396,17 +396,17 @@ export function SliceOptions({ onSlice, busy }: { onSlice: (by: "beat" | "half" 
   const [speed, setSpeed] = useState<"project" | "source">("project");
   return (
     <span className="insp-row wrap">
-      <select value={by} onChange={(e) => setBy(e.target.value as typeof by)} aria-label="Cómo cortar" data-testid="slice-by">
-        <option value="beat">un pad por tiempo</option>
-        <option value="half">un pad por medio tiempo</option>
-        <option value="transients">en cada golpe (transitorios)</option>
+      <select value={by} onChange={(e) => setBy(e.target.value as typeof by)} aria-label="How to slice" data-testid="slice-by">
+        <option value="beat">one pad per beat</option>
+        <option value="half">one pad per half beat</option>
+        <option value="transients">at every hit (transients)</option>
       </select>
-      <select value={speed} onChange={(e) => setSpeed(e.target.value as typeof speed)} aria-label="Velocidad">
-        <option value="project">al tempo del proyecto (como el chop)</option>
-        <option value="source">a la velocidad del disco</option>
+      <select value={speed} onChange={(e) => setSpeed(e.target.value as typeof speed)} aria-label="Speed">
+        <option value="project">at the project tempo (like the chop)</option>
+        <option value="source">at the source speed</option>
       </select>
       <button type="button" className="btn small primary" disabled={busy} onClick={() => onSlice(by, speed)} data-testid="slice-go">
-        Cortar en pads
+        Slice to pads
       </button>
     </span>
   );
@@ -419,13 +419,13 @@ function ChopSlicer({ song, onDone }: { song: SongJson; onDone: () => void }) {
   const [chop, setChop] = useState(chops[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
   const selected = usePads((s) => s.selected);
-  if (!chops.length) return <p className="muted small-text">La canción no tiene chops. Abrí una fuente (en el editor) y marcá una región: «Cortar en pads».</p>;
+  if (!chops.length) return <p className="muted small-text">The song has no chops. Open a source (in the editor) and mark a region: “Slice to pads”.</p>;
   return (
     <div className="insp-row wrap">
       <select value={chop} onChange={(e) => setChop(e.target.value)} aria-label="Chop" data-testid="slice-chop">
         {chops.map((c) => (
           <option key={c.id} value={c.id}>
-            {c.id} ({c.length_beats} tiempos)
+            {c.id} ({c.length_beats} beats)
           </option>
         ))}
       </select>
@@ -433,10 +433,10 @@ function ChopSlicer({ song, onDone }: { song: SongJson; onDone: () => void }) {
         setBusy(true);
         try {
           const n = await pads.sliceToPads({ chop }, by, speed, selected ?? undefined, chop);
-          store.toast(`Corté ${chop} en ${n} pads (cada uno corta al anterior).`, "ok", undefined, 2500);
+          store.toast(`Sliced ${chop} into ${n} pads (each one cuts off the previous).`, "ok", undefined, 2500);
           onDone();
         } catch (e) {
-          store.toast(`No pude cortar: ${String(e)}`, "warn");
+          store.toast(`Could not slice: ${String(e)}`, "warn");
         } finally {
           setBusy(false);
         }
@@ -447,7 +447,7 @@ function ChopSlicer({ song, onDone }: { song: SongJson; onDone: () => void }) {
 
 function TrackPicker({ song, kind, label, onPick }: { song: SongJson; kind: "pattern" | "instrument"; label: string; onPick: (id: string) => void }) {
   const tracks = (song.tracks ?? []).filter((t) => trackKind(t) === kind && (kind !== "instrument" || !t.midi));
-  if (!tracks.length) return <p className="muted small-text">{kind === "pattern" ? "No hay tracks de batería." : "No hay instrumentos con notas (los que leen un MIDI no sirven)."}</p>;
+  if (!tracks.length) return <p className="muted small-text">{kind === "pattern" ? "There are no drum tracks." : "There are no instruments with notes (the ones that read a MIDI file do not work)."}</p>;
   return (
     <div className="insp-row wrap">
       <span className="small-text">{label}:</span>
@@ -469,26 +469,26 @@ function Takes() {
   if (!takes.length)
     return (
       <div className="pads-takes muted small-text">
-        {notice ?? "Todavía no grabaste nada. Marcá un loop (L) y apretá Enter: lo que toques queda guardado como una toma."}
+        {notice ?? "You have not recorded anything yet. Set a loop (L) and press Enter: what you play is saved as a take."}
       </div>
     );
   return (
     <div className="pads-takes" data-testid="pads-takes">
-      <h3 className="small-text">Tomas</h3>
+      <h3 className="small-text">Takes</h3>
       <ul className="pads-list">
         {[...takes].reverse().map((t) => (
           <li key={t.id} className={selected === t.id ? "sel" : ""} data-testid={`take-${t.id}`}>
-            <button type="button" className="icon-btn" onClick={() => (auditioning === t.id ? pads.stopAudition() : void pads.audition(t.id))} aria-label={auditioning === t.id ? "Dejar de escuchar" : `Escuchar ${t.name} sobre la base`} title="Escuchar sobre la base" data-testid={`take-play-${t.id}`}>
+            <button type="button" className="icon-btn" onClick={() => (auditioning === t.id ? pads.stopAudition() : void pads.audition(t.id))} aria-label={auditioning === t.id ? "Stop listening" : `Listen to ${t.name} over the backing`} title="Listen over the backing" data-testid={`take-play-${t.id}`}>
               {auditioning === t.id ? <I.Pause size={14} /> : <I.Play size={14} />}
             </button>
             <button type="button" className="take-name" onClick={() => pads.selectTake(selected === t.id ? null : t.id)}>
               <b>{t.name}</b>
               <span className="muted small-text">
                 {" "}
-                {plural(t.n_events, "golpe", "golpes")} · {t.loop_beats ? `loop de ${plural(t.loop_beats / 4, "compás", "compases")}` : plural(Math.ceil(t.length_beats / 4), "compás", "compases")}
+                {plural(t.n_events, "hit", "hits")} · {t.loop_beats ? `${+(t.loop_beats / 4).toFixed(2)}-bar loop` : plural(Math.ceil(t.length_beats / 4), "bar", "bars")}
                 {t.quantize.grid !== "off" ? ` · ${GRID_LABEL[t.quantize.grid]}` : ""}
-                {t.status === "recording" ? " · grabando" : ""}
-                {t.commits ? ` · usada ${t.commits}×` : ""}
+                {t.status === "recording" ? " · recording" : ""}
+                {t.commits ? ` · used ${t.commits}×` : ""}
               </span>
             </button>
           </li>
@@ -517,20 +517,20 @@ function TakeDetail({ take }: { take: TakeSummary | undefined }) {
   return (
     <div className="take-detail" data-testid="take-detail">
       <div className="insp-row wrap">
-        <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name !== take.name && void pads.renameTake(take.id, name)} aria-label="Nombre de la toma" className="pad-name" />
-        <QuantizeControls value={take.quantize} onChange={(q) => void pads.setTakeQuantize(take.id, q)} label="Cuantización de esta toma" />
+        <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name !== take.name && void pads.renameTake(take.id, name)} aria-label="Take name" className="pad-name" />
+        <QuantizeControls value={take.quantize} onChange={(q) => void pads.setTakeQuantize(take.id, q)} label="Quantization of this take" />
         <button type="button" className="btn small ghost" onClick={() => void pads.deleteTake(take.id)}>
-          Borrar
+          Delete
         </button>
       </div>
       <div className="insp-row wrap take-use">
-        <b className="small-text">Usar en la canción:</b>
-        <select value={target} onChange={(e) => setTarget(e.target.value as typeof target)} aria-label="Destino" data-testid="take-target">
-          <option value="new_track">en una pista nueva de pads</option>
-          {drumTracks.length > 0 && <option value="track">sumada a un track de batería</option>}
+        <b className="small-text">Use in the song:</b>
+        <select value={target} onChange={(e) => setTarget(e.target.value as typeof target)} aria-label="Destination" data-testid="take-target">
+          <option value="new_track">on a new pads track</option>
+          {drumTracks.length > 0 && <option value="track">added to a drum track</option>}
         </select>
         {target === "track" && (
-          <select value={track} onChange={(e) => setTrack(e.target.value)} aria-label="Track de batería">
+          <select value={track} onChange={(e) => setTrack(e.target.value)} aria-label="Drum track">
             {drumTracks.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.id}
@@ -539,29 +539,29 @@ function TakeDetail({ take }: { take: TakeSummary | undefined }) {
           </select>
         )}
         <label className="pads-opt">
-          desde el compás <input type="number" min={1} max={song.meta.length_bars} value={atBar} onChange={(e) => setAtBar(Math.max(1, Math.min(song.meta.length_bars, Number(e.target.value) || 1)))} data-testid="take-at-bar" />
+          from bar <input type="number" min={1} max={song.meta.length_bars} value={atBar} onChange={(e) => setAtBar(Math.max(1, Math.min(song.meta.length_bars, Number(e.target.value) || 1)))} data-testid="take-at-bar" />
         </label>
-        <select value={how} onChange={(e) => setHow(e.target.value as typeof how)} aria-label="Cuántas veces">
-          <option value="repeat">repetida</option>
-          <option value="until">en loop hasta el compás</option>
+        <select value={how} onChange={(e) => setHow(e.target.value as typeof how)} aria-label="How many times">
+          <option value="repeat">repeated</option>
+          <option value="until">looped until bar</option>
         </select>
         {how === "repeat" ? (
           <label className="pads-opt">
-            <input type="number" min={1} max={256} value={repeat} onChange={(e) => setRepeat(Math.max(1, Number(e.target.value) || 1))} data-testid="take-repeat" /> {repeat === 1 ? "vez" : "veces"}
+            <input type="number" min={1} max={256} value={repeat} onChange={(e) => setRepeat(Math.max(1, Number(e.target.value) || 1))} data-testid="take-repeat" /> {repeat === 1 ? "time" : "times"}
           </label>
         ) : (
-          <input type="number" min={atBar + 1} max={song.meta.length_bars + 1} value={until} onChange={(e) => setUntil(Number(e.target.value) || atBar + 1)} aria-label="Hasta el compás" />
+          <input type="number" min={atBar + 1} max={song.meta.length_bars + 1} value={until} onChange={(e) => setUntil(Number(e.target.value) || atBar + 1)} aria-label="Until bar" />
         )}
         <button type="button" className="btn small primary" data-testid="take-commit" onClick={() => void pads.commit(take.id, { target, track: target === "track" ? track : undefined, at_bar: atBar, ...(how === "repeat" ? { repeat } : { until_bar: until }) })}>
-          Poner en la canción
+          Add to song
         </button>
       </div>
       <div className="insp-row wrap">
-        <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Pedile al agente algo sobre esta toma (ej. limpiame el ritmo)" aria-label="Pedido al agente sobre la toma" className="take-ask" />
+        <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask the agent something about this take (e.g. clean up the rhythm)" aria-label="Request to the agent about the take" className="take-ask" />
         <button type="button" className="btn small" disabled={!ask.trim()} onClick={async () => {
-          if (await editor.askAbout(ask, { label: `toma ${take.name}`, take: take.id })) setAsk("");
+          if (await editor.askAbout(ask, { label: `take ${take.name}`, take: take.id })) setAsk("");
         }}>
-          Pedile al agente
+          Ask the agent
         </button>
       </div>
     </div>
@@ -576,42 +576,42 @@ function Calibration({ onClose }: { onClose: () => void }) {
   void dark;
   return (
     <div className="overlay pads-overlay-ok" onClick={onClose}>
-      <div className="dialog pads-calib" role="dialog" aria-modal="true" aria-label="Calibrar la demora" onClick={(e) => e.stopPropagation()}>
-        <h2>Demora del audio</h2>
+      <div className="dialog pads-calib" role="dialog" aria-modal="true" aria-label="Calibrate the delay" onClick={(e) => e.stopPropagation()}>
+        <h2>Audio delay</h2>
         <p className="small-text">{lat.text}</p>
         <ul className="small-text mono">
-          <li>Salida del navegador (outputLatency): {lat.outputMs} ms · base: {lat.baseMs} ms</li>
-          <li>Tecla → sonido programado: {lat.schedP50 != null ? `${lat.schedP50} ms (p95 ${lat.schedP95} ms)` : "tocá unos pads para medirlo"}</li>
-          <li>Calibración de esta salida: {lat.calibratedMs != null ? `${lat.calibratedMs} ms` : "ninguna"}</li>
+          <li>Browser output (outputLatency): {lat.outputMs} ms · base: {lat.baseMs} ms</li>
+          <li>Key → scheduled sound: {lat.schedP50 != null ? `${lat.schedP50} ms (p95 ${lat.schedP95} ms)` : "play a few pads to measure it"}</li>
+          <li>Calibration of this output: {lat.calibratedMs != null ? `${lat.calibratedMs} ms` : "none"}</li>
         </ul>
         <p className="small-text">
-          Calibrar: vas a escuchar 16 clics. Apretá <kbd>Espacio</kbd> (o el botón) justo con cada clic, como si tocaras. Mido cuánto llega tarde lo que escuchás y lo descuento al grabar, para que cada golpe quede donde lo tocaste. Se guarda para esta salida de audio (si cambiás de auriculares, calibrá de nuevo).
+          Calibrate: you will hear 16 clicks. Press <kbd>Space</kbd> (or the button) right on each click, as if you were playing. I measure how late what you hear arrives and subtract it when recording, so every hit lands where you played it. It is saved for this audio output (if you change headphones, calibrate again).
         </p>
         {calib.phase === "running" ? (
           <button type="button" className="btn primary calib-tap" onPointerDown={(e) => pads.calibTap(e.timeStamp)} data-testid="calib-tap">
-            ¡Ahora! ({calib.taps}/{calib.total})
+            Now! ({calib.taps}/{calib.total})
           </button>
         ) : (
           <div className="insp-row">
             <button type="button" className="btn primary" onClick={() => { pads.setOn(true); pads.startCalibration(); }} data-testid="calib-start">
-              Empezar
+              Start
             </button>
             {lat.calibratedMs != null && (
               <button type="button" className="btn small ghost" onClick={() => pads.resetCalibration()}>
-                Olvidar la calibración
+                Forget the calibration
               </button>
             )}
             <button type="button" className="btn small" onClick={onClose}>
-              Cerrar
+              Close
             </button>
           </div>
         )}
         {calib.phase === "done" && (
           <p className="small-text" role="status">
-            Listo: {calib.resultMs} ms (variación ±{calib.spreadMs} ms en {calib.taps} toques). {(calib.spreadMs ?? 0) > 30 ? "Variaste bastante: si podés, repetila." : ""}
+            Done: {calib.resultMs} ms (spread ±{calib.spreadMs} ms over {calib.taps} taps). {(calib.spreadMs ?? 0) > 30 ? "You varied quite a bit: repeat it if you can." : ""}
           </p>
         )}
-        {calib.phase === "failed" && <p className="small-text" role="status">No alcanzaron los toques cerca de los clics. Probá de nuevo.</p>}
+        {calib.phase === "failed" && <p className="small-text" role="status">Not enough taps close to the clicks. Try again.</p>}
       </div>
     </div>
   );

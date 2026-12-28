@@ -339,7 +339,7 @@ function drawClips(g: CanvasRenderingContext2D, d: DrawInput, row: Row): void {
     } else if (!found && !p.mute) {
       g.fillStyle = alpha(th.ink3, 0.5);
       g.font = "11px 'Inter Variable', system-ui, sans-serif";
-      g.fillText("preparando audio…", x0 + 6, y + h / 2 + 8);
+      g.fillText("preparing audio…", x0 + 6, y + h / 2 + 8);
     }
     g.globalAlpha = 1;
     // labels: on the first pass of a clip, and badges per pass
@@ -487,7 +487,7 @@ function drawNotes(g: CanvasRenderingContext2D, d: DrawInput, row: Row): void {
     g.fillStyle = th.ink3;
     g.font = "12px 'Inter Variable', system-ui, sans-serif";
     g.textBaseline = "middle";
-    g.fillText(`Notas desde ${track.midi} (para editarlas, pedile al agente que las pase a notes/phrases)`, 12, row.contentY + row.contentH / 2);
+    g.fillText(`Notes from ${track.midi} (to edit them, ask the agent to move them to notes/phrases)`, 12, row.contentY + row.contentH / 2);
     return;
   }
   const notes = trackNotes(song, track);

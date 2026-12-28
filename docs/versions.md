@@ -35,10 +35,10 @@ This is how it works and what the four tools (`versions.list`, `versions.get`,
 ### Commit message format
 
 ```
-v007: Subí el chop c1 un semitono          <- subject: vNNN: <summary, one line>
+v007: Pitched chop c1 up a semitone       <- subject: vNNN: <summary, one line>
 
 Muestra-Version: v007                      <- marker; makes a commit a version commit
-Muestra-Request: más tono en el sample
+Muestra-Request: pitch the sample up
 Muestra-Summary: ...                       <- only when the one-line subject isn't verbatim
 Muestra-Agent: claude-code
 Muestra-Parent: v005
@@ -123,9 +123,9 @@ formatting and explicitly-written defaults never show up as changes) and
 returns:
 
 * `diff` — structured entries `{path, from, to}`;
-* `changes` — one Spanish sentence per musical change;
+* `changes` — one English sentence per musical change;
 * `musical_summary` — those sentences as a paragraph (+ metrics delta);
-* `metrics_delta` — Spanish phrases when **both** versions have a
+* `metrics_delta` — English phrases when **both** versions have a
   `metrics.json`; `identical` — no structural difference.
 
 #### Path grammar
@@ -146,10 +146,10 @@ tracks.bass.phrases[0].transpose_semitones (placements aligned like clips)
 ```
 
 Phrases (WP12) are matched by id; their notes are aligned like inline notes;
-a track's phrase placements are aligned by phrase id or start bar. The Spanish
-description says "El bajo ahora repite la frase riff de 2 compases desde el
-compás 5", and rewriting inline notes as phrases (or back) is ONE sentence that
-ends in "(suena igual)" when the expanded notes are identical.
+a track's phrase placements are aligned by phrase id or start bar. The English
+description says "The bass now repeats phrase riff (2 bars) from bar 5 to the
+end", and rewriting inline notes as phrases (or back) is ONE sentence that
+ends in "(sounds the same)" when the expanded notes are identical.
 
 * Elements are matched by id (sources, chops, tracks, lanes, fx with an id,
   automations by target), so inserting/deleting/reordering never shifts
@@ -170,41 +170,42 @@ ends in "(suena igual)" when the expanded notes are identical.
   clips, notes, chops, lanes or automations changes nothing, so it isn't a
   change. A track *inserted* before others does not count as a reorder.
 
-#### The Spanish description
+#### The English description
 
-Written the way a producer would say it, in rioplatense Spanish, first person
-past: "Subí el chop c1 un semitono", "Bajé el bajo 2 dB", "Cambié el preset
-del bajo de slap-bass-01 a slap-bass-02", "Sidechain más profundo (0.6 a 0.8)
-en el sample", "Agregué un filtro pasa-bajos automatizado de 800 Hz a
-18 kHz en los compases 1 a 4 del sample", "El bombo pasa de negras a un
-patrón con síncopa en el compás 4", "El delay de la batería ahora es de
-corcheas (antes negras)".
+Written the way a producer would say it, in English, subjectless past tense:
+"Pitched chop c1 up a semitone", "Turned the bass down 2 dB", "Changed the
+preset of the bass from slap-bass-01 to slap-bass-02", "Deeper sidechain (0.6
+to 0.8) on the sample", "Added a low-pass filter automated from 800 Hz to
+18 kHz over bars 1 to 4 on the sample", "The kick goes from quarter notes to a
+syncopated pattern in bar 4", "The delay on the drums is now set to eighth
+notes (was quarter notes)".
 
 * **Grouped.** A new track is one sentence (kind, instrument/lanes, fx names,
   how many automations — not thirty); an fx added together with its automation
   is one sentence; removing an fx mentions its automation; automation of an
   added/removed track or fx is folded into that sentence.
-* **Rhythm.** Drum-lane changes are classified per bar (negras, corcheas,
-  semicorcheas, contratiempos, tresillos, los tiempos 2 y 4, un patrón con
-  síncopa…). A class change reads "pasa de X a Y"; inside the same class it
-  lists the hits added/removed ("agregué un golpe en el 'y' del 3") or softer/
-  harder. Only the changed bars are named ("en el compás 4").
-* **Notes.** A constant shift is "Subí el bajo 2 semitonos" (or "Subí 2
-  semitonos 8 notas del bajo"); otherwise "Agregué N notas al bajo en el
-  compás 3", "Saqué…", "Moví…", "Cambié la dinámica de…".
-* **Vocabulary.** Known track ids and drum-lane names get Spanish nouns (`bass`
-  → "el bajo", `kick` → "el bombo", `ohat` → "el hi-hat abierto"); others are
-  "el track <id>" / "el lane <id>". Filters "abrí/cerré", delays in note
-  values, compressor "más/menos compresión", sidechain "más/menos profundo".
+* **Rhythm.** Drum-lane changes are classified per bar (quarter notes, eighth
+  notes, sixteenth notes, offbeats, triplets, beats 2 and 4, a syncopated
+  pattern…). A class change reads "goes from X to Y"; inside the same class it
+  lists the hits added/removed ("added a hit on the 'and' of 3") or softer/
+  harder. Only the changed bars are named ("in bar 4").
+* **Notes.** A constant shift is "Transposed the bass up 2 semitones" (or
+  "Transposed 8 notes of the bass up 2 semitones"); otherwise "Added N notes
+  to the bass in bar 3", "Removed…", "Moved…", "Changed the dynamics of…".
+* **Vocabulary.** Known track ids and drum-lane names get English nouns (`bass`
+  → "the bass", `kick` → "the kick", `ohat` → "the open hi-hat"; Spanish ids
+  such as `bombo`/`bajo` map to the same nouns); others are "track <id>" /
+  "lane <id>". Filters "opened/closed", delays in note values, compressor
+  "more/less compression", sidechain "deeper/shallower".
 * **Total.** Every field family of the song schema has a phrase (meta,
   sources, chops, tracks, clips, patterns/lanes, instruments, midi/notes, all
   twelve fx types and their params, plugin params, automation, master); a field
-  nobody anticipated falls back to "Cambié <field> de <a> a <b>". If the
+  nobody anticipated falls back to "Changed <field> from <a> to <b>". If the
   structured diff is non-empty the description is never empty.
 
-The **metrics delta** ("el mix quedó 1.2 LU más fuerte; menos energía en
-graves") uses `muestra.ears.core.compare(a, b)` when that function exists and
-returns Spanish phrases; otherwise it is computed from the two `metrics.json`
+The **metrics delta** ("the mix is 1.2 LU louder; less energy in the
+lows") uses `muestra.ears.core.compare(a, b)` when that function exists and
+returns English phrases; otherwise it is computed from the two `metrics.json`
 files (loudness ≥ 0.5 LU, true peak ≥ 1 dB, clipping, band balance ≥ 1 dB,
 low-end owner, clicks, grid offset ≥ 5 ms, key coherence, new alarms).
 

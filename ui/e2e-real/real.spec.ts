@@ -39,7 +39,7 @@ function cliRender(project: string, summary: string): Promise<{ code: number | n
   });
 }
 
-// These flows are the listening room ("Escuchar versiones"); the arrangement
+// These flows are the listening room ("Listen to versions"); the arrangement
 // editor has its own spec (editor.spec.ts).
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("muestra.view", "escuchar"));
@@ -100,7 +100,7 @@ test("real API: load, play, A/B, mute, comment reaches feedback.jsonl", async ({
   // the versions panel shows the musical diff from versions.diff
   if (info.project.name.startsWith("phone")) await page.getByTestId("tab-versions").tap().catch(() => undefined);
   await page.getByTestId("changes-v002").click();
-  await expect(page.getByTestId("musical-diff-v002")).toContainText("semitono");
+  await expect(page.getByTestId("musical-diff-v002")).toContainText("semitone");
 
   // layout: real ears alarms carry at_s, so alarm markers sit on the waveform;
   // they must stay markers (an inherited .alarm card rule made them a
@@ -122,7 +122,7 @@ test("real API: a render from the CLI in another process shows up live", async (
   const before = ((await (await request.get("/project")).json()).versions as { version: string }[]).map((v) => v.version);
   await expect(page.getByTestId(`version-${before[0]}`)).toBeVisible();
   const next = `v${String(Number(before[0].slice(1)) + 1).padStart(3, "0")}`;
-  const done = await cliRender(project, "Render desde la CLI");
+  const done = await cliRender(project, "Render from the CLI");
   expect(done.code, done.out).toBe(0);
   // the watcher sees renders/<next>/meta.json and the page updates without reload
   await expect(page.getByTestId(`version-${next}`)).toBeVisible({ timeout: 30_000 });
@@ -139,14 +139,14 @@ test("real API: with renders/ gone every version is still listed, greyed out, wi
   fs.renameSync(renders, hidden);
   try {
     await page.goto("/");
-    // the old behaviour here was "Todavía no hay ninguna versión"
+    // the old behaviour here was "There are no versions yet"
     await expect(page.getByTestId("empty")).toHaveCount(0);
     await expect(page.getByTestId("no-audio")).toBeVisible({ timeout: 20_000 });
     // (no tabs in this view: the version list sits right under the card)
     for (const v of before) {
       const row = page.getByTestId(`version-${v}`);
       await expect(row).toHaveAttribute("data-noaudio", "true");
-      await expect(page.getByTestId(`noaudio-${v}`)).toContainText(`render de ${v}`);
+      await expect(page.getByTestId(`noaudio-${v}`)).toContainText(`render ${v}`);
     }
     await page.screenshot({ path: info.outputPath("noaudio.png"), fullPage: true });
   } finally {
@@ -154,7 +154,7 @@ test("real API: with renders/ gone every version is still listed, greyed out, wi
   }
 });
 
-test("real LAN: public shell, Spanish missing-token screen, token link and route restrictions", async ({ page, request, baseURL }, info) => {
+test("real LAN: public shell, missing-token screen, token link and route restrictions", async ({ page, request, baseURL }, info) => {
   test.skip(info.project.name !== "desktop-chromium", "one real LAN session");
   const address = Object.values(os.networkInterfaces()).flat().find((n) => n?.family === "IPv4" && !n.internal)?.address;
   test.skip(!address, "no non-loopback network interface available");
@@ -164,7 +164,7 @@ test("real LAN: public shell, Spanish missing-token screen, token link and route
   await expect(page.getByTestId("unauthorized")).toBeVisible();
   await page.goto(`${lan.href}?token=e2e-lan-token`);
   await expect(page.getByTestId("now-version")).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.body.textContent?.includes("Sin conexión"))).toBe(false);
+  await expect.poll(() => page.evaluate(() => document.body.textContent?.includes("offline"))).toBe(false);
   expect(page.url()).not.toContain("token=");
   const denied = await request.post(`${lan.origin}/tools/render`, { headers: { "Authorization": "Bearer e2e-lan-token" }, data: {} });
   expect(denied.status()).toBe(403);
@@ -187,10 +187,10 @@ test("real API: longer manual chop is recorded and preserves clip span", async (
     await page.goto("/");
     await page.getByTestId("tab-chops").click();
     await page.getByTestId("cand-cand2").click();
-    for (let n = 0; n < 8; n++) await page.getByRole("button", { name: "Largo de cand2: un beat más", exact: true }).click();
+    for (let n = 0; n < 8; n++) await page.getByRole("button", { name: "Length of cand2: one beat more", exact: true }).click();
     await page.getByTestId("confirm-chop").click();
     await expect(page.getByTestId("chop-outcome")).toHaveAttribute("data-status", "ok");
-    await expect(page.getByTestId("chop-outcome")).toContainText("repetici");
+    await expect(page.getByTestId("chop-outcome")).toContainText("repeat");
     const song = (await (await request.post("/tools/song_get", { data: {} })).json()).data.song;
     expect(song.chops.find((c: { id: string }) => c.id === "c1").length_beats).toBe(16);
     expect(song.tracks.find((t: { id: string }) => t.id === "sample").clips[0].repeat).toBe(4);
@@ -207,7 +207,7 @@ test("real API: CLI draft appears live and plays without a version", async ({ pa
   await expect(page.getByTestId("now-version")).toBeVisible();
   const before = (await (await request.get("/tools/versions_list")).json()).data.versions.length;
   const result = await new Promise<{ code: number | null; out: string }>((resolve) => {
-    const proc = spawn(UV, ["run", "--directory", REPO, "muestra", "--json", "render", "--project", project, "--draft", "--range-bars", "[1,3]", "--summary", "Borrador desde CLI"], { env: { ...process.env, PYTHONUTF8: "1", MUESTRA_LIBRARY: "none" } });
+    const proc = spawn(UV, ["run", "--directory", REPO, "muestra", "--json", "render", "--project", project, "--draft", "--range-bars", "[1,3]", "--summary", "Draft from the CLI"], { env: { ...process.env, PYTHONUTF8: "1", MUESTRA_LIBRARY: "none" } });
     let out = "";
     proc.stdout.on("data", (d) => { out += String(d); });
     proc.on("close", (code) => resolve({ code, out }));

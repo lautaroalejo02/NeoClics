@@ -261,7 +261,7 @@ def _take(events, pads=None, **kw) -> Take:
         "KeyZ": Pad(key="KeyZ", name="Bombo", sample="library://kits/disco-01/kick.wav"),
         "KeyX": Pad(key="KeyX", name="Caja", sample="library://kits/disco-01/clap.wav"),
     }
-    base = {"id": "t001", "name": "Toma 1", "created_at": NOW, "updated_at": NOW, "bpm": 120,
+    base = {"id": "t001", "name": "Take 1", "created_at": NOW, "updated_at": NOW, "bpm": 120,
             "origin_beat": 0, "length_beats": 8}  # fmt: skip
     base.update(kw)
     return Take.model_validate({**base, "pads": pads, "events": events})
@@ -400,7 +400,7 @@ def test_commit_drops_what_falls_outside_and_says_so(project):
     take = _take([{"beat": 0.0, "pad": "KeyZ"}, {"beat": 6.0, "pad": "KeyZ"}], length_beats=8)
     plan = commit_ops(load_song(project), take, at_bar=16)  # last bar: 4 beats left
     assert plan.hits == 1 and plan.dropped == 1
-    assert "Dejé afuera 1 golpe" in plan.messages[-1]
+    assert "Left out 1 hit " in plan.messages[-1]
     with pytest.raises(MuestraError):
         commit_ops(load_song(project), take, at_bar=17)
 
@@ -488,7 +488,7 @@ def test_pieces_voices_are_the_renderers_lane_sound(project):
     np.testing.assert_array_equal(got, want)
 
 
-def test_diff_describes_slice_lanes_in_spanish(project):
+def test_diff_describes_slice_lanes_in_words(project):
     from muestra.versions.describe import describe_song
 
     a = load_song(project)
@@ -500,7 +500,7 @@ def test_diff_describes_slice_lanes_in_spanish(project):
     drums["pattern"]["hits"] = [{"beat": 3.5, "lane": "s1", "length_beats": 0.5}]
     b = Song.model_validate(data)
     text = " | ".join(describe_song(a, b))
-    assert "un pedazo del chop c1 (desde el tiempo 3, 1 tiempo)" in text, text
-    assert "grupo de corte 1" in text
-    assert "Bajé la afinación" in text and "2 semitonos" in text
-    assert "golpe suelto" in text
+    assert "a slice of chop c1 (from beat 3, 1 beat)" in text, text
+    assert "choke group 1" in text
+    assert "Tuned the clap on the drums down 2 semitones" in text
+    assert "1 free hit" in text

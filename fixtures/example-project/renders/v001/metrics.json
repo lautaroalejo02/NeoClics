@@ -212,7 +212,7 @@
     {
       "code": "loudness_off_target",
       "severity": "warn",
-      "message": "El mix mide -12.4 LUFS contra un target de -10: suena más bajo de lo pedido.",
+      "message": "The mix measures -12.4 LUFS against a target of -10: it sounds quieter than requested.",
       "track": null,
       "at_s": null,
       "bar": null,
@@ -225,7 +225,7 @@
       "unit": "LU",
       "count": null,
       "where": [],
-      "fix": "revisá `master.gain_db` y los `gain_db` de los tracks."
+      "fix": "check `master.gain_db` and the tracks' `gain_db`."
     }
   ],
   "technical": {
@@ -237,7 +237,7 @@
     "silent_tracks": [],
     "inaudible_tracks": []
   },
-  "summary": "v001: -12.4 LUFS (target -10), pico -1.3 dBTP, PLR 11.1 | 0 problema(s), 1 aviso(s)\n- aviso loudness_off_target: El mix mide -12.4 LUFS contra un target de -10: suena más bajo de lo pedido. -> revisá `master.gain_db` y los `gain_db` de los tracks.",
+  "summary": "v001: -12.4 LUFS (target -10), peak -1.3 dBTP, PLR 11.1 | 0 problems, 1 warning\n- warning loudness_off_target: The mix measures -12.4 LUFS against a target of -10: it sounds quieter than requested. -> check `master.gain_db` and the tracks' `gain_db`.",
   "skipped": [],
   "analysis_time_s": 0.21,
   "ears_version": "wp6-1"

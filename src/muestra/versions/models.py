@@ -161,7 +161,7 @@ class VersionsGetResult(ToolOutput):
         default=None, description="Full ears report (detail=true only; see metrics_path)."
     )
     metrics_summary: str | None = Field(
-        default=None, description="Compact Spanish ears summary (headline + worst alarms)."
+        default=None, description="Compact English ears summary (headline + worst alarms)."
     )
     metrics_path: str | None = Field(
         default=None, description="renders/<version>/metrics.json when it exists."
@@ -184,15 +184,15 @@ class VersionsDiffResult(ToolOutput):
         "tracks.<id>.clips[<i>], fx[<i>] for id-less fx).",
     )
     musical_summary: str | None = Field(
-        default=None, description="Human-readable musical diff in Spanish (WP5)."
+        default=None, description="Human-readable musical diff in English (WP5)."
     )
     changes: list[str] = Field(
         default_factory=list,
-        description="The musical diff as separate Spanish sentences (one bullet each).",
+        description="The musical diff as separate English sentences (one bullet each).",
     )
     metrics_delta: list[str] = Field(
         default_factory=list,
-        description="Spanish phrases on how the metrics moved; empty unless both versions "
+        description="English phrases on how the metrics moved; empty unless both versions "
         "have a metrics.json.",
     )
     metrics_compare: MetricsDelta | None = Field(

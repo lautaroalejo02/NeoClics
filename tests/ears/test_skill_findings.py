@@ -28,8 +28,8 @@ def test_loudness_off_target_never_suggests_master_gain_db(tmp_path):
 
     m = _corpus(tmp_path, edit_song=louder_target)
     alarm = next(a for a in m.alarms if a.code == "loudness_off_target")
-    assert "`master.gain_db` no sirve" in alarm.fix or "master.gain_db" not in alarm.fix
-    assert "revisá `master.gain_db`" not in alarm.fix
+    assert "`master.gain_db` does not help" in alarm.fix or "master.gain_db" not in alarm.fix
+    assert "check `master.gain_db`" not in alarm.fix
     assert "target_lufs" in alarm.fix
 
 
@@ -53,9 +53,9 @@ def test_measured_tuning_beats_the_a440_prediction(tmp_path):
 def test_weak_measurement_is_informational_and_exposes_strength(tmp_path):
     m = _corpus(tmp_path, ears_toml="[thresholds]\ntuning_min_strength = 0.99\n", detune_cents=30.0)
     alarm = next(a for a in m.alarms if a.code == "sample_detuned")
-    assert alarm.severity == "info" and "señal débil" in alarm.message
+    assert alarm.severity == "info" and "weak signal" in alarm.message
     assert abs(alarm.value - 30.0) < 6.0
-    assert alarm.fix is None and "no corregir automáticamente" in alarm.message
+    assert alarm.fix is None and "do not fix automatically" in alarm.message
     assert 0 < alarm.confidence < 0.99
     assert m.tonal.detune[0].confidence == alarm.confidence
 
@@ -71,4 +71,4 @@ def test_a_fifth_from_the_key_is_not_a_transposition_warning(tmp_path):
     warned = {a.code for a in m.alarms if a.severity != "info"}
     assert "track_transposed" not in warned
     softened = [a for a in m.alarms if a.code == "track_transposed"]
-    assert all("a propósito" in a.message for a in softened)
+    assert all("on purpose" in a.message for a in softened)

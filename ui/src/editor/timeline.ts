@@ -6,7 +6,7 @@ import { BEATS_PER_BAR, patternHits, trackAutomations, trackKind, trackNotes, ty
 export type Snap = "bar" | "beat" | "8th" | "16th" | "off";
 
 export const SNAP_BEATS: Record<Snap, number> = { bar: 4, beat: 1, "8th": 0.5, "16th": 0.25, off: 0 };
-export const SNAP_LABEL: Record<Snap, string> = { bar: "Compás", beat: "Tiempo", "8th": "1/8", "16th": "1/16", off: "Libre" };
+export const SNAP_LABEL: Record<Snap, string> = { bar: "Bar", beat: "Beat", "8th": "1/8", "16th": "1/16", off: "Free" };
 
 export interface View {
   /** horizontal zoom */
@@ -112,8 +112,8 @@ export const TRACK_GAP = 6;
 
 export function autoLabel(target: string): string {
   const parts = target.split(".");
-  if (parts[2] === "gain_db") return "Volumen (dB)";
-  if (parts[2] === "pan") return "Paneo";
+  if (parts[2] === "gain_db") return "Volume (dB)";
+  if (parts[2] === "pan") return "Pan";
   if (parts[2] === "fx") return `${parts[3]} · ${parts.slice(4).join(".")}`;
   return target;
 }

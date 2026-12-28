@@ -139,7 +139,7 @@ export class MuestraClient {
         body: JSON.stringify(body),
       });
     } catch (e) {
-      throw new ApiError(`${mcpName}: sin conexión con la API (${String(e)})`, null);
+      throw new ApiError(`${mcpName}: no connection to the API (${String(e)})`, null);
     }
     this.checkAuth(res);
     let tr: ToolResult<T> | null = null;
@@ -153,7 +153,7 @@ export class MuestraClient {
     }
     if (!tr.ok) {
       const msg =
-        tr.errors?.map((e) => e.message).join("; ") || tr.hint || `${mcpName} falló`;
+        tr.errors?.map((e) => e.message).join("; ") || tr.hint || `${mcpName} failed`;
       throw new ApiError(msg, res.status, tr.errors ?? []);
     }
     return tr.data as T;
@@ -172,12 +172,12 @@ export class MuestraClient {
         body: JSON.stringify(body),
       });
     } catch (e) {
-      throw new ApiError(`${mcpName}: sin conexión con la API (${String(e)})`, null);
+      throw new ApiError(`${mcpName}: no connection to the API (${String(e)})`, null);
     }
     this.checkAuth(res);
     const data = (await res.json().catch(() => null)) as { job_id?: string; ok?: boolean; errors?: ToolResult["errors"]; hint?: string } | null;
     if (res.status === 202 && data?.job_id) return data.job_id;
-    if (data && data.ok === false) throw new ApiError(data.errors?.map((e) => e.message).join("; ") || data.hint || `${mcpName} falló`, res.status, data.errors ?? []);
+    if (data && data.ok === false) throw new ApiError(data.errors?.map((e) => e.message).join("; ") || data.hint || `${mcpName} failed`, res.status, data.errors ?? []);
     throw new ApiError(`${mcpName}: HTTP ${res.status}`, res.status);
   }
 

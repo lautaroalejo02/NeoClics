@@ -4,18 +4,18 @@ import { isTypingTarget } from "../hooks/hooks";
 import type { Store } from "../state/store";
 
 export const SHORTCUTS: [string[], string][] = [
-  [["Espacio"], "Play / pausa"],
-  [["S"], "Cambiar entre A y B (en el mismo punto)"],
-  [["A"], "Escuchar A"],
-  [["B"], "Escuchar B"],
-  [["X", "Y"], "Modo ciego: escuchar X o Y"],
-  [["L"], "Loop on/off (arrastrá sobre la onda para elegir compases)"],
-  [["←", "→"], "Un tiempo atrás / adelante"],
-  [["⇧ ←", "⇧ →"], "Un compás atrás / adelante"],
-  [["M"], "Comentar en el punto que suena (Enter envía)"],
-  [["1", "…", "9"], "Saltar a la versión 1…9"],
-  [["↑", "↓"], "Volumen"],
-  [["?"], "Esta ayuda"],
+  [["Space"], "Play / pause"],
+  [["S"], "Switch between A and B (at the same point)"],
+  [["A"], "Listen to A"],
+  [["B"], "Listen to B"],
+  [["X", "Y"], "Blind mode: listen to X or Y"],
+  [["L"], "Loop on/off (drag over the waveform to pick bars)"],
+  [["←", "→"], "One beat back / forward"],
+  [["⇧ ←", "⇧ →"], "One bar back / forward"],
+  [["M"], "Comment at the point that is playing (Enter sends)"],
+  [["1", "…", "9"], "Jump to version 1…9"],
+  [["↑", "↓"], "Volume"],
+  [["?"], "This help"],
 ];
 
 

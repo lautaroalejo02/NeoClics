@@ -129,7 +129,7 @@ the cache keys include modification time and file size. Peaks are audio amplitud
     HttpOnly, SameSite=Strict cookie `muestra_token`, so the UI's own requests, audio and
     websocket work unchanged), or `Authorization: Bearer`, `X-Muestra-Token`, or that cookie. Without
     it: API/audio return `401` (`unauthorized`); the public UI shell shows its
-    friendly Spanish screen asking for the complete link;
+    friendly English screen asking for the complete link;
     the `/events` websocket closes with 1008;
   - may only call **read-only tools plus `feedback.append` and `chops.choose`** (what the
     listening UI writes) and, since WP16, `song.edit` and `song.pieces` (the arrangement
@@ -153,7 +153,7 @@ the cache keys include modification time and file size. Peaks are audio amplitud
   reserved filenames, invalid characters and trailing dots/spaces. Sources, original stems,
   song/config/log files and arbitrary local files are not served through `/files`.
   Backslashes are normalized to `/` before these checks. The UI shell (`/`,
-  `/assets/*`) is public so it can read `?token=` and show its Spanish auth
+  `/assets/*`) is public so it can read `?token=` and show its English auth
   screen; API/audio endpoints and remote write restrictions still require auth.
 - Registry tools intentionally retain local filesystem capabilities (e.g. source import and
   library indexing). The file-serving restriction is not a sandbox for tool execution.

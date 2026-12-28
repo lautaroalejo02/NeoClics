@@ -98,7 +98,7 @@ describe("client with a token", () => {
 
   it("401/403 → onAuthError + an ApiError the app can recognise", async () => {
     const seen: number[] = [];
-    const f = (async () => json({ detail: "token requerido" }, 401)) as unknown as typeof fetch;
+    const f = (async () => json({ detail: "token required" }, 401)) as unknown as typeof fetch;
     const c = new MuestraClient({ fetchImpl: f, onAuthError: (s) => seen.push(s) });
     const err = await c.listVersions().catch((e: unknown) => e);
     expect(isAuthError(err)).toBe(true);

@@ -47,11 +47,11 @@ class PathError(MuestraError):
 def _bad(path: str, why: str) -> MuestraError:
     return MuestraError.one(
         "invalid_path",
-        f"La ruta «{path}» no apunta a nada de la canción ({why}).",
+        f"The path '{path}' does not point at anything in the song ({why}).",
         path=path,
         value=path,
-        hint="Usá rutas por id como tracks.drums.pattern.lanes.kick.overrides.7 o "
-        "tracks.sample.clips[0].at_bar (índices desde 0).",
+        hint="Use paths by id such as tracks.drums.pattern.lanes.kick.overrides.7 or "
+        "tracks.sample.clips[0].at_bar (0-based indices).",
     )
 
 
@@ -64,7 +64,7 @@ def parse_path(path: str) -> list[Step]:
     for seg in path.split("."):
         m = _SEGMENT.match(seg)
         if not m or (not m.group(1) and not m.group(2)):
-            raise _bad(path, f"segmento «{seg}» mal formado")
+            raise _bad(path, f"malformed segment '{seg}'")
         if m.group(1):
             steps.append(Step("key", m.group(1)))
         for idx in _INDEX.findall(m.group(2)):
@@ -92,7 +92,7 @@ def resolve(doc: Any, path: str, *, create: bool = False) -> tuple[Any, Any]:
     MAPPING keys are created (the leaf itself need not exist)."""
     steps = parse_path(path)
     if not steps:
-        raise _bad(path, "ruta vacía")
+        raise _bad(path, "empty path")
     node: Any = doc
     parent_key: Any = None
     i = 0
@@ -125,7 +125,7 @@ def resolve(doc: Any, path: str, *, create: bool = False) -> tuple[Any, Any]:
                         found = (hit[0], n)
                         break
                 if found is None:
-                    raise _bad(path, "no existe esa automatización")
+                    raise _bad(path, "no such automation")
                 key = found[0]
                 nxt = node[key]
                 i += found[1]
@@ -134,7 +134,7 @@ def resolve(doc: Any, path: str, *, create: bool = False) -> tuple[Any, Any]:
             else:
                 hit = [k for k, item in enumerate(node) if _id_of(item) == step.value]
                 if not hit:
-                    raise _bad(path, f"no hay ningún elemento con id «{step.value}»")
+                    raise _bad(path, f"no element with id '{step.value}'")
                 key = hit[0]
                 nxt = node[key]
                 i += 1
@@ -142,18 +142,18 @@ def resolve(doc: Any, path: str, *, create: bool = False) -> tuple[Any, Any]:
                     return node, key
         elif isinstance(node, MutableMapping):
             if step.kind != "key":
-                raise _bad(path, "un índice sobre un mapeo")
+                raise _bad(path, "an index on a mapping")
             key = _map_key(node, step.value, parent_key)
             if key not in node or node[key] is None:
                 if not create:
-                    raise _bad(path, f"falta «{step.value}»")
+                    raise _bad(path, f"'{step.value}' is missing")
                 from .yamlio import new_map
 
                 node[key] = new_map()
             nxt = node[key]
             i += 1
         else:
-            raise _bad(path, "atraviesa un valor que no es lista ni mapeo")
+            raise _bad(path, "it goes through a value that is neither a list nor a mapping")
         parent_key = (
             key if not isinstance(key, int) or isinstance(node, MutableMapping) else parent_key
         )
@@ -161,13 +161,13 @@ def resolve(doc: Any, path: str, *, create: bool = False) -> tuple[Any, Any]:
     last = steps[-1]
     if isinstance(node, MutableSequence):
         if last.kind != "index":
-            raise _bad(path, "falta el índice")
+            raise _bad(path, "the index is missing")
         return node, last.value
     if isinstance(node, MutableMapping):
         if last.kind != "key":
-            raise _bad(path, "un índice sobre un mapeo")
+            raise _bad(path, "an index on a mapping")
         return node, _map_key(node, last.value, parent_key)
-    raise _bad(path, "atraviesa un valor que no es lista ni mapeo")
+    raise _bad(path, "it goes through a value that is neither a list nor a mapping")
 
 
 _MISSING = object()

@@ -15,7 +15,7 @@
       "notes": "Kick: 0.26 s, ~62 Hz (B1), 96 ms decay, peak -0.1 dBFS (hot; trim ~2 dB). Longer 909 boom alternative: roland-tr-8/kick-tr-8-kick-03.wav. Snare alternative for the backbeat: essential-kits-musicradar/tr-909-kit/snare-tr-909-snare-01.wav. The TR-8 is a 909/808-modelled hardware unit, not a vintage 909.",
       "patterns": {
         "basic": {
-          "description": "Four-on-the-floor: bombo en negras, clap en 2 y 4, hat abierto a contratiempo, hat cerrado suave. Sin crash ni cencerro.",
+          "description": "Four-on-the-floor: kick on quarter notes, clap on 2 and 4, open hat on the offbeats, soft closed hat. No crash or cowbell.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x...",
@@ -25,7 +25,7 @@
           }
         },
         "busy": {
-          "description": "Más movimiento: hats cerrados en semicorcheas con fantasmas, cencerro suave al final del compás.",
+          "description": "More movement: closed hats in sixteenth notes with ghost notes, soft cowbell at the end of the bar.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x...",
@@ -36,7 +36,7 @@
           }
         },
         "fill": {
-          "description": "Compás de remate (el último antes de una parte nueva): bombo y clap empujan al final, los hats se cortan en el 4.",
+          "description": "Fill bar (the last one before a new section): kick and clap push at the end, the hats cut out on beat 4.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x.x.",
@@ -46,7 +46,7 @@
           }
         },
         "phrase": {
-          "description": "Frase de 4 compases con un crash solo en el uno del primer compás (pegalo donde empieza cada parte).",
+          "description": "4-bar phrase with a crash only on the downbeat of the first bar (place it where each section starts).",
           "bars": 4,
           "steps": {
             "kick": "x...x...x...x... x...x...x...x... x...x...x...x... x...x...x...x...",
@@ -71,7 +71,7 @@
       "notes": "Kick: ~60 Hz (B1), 185 ms decay, peak -5.8 dBFS (headroom; raise gain_db). The long 808 booms are kick-e808-bd-long-*.wav. This pack is multi-sampled: many sibling takes exist per voice (search kit='tr808').",
       "patterns": {
         "basic": {
-          "description": "Four-on-the-floor 808: bombo en negras, clap en 2 y 4, hat abierto a contratiempo, hat cerrado suave.",
+          "description": "808 four-on-the-floor: kick on quarter notes, clap on 2 and 4, open hat on the offbeats, soft closed hat.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x...",
@@ -81,7 +81,7 @@
           }
         },
         "busy": {
-          "description": "Con percusión disco: conga sincopada y cencerro suave, hats en semicorcheas.",
+          "description": "With disco percussion: syncopated conga and soft cowbell, hats in sixteenth notes.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x...",
@@ -93,7 +93,7 @@
           }
         },
         "fill": {
-          "description": "Remate: clap doble al final y conga que sube; hats cortados en el 4.",
+          "description": "Fill: double clap at the end and a rising conga; hats cut out on beat 4.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x.x.",
@@ -118,7 +118,7 @@
       "notes": "Kick: ~37 Hz fundamental (very deep, peak -0.25 dBFS: hot, trim). Hats and shaker peak around -7 to -11 dBFS: raise their gain_db. The tom lane has silent default steps; program fills yourself. 31 more gated snares live in kits/80s-pop-drums/gated-snares/.",
       "patterns": {
         "basic": {
-          "description": "Four-on-the-floor con caja gated y clap juntos en 2 y 4, hat abierto a contratiempo, hat cerrado suave.",
+          "description": "Four-on-the-floor with gated snare and clap together on 2 and 4, open hat on the offbeats, soft closed hat.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x...",
@@ -129,7 +129,7 @@
           }
         },
         "busy": {
-          "description": "Más empuje: hats en semicorcheas y shaker suave en todas las semicorcheas.",
+          "description": "More drive: hats in sixteenth notes and a soft shaker on every sixteenth note.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x...",
@@ -141,7 +141,7 @@
           }
         },
         "fill": {
-          "description": "Remate ochentoso: toms en el 4 y caja doble; el bombo sigue en negras.",
+          "description": "Eighties fill: toms on beat 4 and a double snare; the kick stays on quarter notes.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x...",
@@ -166,7 +166,7 @@
       "notes": "Kick: ~59 Hz, 110 ms decay, peak -4.4 dBFS. Acoustic hits in this pack are generally quiet (many peak below -12 dBFS; these were picked for peaks above -7 dBFS). Mixed from two packs, so expect level/room differences. The REPORT's 909 disco-01 under a live kick is another option.",
       "patterns": {
         "basic": {
-          "description": "Disco tocado: bombo en negras, caja en 2 y 4, hat abierto a contratiempo, hat cerrado suave. Sin crash ni pandereta.",
+          "description": "Played disco: kick on quarter notes, snare on 2 and 4, open hat on the offbeats, soft closed hat. No crash or tambourine.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x...",
@@ -176,7 +176,7 @@
           }
         },
         "busy": {
-          "description": "Con pandereta en 2 y 4 y hats en semicorcheas.",
+          "description": "With tambourine on 2 and 4 and hats in sixteenth notes.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x...",
@@ -187,7 +187,7 @@
           }
         },
         "fill": {
-          "description": "Remate: caja en semicorcheas en el último tiempo, hats cortados.",
+          "description": "Fill: snare in sixteenth notes on the last beat, hats cut out.",
           "bars": 1,
           "steps": {
             "kick": "x...x...x...x...",
@@ -197,7 +197,7 @@
           }
         },
         "phrase": {
-          "description": "Frase de 4 compases con un crash solo en el uno del primer compás.",
+          "description": "4-bar phrase with a crash only on the downbeat of the first bar.",
           "bars": 4,
           "steps": {
             "kick": "x...x...x...x... x...x...x...x... x...x...x...x... x...x...x...x...",

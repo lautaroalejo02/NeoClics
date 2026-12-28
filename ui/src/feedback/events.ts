@@ -22,7 +22,7 @@ export function nowIso(now: Date = new Date()): string {
 }
 
 function assertVersion(v: string, field: string): void {
-  if (!VERSION_RE.test(v)) throw new Error(`${field}: versión inválida "${v}"`);
+  if (!VERSION_RE.test(v)) throw new Error(`${field}: invalid version "${v}"`);
 }
 
 export function rating(version: VersionId, value: "like" | "dislike", now?: Date): RatingEvent {
@@ -35,7 +35,7 @@ export function comment(
   now?: Date,
 ): CommentEvent {
   const text = opts.text.trim();
-  if (!text) throw new Error("El comentario está vacío");
+  if (!text) throw new Error("The comment is empty");
   const e: CommentEvent = { ts: nowIso(now), type: "comment", text };
   if (opts.version != null) {
     assertVersion(opts.version, "version");
@@ -45,7 +45,7 @@ export function comment(
     e.at_s = Math.round(Math.max(0, opts.atS) * 1000) / 1000;
   }
   if (opts.track != null) {
-    if (!ID_RE.test(opts.track)) throw new Error(`track inválido "${opts.track}"`);
+    if (!ID_RE.test(opts.track)) throw new Error(`invalid track "${opts.track}"`);
     e.track = opts.track;
   }
   return e;
@@ -54,7 +54,7 @@ export function comment(
 export function abChoice(a: VersionId, b: VersionId, winner: VersionId, now?: Date): ABChoiceEvent {
   assertVersion(a, "a");
   assertVersion(b, "b");
-  if (winner !== a && winner !== b) throw new Error("winner tiene que ser a o b");
+  if (winner !== a && winner !== b) throw new Error("winner must be a or b");
   return { ts: nowIso(now), type: "ab_choice", a, b, winner };
 }
 
@@ -63,7 +63,7 @@ export function chopChoice(
   now?: Date,
 ): ChopChoiceEvent {
   if (!CANDIDATE_RE.test(opts.candidateId)) {
-    throw new Error(`candidate_id inválido "${opts.candidateId}" (esperaba csNNN/candN)`);
+    throw new Error(`invalid candidate_id "${opts.candidateId}" (expected csNNN/candN)`);
   }
   const e: ChopChoiceEvent = { ts: nowIso(now), type: "chop_choice", candidate_id: opts.candidateId };
   if (opts.version != null) {

@@ -41,14 +41,16 @@ def rating(version, value, ts):
 def three(project):
     """v001 -> v002 (bass -2 dB) -> v003 (bpm 128), with feedback."""
     write_song(project, song_text())
-    fake_render(project, request="loop de 16", summary="Primer loop", agent="claude-code")
+    fake_render(project, request="16-bar loop", summary="First loop", agent="claude-code")
     write_song(project, song_text(lambda d: track(d, "bass").update(gain_db=-2)))
-    fake_render(project, request="bajá el bajo", summary="Bajé el bajo", agent="claude-code")
+    fake_render(
+        project, request="turn the bass down", summary="Turned the bass down", agent="claude-code"
+    )
     write_song(
         project,
         song_text(lambda d: (track(d, "bass").update(gain_db=-2), d["meta"].update(bpm=128))),
     )
-    fake_render(project, request="más rápido", summary="128 BPM", agent="codex")
+    fake_render(project, request="faster", summary="128 BPM", agent="codex")
     append_event(project, rating("v001", "like", "2026-11-17T20:00:00Z"))
     append_event(project, rating("v002", "dislike", "2026-11-17T20:01:00Z"))
     append_event(project, rating("v002", "like", "2026-11-17T20:05:00Z"))
@@ -90,8 +92,8 @@ def test_list_merges_git_renders_and_feedback(three):
     by = {v["version"]: v for v in data["versions"]}
     v2 = by["v002"]
     assert (v2["request"], v2["summary"], v2["agent"]) == (
-        "bajá el bajo",
-        "Bajé el bajo",
+        "turn the bass down",
+        "Turned the bass down",
         "claude-code",
     )
     assert (
@@ -145,7 +147,7 @@ def test_list_survives_a_corrupt_meta_json_and_reports_it(three):
     (three.renders_dir / "v002" / "meta.json").write_text("{not json", encoding="utf-8")
     data = ok(three, "versions.list")
     v2 = next(v for v in data["versions"] if v["version"] == "v002")
-    assert v2["has_meta"] is False and v2["request"] == "bajá el bajo"  # from git
+    assert v2["has_meta"] is False and v2["request"] == "turn the bass down"  # from git
     assert any("meta.json" in w for w in v2["warnings"])
 
 
@@ -189,7 +191,7 @@ def test_get_returns_meta_song_metrics_and_stems(three):
     assert compact["metrics_summary"] == make_metrics().summary
     data = ok(three, "versions.get", version="v002", detail=True)
     assert data["version"] == "v002" and data["song_source"] == "renders"
-    assert data["meta"]["request"] == "bajá el bajo"
+    assert data["meta"]["request"] == "turn the bass down"
     assert "gain_db: -2" in data["song_yaml"]
     assert data["metrics"]["loudness"]["integrated_lufs"] == -14.0
     assert data["mix"] == "renders/v002/mix.wav" and data["stems"] == [
@@ -225,8 +227,11 @@ def test_get_rejects_a_malformed_version_id(three):
 def test_diff_between_two_versions(three):
     data = ok(three, "versions.diff", a="v001", b="v003")
     assert sorted(e["path"] for e in data["diff"]) == ["meta.bpm", "tracks.bass.gain_db"]
-    assert data["changes"] == ["Subí el tempo de 120 a 128 BPM", "Bajé el bajo 2 dB"]
-    assert data["musical_summary"] == "Subí el tempo de 120 a 128 BPM. Bajé el bajo 2 dB."
+    assert data["changes"] == ["Raised the tempo from 120 to 128 BPM", "Turned the bass down 2 dB"]
+    assert (
+        data["musical_summary"]
+        == "Raised the tempo from 120 to 128 BPM. Turned the bass down 2 dB."
+    )
     assert data["identical"] is False and data["metrics_delta"] == []
     # the contract serialisation: 'from', not 'from_'
     assert {"path": "meta.bpm", "from": 120.0, "to": 128.0} in data["diff"]
@@ -234,19 +239,19 @@ def test_diff_between_two_versions(three):
 
 def test_diff_is_symmetric_in_meaning_and_identical_for_same_song(three):
     back = ok(three, "versions.diff", a="v003", b="v001")
-    assert back["changes"] == ["Bajé el tempo de 128 a 120 BPM", "Subí el bajo 2 dB"]
+    assert back["changes"] == ["Lowered the tempo from 128 to 120 BPM", "Turned the bass up 2 dB"]
     same = ok(three, "versions.diff", a="v002", b="v002")
     assert (
         same["identical"]
         and same["diff"] == []
-        and same["musical_summary"] == ("Sin cambios musicales.")
+        and same["musical_summary"] == ("No musical changes.")
     )
 
 
 def test_diff_works_from_git_when_renders_are_deleted(three):
     delete_renders(three)
     data = ok(three, "versions.diff", a="v001", b="v002")
-    assert data["changes"] == ["Bajé el bajo 2 dB"]
+    assert data["changes"] == ["Turned the bass down 2 dB"]
 
 
 def test_diff_with_metrics_appends_the_ears_delta(project):
@@ -259,8 +264,8 @@ def test_diff_with_metrics_appends_the_ears_delta(project):
     structured = data["metrics_compare"]
     assert structured["loudness"] == "louder" and structured["lufs_delta"] == 1.2
     assert data["metrics_delta"] == structured["notes"] and structured["notes"]
-    assert data["metrics_delta"][0].startswith("más fuerte")
-    assert data["musical_summary"].startswith("Subí el bajo 3 dB.")
+    assert data["metrics_delta"][0].startswith("louder")
+    assert data["musical_summary"].startswith("Turned the bass up 3 dB.")
 
 
 def test_get_meta_diff_entries_use_the_contract_name_from(project):
@@ -283,7 +288,7 @@ def test_diff_falls_back_to_the_local_delta_when_ears_cannot_compare(project, mo
     fake_render(project, metrics=make_metrics(lufs=-14))
     fake_render(project, metrics=make_metrics(lufs=-12.8))
     data = ok(project, "versions.diff", a="v001", b="v002")
-    assert data["metrics_delta"] == ["el mix quedó 1.2 LU más fuerte"]
+    assert data["metrics_delta"] == ["the mix is 1.2 LU louder"]
     assert data["metrics_compare"] is None
 
 
@@ -311,4 +316,4 @@ def test_diff_reports_unicode_and_odd_ids_safely(project):
     write_song(project, song_text(lambda d: d["meta"].update(title="otra “canción”")))
     fake_render(project)
     data = ok(project, "versions.diff", a="v001", b="v002")
-    assert data["changes"] == ["Renombré el tema a 'otra “canción”'"]
+    assert data["changes"] == ["Renamed the song to 'otra “canción”'"]

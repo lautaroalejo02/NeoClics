@@ -96,7 +96,7 @@ def test_render_text_for_agents_is_a_short_report():
         "version": "v002",
         "mix_path": "renders/v002/mix.wav",
         "metrics_path": "renders/v002/metrics.json",
-        "metrics_summary": "v002: -10.1 LUFS (target -10) | 0 problema(s), 0 aviso(s)",
+        "metrics_summary": "v002: -10.1 LUFS (target -10) | 0 problems, 0 warnings",
         "hint": None,
         "meta": {
             "parent": "v001",
@@ -110,5 +110,5 @@ def test_render_text_for_agents_is_a_short_report():
     text = compact_result(ToolResult(tool="render", ok=True, data=data), Path("/song"))
     assert "render OK: v002 (parent v001)" in text
     assert "chops.c1.warp.pitch_semitones 0→1" in text
-    assert "0 problema(s)" in text and "renders/v002/metrics.json" in text
+    assert "0 problems" in text and "renders/v002/metrics.json" in text
     assert len(text) < 600

@@ -255,7 +255,7 @@ given). Song chops on that source are rewritten to cut the SAME audio
 (`start_downbeat` = the corrected downbeat at or before the old start,
 `start_offset_beats` = the remainder, `length_beats` scaled), validated before
 anything is written; the result reports, per chop, before/after fields and
-seconds, `same_audio`, the resample rate before/after and a Spanish `note`
+seconds, `same_audio`, the resample rate before/after and an English `note`
 (including the downbeat to use to start on the corrected "one"), plus
 `suggested_bpm` (keeps the chops' speed when the tempo factor changed).
 Candidate sets of the source are moved to `cache/chops/<src>/stale/` (their
@@ -457,7 +457,7 @@ onset density counts RMS rises; tonal content is inverse spectral
 flatness (a proxy, not harmonic recognition). Drums/vocals use density
 instead of the tonal term. Other-stem vocal bleed is absolute correlation
 against the available vocal stem. Silence is excluded. Scores include
-numeric Spanish reasons; the auto pick gets a plain musical Spanish
+numeric English reasons; the auto pick gets a plain musical English
 justification. Returning fewer than n candidates is preferable to clones:
 greedy diversity rejects overlap above 50% of the shorter loop.
 
@@ -498,8 +498,8 @@ using it keeps its span: `repeat` is rescaled (8 × 4 beats → 4 × 8 beats,
 reported in `repeat_changes`); when some clip's span is not a whole number
 of new lengths, the choice is written as a NEW chop (`c1-2`, …), the old
 chop and the arrangement stay untouched, and `agent_todo` says exactly
-what to wire in. `message` is a Spanish sentence for the human (the UI
-shows it); errors raised to the UI are Spanish too. Both modes update the
+what to wire in. `message` is an English sentence for the human (the UI
+shows it); errors raised to the UI are English too. Both modes update the
 set's chosen record (`chosen.chop_id` = the id actually written).
 chops.list reads the persisted sets.
 

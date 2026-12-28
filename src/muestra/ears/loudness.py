@@ -40,7 +40,7 @@ def measure_loudness(ctx: RenderContext) -> tuple[Loudness, list[Alarm]]:
     delta = None if target is None or silent else integrated - target
     plr = None if silent else tp - integrated
     alarms: list[Alarm] = []
-    target_txt = f"{target:g}" if target is not None else "sin definir"
+    target_txt = f"{target:g}" if target is not None else "not set"
 
     if silent:
         alarms.append(
@@ -48,12 +48,12 @@ def measure_loudness(ctx: RenderContext) -> tuple[Loudness, list[Alarm]]:
                 tl,
                 "mix_silent",
                 "error",
-                "El mix está en silencio (o casi): no hay nada para escuchar.",
+                "The mix is silent (or nearly): there is nothing to hear.",
                 value=integrated,
                 threshold=-70.0,
                 unit="LUFS",
-                fix="Revisá `mute`/`gain_db` de los tracks y que los clips caigan dentro "
-                "de `range_bars`.",
+                fix="Check the tracks' `mute`/`gain_db` and that the clips fall inside "
+                "`range_bars`.",
             )
         )
     if in_runs >= th.clip_run_error:
@@ -63,16 +63,16 @@ def measure_loudness(ctx: RenderContext) -> tuple[Loudness, list[Alarm]]:
                 tl,
                 "clipping",
                 "error",
-                f"El master satura: {in_runs} muestras recortadas contra 0 dBFS, "
-                "se oye como distorsión en los golpes.",
+                f"The master clips: {in_runs} samples clipped at 0 dBFS; "
+                "it sounds like distortion on the hits.",
                 at_s=times[0] if times else None,
                 where=times,
                 value=in_runs,
                 threshold=th.clip_run_error,
                 unit="samples",
                 count=len(times) or None,
-                fix=f"bajá `master.target_lufs` (hoy {target_txt}) 2-3 dB o poné "
-                "`{type: limiter, ceiling_db: -1.0}` al final de `master.fx`.",
+                fix=f"lower `master.target_lufs` (now {target_txt}) by 2-3 dB or put "
+                "`{type: limiter, ceiling_db: -1.0}` at the end of `master.fx`.",
             )
         )
     elif tp > th.true_peak_warn_dbtp:
@@ -81,20 +81,20 @@ def measure_loudness(ctx: RenderContext) -> tuple[Loudness, list[Alarm]]:
                 tl,
                 "true_peak_hot",
                 "warn",
-                f"El pico real llega a {tp:+.1f} dBTP: puede distorsionar al pasarlo a "
+                f"The true peak reaches {tp:+.1f} dBTP: it may distort when converted to "
                 "mp3/streaming.",
                 value=tp,
                 threshold=th.true_peak_warn_dbtp,
                 unit="dBTP",
-                fix="poné `{type: limiter, ceiling_db: -1.0}` al final de `master.fx` o "
-                f"bajá `master.target_lufs` (hoy {target_txt}) 1 dB.",
+                fix="put `{type: limiter, ceiling_db: -1.0}` at the end of `master.fx` or "
+                f"lower `master.target_lufs` (now {target_txt}) by 1 dB.",
             )
         )
     if delta is not None and abs(delta) > th.target_warn_lu:
         sev = "error" if abs(delta) > th.target_error_lu else "warn"
         if delta < 0 and plr is not None and plr < th.plr_warn_db + 1.0:
-            why = "el limitador ya está al tope y no deja llegar más fuerte"
-            fix = f"bajá `master.target_lufs` a {round(integrated):g} (lo que el master da)."
+            why = "the limiter is already maxed out and won't let it get louder"
+            fix = f"lower `master.target_lufs` to {round(integrated):g} (what the master delivers)."
         elif delta < 0:
             # With target_lufs the renderer normalises AFTER master.gain_db, so that
             # gain cancels out (skill finding 1). The true-peak safety limiter caps the
@@ -102,34 +102,32 @@ def measure_loudness(ctx: RenderContext) -> tuple[Loudness, list[Alarm]]:
             # WP11 demo loop (-12.96 LUFS, target -10): master.gain_db +6 -> -12.96
             # (no change); drums -6 dB -> -11.34; sample +6 / bass +3 -> -12.05;
             # target -13 -> -14.39 (docs/ears.md).
-            why = (
-                "el limitador de seguridad recortó los picos (bombo/clap muy por encima del resto)"
-            )
+            why = "the safety limiter clipped the peaks (kick/clap far above the rest)"
             drums = [t.id for t in ctx.song.tracks if t.pattern is not None and not t.mute]
             lower = (
-                " o ".join(f"`tracks.{d}.gain_db`" for d in drums[:2])
+                " or ".join(f"`tracks.{d}.gain_db`" for d in drums[:2])
                 if drums
-                else "el `gain_db` de la batería"
+                else "the drums' `gain_db`"
             )
             fix = (
-                f"bajá {lower} unos 6 dB (los picos bajan y el render normaliza el resto hacia "
-                "el target), o subí los `gain_db` de los tracks que suenan bajos; o aceptá "
-                f"menos volumen: `master.target_lufs: {round(integrated):g}`. `master.gain_db` "
-                "no sirve: el render normaliza después."
+                f"lower {lower} by about 6 dB (the peaks drop and the render normalises the "
+                "rest toward the target), or raise the `gain_db` of the tracks that sound quiet; "
+                f"or accept less volume: `master.target_lufs: {round(integrated):g}`. "
+                "`master.gain_db` does not help: the render normalises afterwards."
             )
         else:
-            why = "suena más fuerte de lo pedido"
+            why = "it sounds louder than requested"
             fix = (
-                f"el render normaliza hacia `master.target_lufs` (hoy {target_txt}) después de "
-                "`master.gain_db`: revisá los efectos de `master.fx` que agregan nivel después "
-                "de comprimir, o subí el target si es lo que querés."
+                f"the render normalises toward `master.target_lufs` (now {target_txt}) after "
+                "`master.gain_db`: check the `master.fx` effects that add level after "
+                "compressing, or raise the target if that is what you want."
             )
         alarms.append(
             make_alarm(
                 tl,
                 "loudness_off_target",
                 sev,
-                f"El mix mide {integrated:.1f} LUFS contra un target de {target:g}: {why}.",
+                f"The mix measures {integrated:.1f} LUFS against a target of {target:g}: {why}.",
                 value=delta,
                 threshold=th.target_warn_lu,
                 unit="LU",
@@ -143,13 +141,13 @@ def measure_loudness(ctx: RenderContext) -> tuple[Loudness, list[Alarm]]:
                 tl,
                 "over_compressed",
                 sev,
-                f"El master está aplastado (pico/loudness {plr:.1f} dB): el bombo pierde "
-                "golpe y el sidechain se nota menos.",
+                f"The master is squashed (peak/loudness {plr:.1f} dB): the kick loses "
+                "punch and the sidechain is less noticeable.",
                 value=plr,
                 threshold=th.plr_warn_db,
                 unit="dB",
-                fix=f"bajá `master.target_lufs` (hoy {target_txt}) 2 dB o el `ratio` del "
-                "compresor de `master.fx`.",
+                fix=f"lower `master.target_lufs` (now {target_txt}) by 2 dB or the `ratio` "
+                "of the `master.fx` compressor.",
             )
         )
     if target is None and not silent:
@@ -158,11 +156,11 @@ def measure_loudness(ctx: RenderContext) -> tuple[Loudness, list[Alarm]]:
                 tl,
                 "no_loudness_target",
                 "info",
-                f"No hay `master.target_lufs`; el mix mide {integrated:.1f} LUFS "
-                "(future funk suele andar entre -10 y -8).",
+                f"No `master.target_lufs` is set; the mix measures {integrated:.1f} LUFS "
+                "(future funk usually sits between -10 and -8).",
                 value=integrated,
                 unit="LUFS",
-                fix="agregá `master.target_lufs: -10`.",
+                fix="add `master.target_lufs: -10`.",
             )
         )
     loud = Loudness(

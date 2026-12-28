@@ -95,5 +95,5 @@ def test_unchanged_wet_is_not_rendered_twice(editor_project):
 def test_a_failing_track_does_not_block_the_others(editor_project):
     data = pieces(editor_project)  # surge-xt is not installed for this fixture
     bass = next(t for t in data["tracks"] if t["id"] == "bass")
-    assert bass["error"].startswith("No pude preparar el audio")
+    assert bass["error"].startswith("Could not prepare this track's audio")
     assert data["materials"] and data["oneshots"]

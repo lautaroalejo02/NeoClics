@@ -16,7 +16,7 @@ import type { EditorStore } from "../editor/store";
 import { BEATS_PER_BAR, plainSound, scalePitchClasses, tonicOf, trackNotes, voiceKey, type SongJson, type TrackJson } from "../editor/song";
 import type { Op } from "../editor/ops";
 import type { Store } from "../state/store";
-import { friendlyError } from "../text/es";
+import { friendlyError } from "../text/en";
 import { PAD_COLORS, PAD_KEYS, classifyKey, kitOrder, kitSlot, readLayout } from "./keymap";
 import {
   DEFAULT_QUANTIZE,
@@ -82,7 +82,7 @@ export interface CalibState {
 export interface PadsState {
   status: "off" | "loading" | "ready" | "error" | "unsupported";
   error: string | null;
-  /** the pads panel is open in the Arreglo view */
+  /** the pads panel is open in the Arrangement view */
   panel: boolean;
   /** the pads capture the keyboard */
   on: boolean;
@@ -109,7 +109,7 @@ const LS_CALIB = "muestra.pads.calibration.v1";
 const SAVE_EVERY_MS = 3000;
 
 function defaultBanks(): PadsFileJson {
-  return { active_bank: "a", banks: ["a", "b", "c", "d"].map((id) => ({ id, name: `Banco ${id.toUpperCase()}`, pads: [] })) };
+  return { active_bank: "a", banks: ["a", "b", "c", "d"].map((id) => ({ id, name: `Bank ${id.toUpperCase()}`, pads: [] })) };
 }
 
 function readLS<T>(key: string): T | null {
@@ -238,7 +238,7 @@ export class PadsStore {
       await this.recover(res.takes ?? []);
       this.refreshLatency();
     } catch (e) {
-      const msg = friendlyError(e, "No pude cargar los pads").message;
+      const msg = friendlyError(e, "Could not load the pads").message;
       this.set({ status: /unknown_tool|not_implemented|404/.test(String(e)) ? "unsupported" : "error", error: msg });
     }
   }
@@ -252,17 +252,17 @@ export class PadsStore {
       if (!server || server.n_events < local.events.length) {
         try {
           const saved = await this.app.client.tool<{ take: TakeSummary }>("pads_take_save", { take: { ...stripLocal(local), status: "done" } });
-          notice = `Recuperé la toma «${saved.take.name}» que estabas grabando (${local.events.length} golpes): no se perdió nada.`;
+          notice = `Recovered the take “${saved.take.name}” you were recording (${local.events.length} hits): nothing was lost.`;
           await this.reloadTakes();
         } catch {
-          notice = "Tenés una toma sin guardar en este navegador; no pude subirla todavía.";
+          notice = "You have an unsaved take in this browser; I could not upload it yet.";
         }
       }
     }
     for (const t of this.state.takes.filter((x) => x.status === "recording")) {
       const full = await this.loadTake(t.id);
       if (full) await this.app.client.tool("pads_take_save", { take: { ...full, status: "done" } });
-      notice ??= `Recuperé la toma «${t.name}» (${t.n_events} golpes) que quedó grabándose cuando se cerró la página.`;
+      notice ??= `Recovered the take “${t.name}” (${t.n_events} hits) that was still recording when the page was closed.`;
     }
     if (notice) {
       writeLS(LS_INFLIGHT, null);
@@ -292,7 +292,7 @@ export class PadsStore {
     const b = this.state.banks.banks[index];
     if (!b || b.id === this.state.banks.active_bank) return;
     if (this.rec) {
-      this.app.toast("Terminá la toma (Enter) para cambiar de banco.", "info", undefined, 2500);
+      this.app.toast("Finish the take (Enter) to switch banks.", "info", undefined, 2500);
       return;
     }
     this.set({ banks: { ...this.state.banks, active_bank: b.id } });
@@ -331,7 +331,7 @@ export class PadsStore {
   private persistBanks(): void {
     if (this.saveBanksTimer) clearTimeout(this.saveBanksTimer);
     this.saveBanksTimer = setTimeout(() => {
-      void this.app.client.tool("pads_save_banks", { banks: this.state.banks }).catch((e) => this.app.toast(`No pude guardar los pads: ${friendlyError(e).message}`, "warn"));
+      void this.app.client.tool("pads_save_banks", { banks: this.state.banks }).catch((e) => this.app.toast(`Could not save the pads: ${friendlyError(e).message}`, "warn"));
     }, 400);
   }
 
@@ -376,7 +376,7 @@ export class PadsStore {
     return pads.length;
   }
 
-  /** "Armar pads desde este track": the lanes of a drum track (same sounds, gains, pans). */
+  /** "Build pads from this track": the lanes of a drum track (same sounds, gains, pans). */
   fromTrack(song: SongJson, trackId: string): number {
     const t = song.tracks?.find((x) => x.id === trackId);
     if (!t?.pattern) return 0;
@@ -394,7 +394,7 @@ export class PadsStore {
   }
 
   /**
-   * "Cortar en pads": slice a chop or a source region (song.pieces renders each
+   * "Slice to pads": slice a chop or a source region (song.pieces renders each
    * slice through the chop warp path) onto consecutive pads from `startCode`.
    * Slices share choke group 2 so the next slice cuts the previous one.
    */
@@ -458,7 +458,7 @@ export class PadsStore {
       this.buffers = next;
       this.set({ missing });
     } catch (e) {
-      if (gen === this.loadGen) this.app.toast(`No pude preparar los sonidos de los pads: ${friendlyError(e).message}`, "warn");
+      if (gen === this.loadGen) this.app.toast(`Could not prepare the pad sounds: ${friendlyError(e).message}`, "warn");
     }
   }
 
@@ -660,7 +660,7 @@ export class PadsStore {
     }
     const bank = this.bank();
     const take: TakeJson = {
-      name: `Toma ${this.state.takes.length + 1}`,
+      name: `Take ${this.state.takes.length + 1}`,
       status: "recording",
       bpm,
       origin_beat: originBeat,
@@ -760,7 +760,7 @@ export class PadsStore {
         writeLS(LS_INFLIGHT, { ...r.take, savedAt: Date.now() });
       } catch (e) {
         r.dirty = true;
-        this.app.toast(`No pude guardar la toma en el proyecto (queda en este navegador): ${friendlyError(e).message}`, "warn");
+        this.app.toast(`Could not save the take to the project (it stays in this browser): ${friendlyError(e).message}`, "warn");
       } finally {
         r.saving = null;
       }
@@ -784,7 +784,7 @@ export class PadsStore {
       if (r.take.id) await this.app.client.tool("pads_take_delete", { take_id: r.take.id }).catch(() => undefined);
       await this.reloadTakes().catch(() => undefined);
       this.set({ rec: this.recState() });
-      this.app.toast("No tocaste nada: no guardé la toma.", "info", undefined, 2000);
+      this.app.toast("You did not play anything: the take was not saved.", "info", undefined, 2000);
       return null;
     }
     if (!r.take.loop_beats) {
@@ -798,10 +798,10 @@ export class PadsStore {
       writeLS(LS_INFLIGHT, null);
       await this.reloadTakes();
       this.set({ selectedTake: res.take.id, rec: this.recState() });
-      this.app.toast(`Guardé «${res.take.name}»: ${r.take.events.length} golpes.`, "ok", undefined, 2500);
+      this.app.toast(`Saved “${res.take.name}”: ${r.take.events.length} hits.`, "ok", undefined, 2500);
     } catch (e) {
       this.set({ rec: this.recState() });
-      this.app.toast(`La toma quedó en este navegador; no pude guardarla: ${friendlyError(e).message}`, "warn");
+      this.app.toast(`The take stayed in this browser; I could not save it: ${friendlyError(e).message}`, "warn");
     }
     return r.take;
   }
@@ -815,7 +815,7 @@ export class PadsStore {
       r.dirty = true;
       this.mirrorLocal();
       void this.saveRec();
-      this.app.toast(`Saqué la pasada ${cycle} (${removed} golpes).`, "info", undefined, 2000);
+      this.app.toast(`Removed pass ${cycle} (${removed} hits).`, "info", undefined, 2000);
       this.bump();
       return;
     }
@@ -825,7 +825,7 @@ export class PadsStore {
     const { take, removed, cycle } = undoLastPass(full);
     if (!removed) return;
     await this.saveTake(take);
-    this.app.toast(`Saqué la pasada ${cycle} de «${take.name}» (${removed} golpes).`, "info", undefined, 2500);
+    this.app.toast(`Removed pass ${cycle} of “${take.name}” (${removed} hits).`, "info", undefined, 2500);
   }
 
   setMetronome(on: boolean): void {
@@ -886,7 +886,7 @@ export class PadsStore {
     this.takeCache.delete(id);
     await this.reloadTakes();
     if (this.state.selectedTake === id) this.set({ selectedTake: null });
-    this.app.toast("Borré la toma (queda guardada en pads/takes/deleted por las dudas).", "info", undefined, 3000);
+    this.app.toast("Take deleted (it is kept in pads/takes/deleted just in case).", "info", undefined, 3000);
   }
 
   /** The take as a virtual drum track (exactly what pads.commit would write). */
@@ -952,25 +952,25 @@ export class PadsStore {
   }
 
   /**
-   * "Usar esta toma": pads.commit computes the song.edit ops (dry run) and the
+   * "Use this take": pads.commit computes the song.edit ops (dry run) and the
    * editor applies them like any edit (instant, undoable, persisted in order).
    */
   async commit(id: string, opts: { target: "new_track" | "track"; track?: string; at_bar: number; repeat?: number; until_bar?: number; quantize?: QuantizeJson; cleanup?: CleanupJson }): Promise<boolean> {
     try {
       const res = await this.app.client.tool<{ ops: Op[]; track: string; hits: number; notes: number; dropped: number; messages: string[] }>("pads_commit", { take_id: id, ...opts, dry_run: true });
       const take = await this.loadTake(id);
-      const label = `usar «${take?.name ?? id}» en ${res.track}`;
+      const label = `use “${take?.name ?? id}” on ${res.track}`;
       if (!this.editor.edit(res.ops, label, { track: res.track })) return false;
       if (this.state.auditioning === id) this.stopAudition();
       if (take) {
         const commits = [...(take.commits ?? []), { at: new Date().toISOString(), track: res.track, at_bar: opts.at_bar, repeat: opts.repeat ?? 1, hits: res.hits, notes: res.notes }];
         await this.saveTake({ ...take, commits, status: "done" });
       }
-      const what = `${res.hits ? `${res.hits} golpes` : ""}${res.hits && res.notes ? " y " : ""}${res.notes ? `${res.notes} notas` : ""}`;
-      this.app.toast(`Listo: ${what} en «${res.track}» (Ctrl+Z deshace).${res.messages.length ? " " + res.messages.join(" ") : ""}`, "ok", undefined, 5000);
+      const what = `${res.hits ? `${res.hits} hits` : ""}${res.hits && res.notes ? " and " : ""}${res.notes ? `${res.notes} notes` : ""}`;
+      this.app.toast(`Done: ${what} on “${res.track}” (Ctrl+Z undoes it).${res.messages.length ? " " + res.messages.join(" ") : ""}`, "ok", undefined, 5000);
       return true;
     } catch (e) {
-      this.app.toast(`No pude usar la toma: ${friendlyError(e).message}`, "warn");
+      this.app.toast(`Could not use the take: ${friendlyError(e).message}`, "warn");
       return false;
     }
   }

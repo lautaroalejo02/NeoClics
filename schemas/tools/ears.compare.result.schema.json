@@ -167,7 +167,7 @@
           "title": "Lufs Delta"
         },
         "notes": {
-          "description": "Short Spanish notes.",
+          "description": "Short English notes.",
           "items": {
             "type": "string"
           },

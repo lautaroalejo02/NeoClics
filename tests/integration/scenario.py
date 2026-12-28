@@ -336,7 +336,7 @@ class Scenario:
             "render",
             {
                 "request": "medio tono arriba, más bombeo, otro bajo",
-                "summary": "Subí el chop un semitono, sidechain más profundo, otro bajo",
+                "summary": "Pitched the chop up a semitone, deeper sidechain, a different bass",
                 "agent": "integration-test",
             },
         )

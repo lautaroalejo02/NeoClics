@@ -125,15 +125,19 @@ class VersionsDiffParams(ProjectScoped):
 
 
 def versions_diff(p: VersionsDiffParams) -> VersionsDiffResult:
-    """Compare two versions: ID-based structured diff plus a Spanish, producer-style
+    """Compare two versions: ID-based structured diff plus an English, producer-style
     description of every change (and a metrics delta when both have metrics)."""
     project = open_project(p.project)
     song_a, song_b = song_at(project, p.a), song_at(project, p.b)
     diff = song_diff(song_a, song_b)
     sentences = describe_song(song_a, song_b)
     if diff and not sentences:  # safety net: never describe a real change as "no changes"
-        sentences = [f"Cambié {e.path} de {_short(e.from_)} a {_short(e.to)}" for e in diff[:8]] + (
-            [f"y {len(diff) - 8} cambios más"] if len(diff) > 8 else []
+        sentences = [
+            f"Changed {e.path} from {_short(e.from_)} to {_short(e.to)}" for e in diff[:8]
+        ] + (
+            [f"and {len(diff) - 8} more {'change' if len(diff) == 9 else 'changes'}"]
+            if len(diff) > 8
+            else []
         )
     metrics_a, metrics_b = load_metrics(project, p.a), load_metrics(project, p.b)
     structured = ears_delta(metrics_a, metrics_b)

@@ -149,7 +149,7 @@ def take_save(p: TakeSaveParams) -> TakeSaveResult:
     if not data.get("id"):
         with pads_lock(project):
             data["id"] = next_take_id(project)
-            data.setdefault("name", f"Toma {int(data['id'][1:])}")
+            data.setdefault("name", f"Take {int(data['id'][1:])}")
     try:
         take = Take.model_validate(data)
     except ValidationError as exc:
@@ -232,9 +232,9 @@ def take_get(p: TakeGetParams) -> TakeGetResult:
 def _digest(take: Take, events: list[TakeEventOut], span: float) -> str:
     q = take.quantize
     lines = [
-        f"{take.id} «{take.name}» {take.status}, {take.bpm:g} BPM, "
-        + (f"loop de {take.loop_beats:g} tiempos" if take.loop_beats else f"{span:g} tiempos")
-        + f", {len(events)} golpes, cuantización guardada {q.grid}"
+        f"{take.id} '{take.name}' {take.status}, {take.bpm:g} BPM, "
+        + (f"{take.loop_beats:g}-beat loop" if take.loop_beats else f"{span:g} beats")
+        + f", {len(events)} {'hit' if len(events) == 1 else 'hits'}, saved quantize {q.grid}"
         + (f" {round(q.strength * 100)}%" if q.grid != "off" else "")
         + (f" swing {round(q.swing * 100)}%" if q.swing else "")
     ]
@@ -302,7 +302,7 @@ class CommitResult(ToolOutput):
     repeat: int
     span_beats: float
     messages: list[str] = Field(default_factory=list)
-    changes: list[str] = Field(default_factory=list, description="Spanish, from song.edit.")
+    changes: list[str] = Field(default_factory=list, description="English, from song.edit.")
     revision: str | None = None
 
 
@@ -334,7 +334,7 @@ def pads_commit(p: CommitParams) -> CommitResult:
     if not plan.ops:
         raise MuestraError.one(
             "invalid_value",
-            "La toma no tiene golpes para poner ahí.",
+            "The take has no hits to place there.",
             path="take_id",
             value=p.take_id,
             hint="Check at_bar/until_bar and the take's events (pads.take_get).",
@@ -448,7 +448,7 @@ def pads_from_track(p: FromTrackParams) -> FromTrackResult:
 
     bad = [k for k in p.keys if not re.match(PAD_KEY_PATTERN, k)]
     if bad:
-        raise MuestraError.one("invalid_value", f"Teclas inválidas: {bad}", path="keys")
+        raise MuestraError.one("invalid_value", f"Invalid keys: {bad}", path="keys")
     project = open_project(p.project)
     return FromTrackResult(pads=build(load_song(project), p.track, p.keys))
 

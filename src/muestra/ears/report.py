@@ -17,13 +17,17 @@ from .balance import _ROLE
 __all__ = ["summarize", "compare_metrics", "MAX_ALARM_LINES"]
 
 MAX_ALARM_LINES = 5
-_TAG = {"error": "PROBLEMA", "warn": "aviso", "info": "info"}
+_TAG = {"error": "PROBLEM", "warn": "warning", "info": "info"}
+
+
+def _n(count: int, one: str) -> str:
+    return f"{count} {one}" if count == 1 else f"{count} {one}s"
 
 
 def _where(a: Alarm) -> str:
     parts = []
     if a.bar is not None:
-        parts.append(f"c.{a.bar}" + (f" b.{a.beat:g}" if a.beat and a.beat != 1.0 else ""))
+        parts.append(f"bar {a.bar}" + (f" beat {a.beat:g}" if a.beat and a.beat != 1.0 else ""))
     if a.count and a.count > 1:
         parts.append(f"x{a.count}")
     return f" [{', '.join(parts)}]" if parts else ""
@@ -34,18 +38,14 @@ def summarize(m: Metrics) -> str:
     head = f"{m.version}: {lo.integrated_lufs:.1f} LUFS"
     if lo.target_lufs is not None:
         head += f" (target {lo.target_lufs:g})"
-    head += f", pico {lo.true_peak_dbtp:+.1f} dBTP"
+    head += f", peak {lo.true_peak_dbtp:+.1f} dBTP"
     if lo.plr_db is not None:
         head += f", PLR {lo.plr_db:.1f}"
     counts = {s: sum(1 for a in m.alarms if a.severity == s) for s in SEVERITY_RANK}
     if counts["error"] or counts["warn"]:
-        head += f" | {counts['error']} problema(s), {counts['warn']} aviso(s)"
+        head += f" | {_n(counts['error'], 'problem')}, {_n(counts['warn'], 'warning')}"
     else:
-        head += (
-            " | sin problemas en las comprobaciones realizadas"
-            if m.skipped
-            else " | sin problemas detectados"
-        )
+        head += " | no problems in the checks that ran" if m.skipped else " | no problems detected"
     lines = [head]
     shown = [a for a in sort_alarms(m.alarms) if a.severity != "info"][:MAX_ALARM_LINES]
     if len(shown) < MAX_ALARM_LINES:
@@ -63,9 +63,9 @@ def summarize(m: Metrics) -> str:
         lines.append(line)
     rest = len(m.alarms) - len(shown)
     if rest > 0:
-        lines.append(f"(+{rest} más en metrics.json)")
+        lines.append(f"(+{rest} more in metrics.json)")
     if m.skipped:
-        lines.append("Sin comprobar: " + "; ".join(m.skipped))
+        lines.append("Not checked: " + "; ".join(m.skipped))
     return "\n".join(lines)
 
 
@@ -74,12 +74,12 @@ def _key(a: Alarm | AlarmRef) -> tuple[str, str | None]:
 
 
 def _anchor(role: str, report: BalanceReport) -> tuple[str, float] | None:
-    """(Spanish label, level) the role's balance is read against.
+    """(label, level) the role's balance is read against.
 
     kick/drums are read against the loudest melodic role; everything
     else against the kit (kick + drums pooled) — the genre's anchor.
     Falls back to the loudest role. Returns the label so notes read
-    "respecto de la batería" even when kick and rest-of-drums trade
+    "relative to the drums" even when kick and rest-of-drums trade
     places between versions.
     """
     lv = {r: rb.level_db for r, rb in report.roles.items()}
@@ -90,7 +90,7 @@ def _anchor(role: str, report: BalanceReport) -> tuple[str, float] | None:
     else:
         kit = [lv[r] for r in ("kick", "drums") if r in lv]
         if kit:
-            return "la batería", -0.691 + 10.0 * math.log10(
+            return "the drums", -0.691 + 10.0 * math.log10(
                 sum(10.0 ** ((x + 0.691) / 10.0) for x in kit)
             )
     ref = report.loudest
@@ -100,7 +100,7 @@ def _anchor(role: str, report: BalanceReport) -> tuple[str, float] | None:
 
 
 def _balance_notes(a: Metrics, b: Metrics, d: MetricsDelta) -> list[str]:
-    """Role balance changes between two versions, in Spanish."""
+    """Role balance changes between two versions, in English."""
     notes: list[str] = []
     la = a.balance.roles
     lb = b.balance.roles
@@ -113,8 +113,8 @@ def _balance_notes(a: Metrics, b: Metrics, d: MetricsDelta) -> list[str]:
         gap = (lb[role].level_db - pb[1]) - (la[role].level_db - pa[1])
         if abs(gap) < 2.0:
             continue
-        verb = "subió" if gap > 0 else "bajó"
-        notes.append(f"{_ROLE[role]} {verb} {abs(gap):.0f} dB respecto de {pa[0]}")
+        verb = "rose" if gap > 0 else "dropped"
+        notes.append(f"{_ROLE[role]} {verb} {abs(gap):.0f} dB relative to {pa[0]}")
     return notes
 
 
@@ -144,7 +144,7 @@ def compare_metrics(a: Metrics, b: Metrics, *, same_db: float = 0.5) -> MetricsD
     )
     if d.loudness != "same":
         notes.append(
-            f"{'más fuerte' if d.loudness == 'louder' else 'más bajo'} ({d.lufs_delta:+.1f} LU)"
+            f"{'louder' if d.loudness == 'louder' else 'quieter'} ({d.lufs_delta:+.1f} LU)"
         )
     hi_a, hi_b = _share_db(a, ("presence", "air")), _share_db(b, ("presence", "air"))
     lo_a, lo_b = _share_db(a, ("sub", "bass")), _share_db(b, ("sub", "bass"))
@@ -164,12 +164,12 @@ def compare_metrics(a: Metrics, b: Metrics, *, same_db: float = 0.5) -> MetricsD
     )
     if d.brightness != "same":
         notes.append(
-            f"{'más brillante' if d.brightness == 'brighter' else 'más oscuro'} "
-            f"({d.high_delta_db:+.1f} dB arriba)"
+            f"{'brighter' if d.brightness == 'brighter' else 'darker'} "
+            f"({d.high_delta_db:+.1f} dB up top)"
         )
     if d.low_end != "same":
         notes.append(
-            f"graves {'más pesados' if d.low_end == 'heavier' else 'más livianos'} "
+            f"{'heavier' if d.low_end == 'heavier' else 'lighter'} low end "
             f"({d.low_delta_db:+.1f} dB)"
         )
     if a.technical and b.technical:
@@ -188,8 +188,8 @@ def compare_metrics(a: Metrics, b: Metrics, *, same_db: float = 0.5) -> MetricsD
     d.alarms_introduced = [_ref(x) for k, x in keys_b.items() if k not in keys_a]
     d.alarms_kept = [_ref(x) for k, x in keys_b.items() if k in keys_a]
     if d.alarms_fixed:
-        notes.append("arreglado: " + ", ".join(x.code for x in d.alarms_fixed))
+        notes.append("fixed: " + ", ".join(x.code for x in d.alarms_fixed))
     if d.alarms_introduced:
-        notes.append("nuevo: " + ", ".join(x.code for x in d.alarms_introduced))
+        notes.append("new: " + ", ".join(x.code for x in d.alarms_introduced))
     d.notes = notes
     return d

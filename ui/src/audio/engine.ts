@@ -443,7 +443,7 @@ export class AudioEngine {
 
   private async decode(path: string, signal: AbortSignal): Promise<AudioBuffer> {
     const ctx = this.ensureCtx(this.firstSampleRate());
-    if (!ctx) throw new Error("Este navegador no tiene Web Audio");
+    if (!ctx) throw new Error("This browser has no Web Audio");
     const bytes = await this.opts.fetchFile(path, signal);
     const wav = isWav(bytes);
     try {
@@ -500,7 +500,7 @@ export class AudioEngine {
       await this.busPromise;
     }
     const d = this.deckFor(version);
-    if (!d) throw new Error(`Sin audio para ${version}`);
+    if (!d) throw new Error(`No audio for ${version}`);
     this.touch(d);
     if (!d.mixPromise) {
       d.mixPromise = (async () => {
@@ -515,7 +515,7 @@ export class AudioEngine {
         this.emit();
       })().catch((e) => {
         d.mixPromise = null;
-        this.fail(`No pude cargar el audio de ${version}: ${String(e)}`);
+        this.fail(`Could not load the audio of ${version}: ${String(e)}`);
         throw e;
       });
     }
@@ -544,7 +544,7 @@ export class AudioEngine {
         this.emit();
       })().catch((e) => {
         d.stemsPromise = null;
-        this.fail(`No pude cargar los stems: ${String(e)}`);
+        this.fail(`Could not load the stems: ${String(e)}`);
         throw e;
       });
     }
@@ -589,7 +589,7 @@ export class AudioEngine {
         this.emit();
       })().catch((e) => {
         d.lanePromises.delete(trackId);
-        this.fail(`No pude cargar los carriles de ${trackId}: ${String(e)}`);
+        this.fail(`Could not load the lanes of ${trackId}: ${String(e)}`);
         throw e;
       });
       d.lanePromises.set(trackId, p);
@@ -869,7 +869,7 @@ export class AudioEngine {
   async select(version: VersionId): Promise<void> {
     if (version === this.active) return;
     const spec = this.specs.get(version);
-    if (!spec) throw new Error(`Versión desconocida ${version}`);
+    if (!spec) throw new Error(`Unknown version ${version}`);
     await this.prepare(version, { stems: true });
     const prevId = this.active;
     const prev = prevId ? this.decks.get(prevId) : undefined;
@@ -999,10 +999,10 @@ export class AudioEngine {
   ): Promise<{ channels: Float32Array[]; sampleRate: number; stemMatchDb: number | null; bus: BusKind }> {
     await this.prepare(version, { stems: true });
     const live = this.decks.get(version);
-    if (!live?.mix) throw new Error(`Sin audio para ${version}`);
+    if (!live?.mix) throw new Error(`No audio for ${version}`);
     await live.stemsPromise;
     const Off = (globalThis as { OfflineAudioContext?: typeof OfflineAudioContext }).OfflineAudioContext;
-    if (!Off) throw new Error("Este navegador no tiene OfflineAudioContext");
+    if (!Off) throw new Error("This browser has no OfflineAudioContext");
     const sr = live.mix.sampleRate;
     const frames = Math.max(1, Math.round(Math.min(opts.seconds ?? live.spec.durationS, live.spec.durationS) * sr));
     const off = new Off(2, frames, sr);
@@ -1078,7 +1078,7 @@ export class AudioEngine {
       buf = await p;
     } catch (e) {
       this.previewKey = null;
-      this.fail(`No pude cargar el preview: ${String(e)}`);
+      this.fail(`Could not load the preview: ${String(e)}`);
       return;
     }
     if (this.previewKey !== key) return; // superseded
@@ -1351,9 +1351,9 @@ export class AudioEngine {
    */
   async renderEditorOffline(opts: { seconds?: number; from?: number; bypassBus?: boolean } = {}): Promise<{ channels: Float32Array[]; sampleRate: number }> {
     const arr = this.editorArr;
-    if (!arr) throw new Error("No hay arreglo cargado");
+    if (!arr) throw new Error("No arrangement loaded");
     const Off = (globalThis as { OfflineAudioContext?: typeof OfflineAudioContext }).OfflineAudioContext;
-    if (!Off) throw new Error("Este navegador no tiene OfflineAudioContext");
+    if (!Off) throw new Error("This browser has no OfflineAudioContext");
     await this.editorReady();
     const sr = this.ctx?.sampleRate ?? 48000;
     const from = opts.from ?? 0;

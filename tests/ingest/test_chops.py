@@ -15,7 +15,7 @@ def test_candidates_preview_fallback_diversity_and_manual(rhythmic_project):
     result, path = find(project, source_id, ChopQuery(stem="mix", length_beats=4, n=3))
     assert len(result.candidates) == 3
     assert result.pick.candidate_id == result.candidates[0].id == "cs001/cand1"
-    assert "Elijo" in result.pick.justification
+    assert "I pick" in result.pick.justification
     assert read_set(path) == result
     for candidate in result.candidates:
         data, sr = sf.read(project.path(candidate.preview))
@@ -85,7 +85,7 @@ def test_stale_grid_cannot_be_chosen(rhythmic_project):
     result, _ = find(project, source_id, ChopQuery(stem="mix", n=1))
     analysis.beats_s = [b + 0.01 for b in analysis.beats_s]
     save_analysis(project, analysis)
-    with pytest.raises(MuestraError, match="cambiaron"):
+    with pytest.raises(MuestraError, match="changed since"):
         choose(project, result.pick.candidate_id, "loop", "manual", None)
 
 
@@ -149,7 +149,7 @@ def test_manual_longer_choice_rescales_repeat_and_is_recorded(rhythmic_project):
     assert song.chops[0].length_beats == 8 and song.tracks[0].clips[0].repeat == 4
     assert out.chop_id == "c1" and out.agent_todo is None
     assert [(c.track, c.old_repeat, c.new_repeat) for c in out.repeat_changes] == [("sample", 8, 4)]
-    assert out.message.startswith("Listo") and "repeticiones" in out.message
+    assert out.message.startswith("Done") and "repeats" in out.message
     event = read_events(project).events[-1]
     assert event.type == "chop_choice" and event.candidate_id == result.candidates[1].id
     assert event.adjust.length_beats == 4
@@ -168,7 +168,7 @@ def test_manual_choice_that_cannot_keep_the_span_becomes_a_new_chop(rhythmic_pro
     assert chop.id == outcome["chop_id"] == "c1-2" and chop.length_beats == 6
     assert song.chops[0] == before.chops[0]  # c1 and its clips untouched
     assert song.tracks == before.tracks
-    assert "c1-2" in outcome["agent_todo"] and "chop nuevo" in outcome["message"]
+    assert "c1-2" in outcome["agent_todo"] and "new chop" in outcome["message"]
     assert chosen.chosen.chop_id == "c1-2"
     assert read_events(project).events[-1].type == "chop_choice"
 
@@ -183,7 +183,7 @@ def test_manual_choice_is_recorded_even_when_it_fails(rhythmic_project):
 
 
 def test_find_chops_by_time_window_and_exact_spot(rhythmic_project):
-    """WP13 finding 4: 'el riff del 0:08' is one call; novelty sections can be
+    """WP13 finding 4: 'the riff at 0:08' is one call; novelty sections can be
     huge, so a time window filters candidates directly."""
     from muestra.registry import run_tool
 

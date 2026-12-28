@@ -57,22 +57,22 @@ export function EditorView({ onListen }: { onListen: () => void }) {
 
   useEditorKeys(() => setHelp(true), () => askRef.current?.focus());
 
-  if (status === "loading" || status === "off") return <div className="card ed-empty">Cargando el arreglo…</div>;
+  if (status === "loading" || status === "off") return <div className="card ed-empty">Loading the arrangement…</div>;
   if (status === "error" || !song)
     return (
       <div className="card ed-empty" role="alert">
-        <p>{error ?? "No pude cargar la canción."}</p>
+        <p>{error ?? "Could not load the song."}</p>
         <button type="button" className="btn" onClick={() => void editor.init()}>
-          Reintentar
+          Retry
         </button>{" "}
         <button type="button" className="btn ghost" onClick={onListen}>
-          Ir a escuchar versiones
+          Go to listen to versions
         </button>
       </div>
     );
 
   return (
-    <section className={`editor ${layout}${padsPanel ? " with-pads" : ""}`} aria-label="Arreglo">
+    <section className={`editor ${layout}${padsPanel ? " with-pads" : ""}`} aria-label="Arrangement">
       <Toolbar onHelp={() => setHelp(true)} onAsk={() => askRef.current?.focus()} />
       <div className={`ed-body ${inspector ? "with-insp" : ""}`}>
         <div className="ed-main card">
@@ -95,7 +95,7 @@ function PadsButton() {
   const on = usePads((s) => s.on);
   if (!pads) return null;
   return (
-    <button type="button" className={`btn small ${on ? "primary" : ""}`} aria-pressed={open} onClick={() => pads.openPanel(!open)} title="Pads: tocar sonidos con el teclado y grabar tomas (K)" data-testid="ed-pads">
+    <button type="button" className={`btn small ${on ? "primary" : ""}`} aria-pressed={open} onClick={() => pads.openPanel(!open)} title="Pads: play sounds with the keyboard and record takes (K)" data-testid="ed-pads">
       Pads
     </button>
   );
@@ -129,12 +129,12 @@ function Toolbar({ onHelp, onAsk }: { onHelp: () => void; onAsk: () => void }) {
   });
   const playing = eng.playing && (eng.source === "editor" || listen === "final");
   return (
-    <div className="ed-toolbar card" role="toolbar" aria-label="Herramientas del arreglo">
+    <div className="ed-toolbar card" role="toolbar" aria-label="Arrangement tools">
       <div className="ed-group">
-        <button type="button" className="btn primary ed-play" onClick={() => editor.togglePlay()} aria-label={playing ? "Pausa" : "Play"} data-testid="ed-play" title="Play / pausa (Espacio)">
+        <button type="button" className="btn primary ed-play" onClick={() => editor.togglePlay()} aria-label={playing ? "Pause" : "Play"} data-testid="ed-play" title="Play / pause (Space)">
           {playing ? <I.Pause size={18} /> : <I.Play size={18} />}
         </button>
-        <span className="ed-pos mono" ref={posRef} aria-label="Posición (compás.tiempo)">
+        <span className="ed-pos mono" ref={posRef} aria-label="Position (bar.beat)">
           1.1
         </span>
         <button
@@ -142,7 +142,7 @@ function Toolbar({ onHelp, onAsk }: { onHelp: () => void; onAsk: () => void }) {
           className="icon-btn"
           aria-pressed={!!loop}
           onClick={() => editor.setLoop(loop ? null : { startBeat: Math.floor(editor.playheadBeat() / 4) * 4, endBeat: Math.floor(editor.playheadBeat() / 4) * 4 + 16 })}
-          title="Loop (L) · arrastrá sobre la regla"
+          title="Loop (L) · drag over the ruler"
           aria-label="Loop"
         >
           <I.Loop size={16} />
@@ -150,36 +150,36 @@ function Toolbar({ onHelp, onAsk }: { onHelp: () => void; onAsk: () => void }) {
         <PadsButton />
       </div>
       <div className="ed-group">
-        <label className="ed-snap" title="Imán de la grilla (Alt lo apaga mientras arrastrás)">
-          <span className="sr-only">Grilla</span>
+        <label className="ed-snap" title="Snap to grid (Alt turns it off while you drag)">
+          <span className="sr-only">Grid</span>
           <select value={view.snap} onChange={(e) => editor.setView({ snap: e.target.value as Snap })} data-testid="ed-snap">
             {(Object.keys(SNAP_BEATS) as Snap[]).map((s) => (
               <option key={s} value={s}>
-                Grilla: {SNAP_LABEL[s]}
+                Grid: {SNAP_LABEL[s]}
               </option>
             ))}
           </select>
         </label>
-        <button type="button" className="btn small" aria-pressed={stretch} onClick={() => editor.setStretchMode(!stretch)} title="Estirar (E): el borde derecho cambia el largo sin cortar, sin cambiar el tono">
-          Estirar
+        <button type="button" className="btn small" aria-pressed={stretch} onClick={() => editor.setStretchMode(!stretch)} title="Stretch (E): the right edge changes the length without cutting or changing the pitch">
+          Stretch
         </button>
         <span className="seg" role="group" aria-label="Zoom">
-          <button type="button" className="btn small" onClick={() => editor.setView(zoomAt(view, 1 / 1.4, 200))} aria-label="Alejar">
+          <button type="button" className="btn small" onClick={() => editor.setView(zoomAt(view, 1 / 1.4, 200))} aria-label="Zoom out">
             −
           </button>
-          <button type="button" className="btn small" onClick={() => editor.setView(zoomAt(view, 1.4, 200))} aria-label="Acercar">
+          <button type="button" className="btn small" onClick={() => editor.setView(zoomAt(view, 1.4, 200))} aria-label="Zoom in">
             +
           </button>
         </span>
       </div>
       <div className="ed-group">
-        <button type="button" className="btn small" disabled={!canUndo} onClick={() => editor.undoEdit()} title={undoLabel ? `Deshacer: ${undoLabel} (Ctrl+Z)` : "Deshacer (Ctrl+Z)"} data-testid="ed-undo">
+        <button type="button" className="btn small" disabled={!canUndo} onClick={() => editor.undoEdit()} title={undoLabel ? `Undo: ${undoLabel} (Ctrl+Z)` : "Undo (Ctrl+Z)"} data-testid="ed-undo">
           <span aria-hidden="true">↶</span>
-          <span className="lbl">Deshacer</span>
+          <span className="lbl">Undo</span>
         </button>
-        <button type="button" className="btn small" disabled={!canRedo} onClick={() => editor.redoEdit()} title={redoLabel ? `Rehacer: ${redoLabel} (Ctrl+Y)` : "Rehacer (Ctrl+Y)"} data-testid="ed-redo">
+        <button type="button" className="btn small" disabled={!canRedo} onClick={() => editor.redoEdit()} title={redoLabel ? `Redo: ${redoLabel} (Ctrl+Y)` : "Redo (Ctrl+Y)"} data-testid="ed-redo">
           <span aria-hidden="true">↷</span>
-          <span className="lbl">Rehacer</span>
+          <span className="lbl">Redo</span>
         </button>
       </div>
       <div className="ed-group ed-listen">
@@ -187,39 +187,39 @@ function Toolbar({ onHelp, onAsk }: { onHelp: () => void; onAsk: () => void }) {
           type="button"
           className={`pill ${listen === "final" ? "final" : ""}`}
           onClick={() => void editor.toggleFinal()}
-          title="F: escuchar el render real del estado actual (borrador, sin crear versión) o volver a la vista previa"
+          title="F: listen to the real render of the current state (a draft, no version is created) or go back to the preview"
           data-testid="ed-listen"
         >
           <span className={`dot ${listen === "final" ? "ok" : rendering.length || final?.state === "rendering" ? "warn" : "info"}`} />
           {listen === "final"
-            ? `Render final${final?.state === "stale" ? " (desactualizado)" : ""}`
+            ? `Final render${final?.state === "stale" ? " (out of date)" : ""}`
             : final?.state === "rendering"
-              ? "Renderizando…"
+              ? "Rendering…"
               : rendering.length
-                ? `Vista previa · preparando ${rendering[0]}`
-                : "Vista previa del editor"}
+                ? `Preview · preparing ${rendering[0]}`
+                : "Editor preview"}
           <kbd className="hide-narrow">F</kbd>
         </button>
-        {inFlight > 0 && <span className="muted small-text" aria-live="polite">guardando…</span>}
+        {inFlight > 0 && <span className="muted small-text" aria-live="polite">saving…</span>}
       </div>
       <span className="ed-spacer" />
       <div className="ed-group ed-save">
         {dirty ? (
           <span className="ed-dirty" title={changes.join("\n")} data-testid="ed-dirty">
-            <span className="dot warn" /> {changes.length || "Cambios"} {changes.length === 1 ? "cambio" : "cambios"} sin guardar{baseVersion ? ` (vs ${baseVersion})` : ""}
+            <span className="dot warn" /> {changes.length || "Some"} unsaved {changes.length === 1 ? "change" : "changes"}{baseVersion ? ` (vs ${baseVersion})` : ""}
           </span>
         ) : (
           <span className="muted small-text hide-narrow" data-testid="ed-clean">
-            {baseVersion ? `Igual a ${baseVersion}` : "Sin versiones todavía"}
+            {baseVersion ? `Same as ${baseVersion}` : "No versions yet"}
           </span>
         )}
         {dirty && baseVersion && (
           <>
             {confirm ? (
               <span className="ed-confirm">
-                ¿Descartar?{" "}
+                Discard?{" "}
                 <button type="button" className="btn small" onClick={() => (editor.discard(), setConfirm(false))} data-testid="ed-discard-yes">
-                  Sí, volver a {baseVersion}
+                  Yes, back to {baseVersion}
                 </button>
                 <button type="button" className="btn small ghost" onClick={() => setConfirm(false)}>
                   No
@@ -227,28 +227,28 @@ function Toolbar({ onHelp, onAsk }: { onHelp: () => void; onAsk: () => void }) {
               </span>
             ) : (
               <button type="button" className="btn small ghost" onClick={() => setConfirm(true)} data-testid="ed-discard">
-                Descartar
+                Discard
               </button>
             )}
           </>
         )}
-        <button type="button" className="btn small primary" disabled={!dirty || !!saving} onClick={() => void editor.saveVersion()} data-testid="ed-save" title={dirty ? "Crear una versión con estos cambios (renderiza, con un resumen en castellano)" : "No hay cambios"}>
-          {saving ? "Guardando…" : "Guardar versión"}
+        <button type="button" className="btn small primary" disabled={!dirty || !!saving} onClick={() => void editor.saveVersion()} data-testid="ed-save" title={dirty ? "Create a version with these changes (it renders, with a plain-words summary)" : "No changes"}>
+          {saving ? "Saving…" : "Save version"}
         </button>
       </div>
       <div className="ed-group">
-        <button type="button" className="btn small" onClick={onAsk} disabled={selCount(sel) === 0} title={selCount(sel) ? `Pedile al agente algo sobre: ${selectionLabel(song, sel)} (P)` : "Seleccioná algo primero"} data-testid="ed-ask-btn">
-          Pedile al agente
+        <button type="button" className="btn small" onClick={onAsk} disabled={selCount(sel) === 0} title={selCount(sel) ? `Ask the agent something about: ${selectionLabel(song, sel)} (P)` : "Select something first"} data-testid="ed-ask-btn">
+          Ask the agent
         </button>
-        <button type="button" className="icon-btn" aria-pressed={inspector} onClick={() => editor.setInspector(!inspector)} title="Panel de detalles" aria-label="Panel de detalles">
+        <button type="button" className="icon-btn" aria-pressed={inspector} onClick={() => editor.setInspector(!inspector)} title="Details panel" aria-label="Details panel">
           <I.Layers />
         </button>
-        <button type="button" className="icon-btn hide-narrow" onClick={onHelp} aria-label="Atajos del editor (?)" title="Atajos (?)">
+        <button type="button" className="icon-btn hide-narrow" onClick={onHelp} aria-label="Editor shortcuts (?)" title="Shortcuts (?)">
           <I.Keyboard />
         </button>
         {(song.sources ?? []).length > 0 && (
-          <button type="button" className="btn small ghost" onClick={() => editor.openSource(song.sources![0].id)} title="Ver la fuente con su grilla y sus chops; marcar un chop nuevo" data-testid="ed-source">
-            Fuente
+          <button type="button" className="btn small ghost" onClick={() => editor.openSource(song.sources![0].id)} title="See the source with its grid and chops; mark a new chop" data-testid="ed-source">
+            Source
           </button>
         )}
       </div>
@@ -256,12 +256,12 @@ function Toolbar({ onHelp, onAsk }: { onHelp: () => void; onAsk: () => void }) {
   );
 }
 
-const KIND_LABEL = { clips: "sample", pattern: "batería", instrument: "instrumento" } as const;
+const KIND_LABEL = { clips: "sample", pattern: "drums", instrument: "instrument" } as const;
 const STATE_LABEL: Record<string, [string, string]> = {
-  exact: ["ok", "Suena exacto (con sus efectos)"],
-  preview: ["info", "Vista previa: sin algunos efectos hasta que llegue su versión con efectos"],
-  waiting: ["warn", "Preparando audio…"],
-  silent: ["err", "Sin audio todavía"],
+  exact: ["ok", "Sounds exact (with its effects)"],
+  preview: ["info", "Preview: some effects are missing until its version with effects arrives"],
+  waiting: ["warn", "Preparing audio…"],
+  silent: ["err", "No audio yet"],
 };
 
 function TrackHeaders() {
@@ -291,13 +291,13 @@ function TrackHeaders() {
             <div key={t.id} className={`ed-head ${selected ? "sel" : ""} ${r.lanes.length ? "has-lanes" : ""}`} style={{ top: r.y, height: r.h }} data-testid={`ed-head-${t.id}`}>
               <div className="ed-head-top">
                 <button type="button" className="ed-head-name" onClick={() => editor.select({ kind: "track", track: t.id })} title={`${t.id} · ${KIND_LABEL[trackKind(t)]}`}>
-                  <span className={`dot ${dot}`} title={st?.stale ? "Las notas cambiaron: re-renderizando el instrumento" : tip} />
+                  <span className={`dot ${dot}`} title={st?.stale ? "The notes changed: re-rendering the instrument" : tip} />
                   {t.id}
                 </button>
-                <button type="button" className="ed-ms" aria-pressed={!!t.mute} onClick={() => editor.apply(setTrackField(song, t.id, "mute", !t.mute, t.mute ? `activar ${t.id}` : `mutear ${t.id}`))} title="Mute (se guarda en la canción)" aria-label={`Mute ${t.id}`}>
+                <button type="button" className="ed-ms" aria-pressed={!!t.mute} onClick={() => editor.apply(setTrackField(song, t.id, "mute", !t.mute, t.mute ? `unmute ${t.id}` : `mute ${t.id}`))} title="Mute (saved in the song)" aria-label={`Mute ${t.id}`}>
                   M
                 </button>
-                <button type="button" className="ed-ms solo" aria-pressed={solo.includes(t.id)} onClick={() => editor.setSolo(t.id, !solo.includes(t.id))} title="Solo (solo para escuchar, no se guarda)" aria-label={`Solo ${t.id}`}>
+                <button type="button" className="ed-ms solo" aria-pressed={solo.includes(t.id)} onClick={() => editor.setSolo(t.id, !solo.includes(t.id))} title="Solo (for listening only, not saved)" aria-label={`Solo ${t.id}`}>
                   S
                 </button>
               </div>
@@ -306,12 +306,12 @@ function TrackHeaders() {
                   <span className="muted">{KIND_LABEL[trackKind(t)]}</span>
                   <span className="mono">{(t.gain_db ?? 0) > 0 ? "+" : ""}{(t.gain_db ?? 0).toFixed(1)} dB</span>
                   {trackKind(t) !== "clips" && (
-                    <button type="button" className="ed-mini" onClick={() => editor.setView({ expanded: { ...view.expanded, [t.id]: !r.expanded } })} aria-expanded={r.expanded} title={r.expanded ? "Compactar" : "Expandir"}>
+                    <button type="button" className="ed-mini" onClick={() => editor.setView({ expanded: { ...view.expanded, [t.id]: !r.expanded } })} aria-expanded={r.expanded} title={r.expanded ? "Collapse" : "Expand"}>
                       {r.expanded ? "▾" : "▸"}
                     </button>
                   )}
                   {autos > 0 && (
-                    <button type="button" className="ed-mini" aria-pressed={!!view.showAuto[t.id]} onClick={() => editor.setView({ showAuto: { ...view.showAuto, [t.id]: !view.showAuto[t.id] } })} title="Mostrar automatización">
+                    <button type="button" className="ed-mini" aria-pressed={!!view.showAuto[t.id]} onClick={() => editor.setView({ showAuto: { ...view.showAuto, [t.id]: !view.showAuto[t.id] } })} title="Show automation">
                       auto
                     </button>
                   )}
@@ -366,7 +366,7 @@ function Overview() {
     window.addEventListener("pointerup", up);
   };
   return (
-    <div className="ed-overview" ref={ref} onPointerDown={onDown} aria-label="Vista general" role="scrollbar" aria-valuenow={Math.round(left * 100)} aria-controls="timeline">
+    <div className="ed-overview" ref={ref} onPointerDown={onDown} aria-label="Overview" role="scrollbar" aria-valuenow={Math.round(left * 100)} aria-controls="timeline">
       {Array.from({ length: song.meta.length_bars }, (_, i) => (
         <span key={i} className="ed-ov-bar" style={{ left: `${(i / song.meta.length_bars) * 100}%` }} />
       ))}
@@ -383,8 +383,8 @@ function EditorHelp({ onClose }: { onClose: () => void }) {
   }, [onClose]);
   return (
     <div className="overlay" onClick={onClose}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-label="Atajos del arreglo" onClick={(e) => e.stopPropagation()}>
-        <h2>Atajos del arreglo</h2>
+      <div className="dialog" role="dialog" aria-modal="true" aria-label="Arrangement shortcuts" onClick={(e) => e.stopPropagation()}>
+        <h2>Arrangement shortcuts</h2>
         <dl className="keys">
           {EDITOR_SHORTCUTS.map(([keys, what]) => (
             <div key={what} style={{ display: "contents" }}>
@@ -397,10 +397,10 @@ function EditorHelp({ onClose }: { onClose: () => void }) {
             </div>
           ))}
         </dl>
-        <p className="muted small-text">Todo lo que hacés acá cambia la canción de trabajo (song.yaml) al instante; una versión se crea solo con «Guardar versión».</p>
+        <p className="muted small-text">Everything you do here changes the working song (song.yaml) right away; a version is only created with “Save version”.</p>
         <div style={{ textAlign: "right", marginTop: 12 }}>
           <button type="button" className="btn" onClick={onClose}>
-            Cerrar
+            Close
           </button>
         </div>
       </div>
@@ -408,7 +408,7 @@ function EditorHelp({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Editor keyboard (only while the Arreglo view is shown). */
+/** Editor keyboard (only while the Arrangement view is shown). */
 function useEditorKeys(openHelp: () => void, focusAsk: () => void): void {
   const padsRef = useRef(usePadsMaybe());
   const editor = useEditorStore();
@@ -451,7 +451,7 @@ function useEditorKeys(openHelp: () => void, focusAsk: () => void): void {
         const cb = copySelection(song, sel);
         if (cb) {
           editor.clipboard = cb;
-          store.toast("Copiado", "info", undefined, 1200);
+          store.toast("Copied", "info", undefined, 1200);
           done();
         }
         return;
@@ -525,7 +525,7 @@ function useEditorKeys(openHelp: () => void, focusAsk: () => void): void {
           const ci = sel.kind === "clips" ? sel.items[0].clip : t.clips.findIndex((c) => clipStart0(c) < beat && clipStart0(c) + passBeats(c, clipBaseLength(song, c)) * (c.repeat ?? 1) > beat);
           if (ci >= 0) {
             done();
-            if (!editor.apply(splitAt(song, t.id, ci, beat))) store.toast("Poné el cursor de reproducción adentro del clip para cortarlo", "info");
+            if (!editor.apply(splitAt(song, t.id, ci, beat))) store.toast("Put the playhead inside the clip to split it", "info");
           }
           return;
         }
@@ -542,7 +542,7 @@ function useEditorKeys(openHelp: () => void, focusAsk: () => void): void {
           else if (sel.kind === "hits") editor.apply(deleteHits(song, sel.track, sel.items));
           else if (sel.kind === "track") {
             const t = trackById(song, sel.track);
-            if (t) editor.apply(setTrackField(song, t.id, "mute", !t.mute, t.mute ? `activar ${t.id}` : `mutear ${t.id}`));
+            if (t) editor.apply(setTrackField(song, t.id, "mute", !t.mute, t.mute ? `unmute ${t.id}` : `mute ${t.id}`));
           }
           return;
         case "ArrowLeft":

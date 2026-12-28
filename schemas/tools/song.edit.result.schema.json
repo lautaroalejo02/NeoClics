@@ -2111,7 +2111,7 @@
       "type": "boolean"
     },
     "changes": {
-      "description": "What changed, in Spanish (musical terms).",
+      "description": "What changed, in English (musical terms).",
       "items": {
         "type": "string"
       },

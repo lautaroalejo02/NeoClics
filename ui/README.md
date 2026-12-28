@@ -4,7 +4,8 @@ The local listening room for Muestra: listen to each version the agent
 renders, compare any two **instantly at the same position**, mute/solo the
 render's stems without re-rendering, pick sample chops, and leave feedback
 (likes, timestamped comments, A/B choices) that the agent reads from
-`feedback.jsonl` before its next iteration. UI language: Spanish (rioplatense).
+`feedback.jsonl` before its next iteration. UI language: English (all copy
+lives in the components and in `src/text/en.ts`).
 
 React 19 + Vite 8 + TypeScript 6, Web Audio for playback. No CDN, no
 telemetry, no external requests: fonts are bundled, the app works offline.
@@ -63,7 +64,7 @@ The mock does the same: with a build present, `npm run mock` and open
 
 | Key | |
 |---|---|
-| `Espacio` | play / pause |
+| `Space` | play / pause |
 | `S` | switch A ⇄ B at the same position (gapless) |
 | `A` / `B` | hear A / hear B |
 | `X` / `Y` | blind mode: hear X / Y |
@@ -142,7 +143,7 @@ time readout are painted from `requestAnimationFrame` straight to the DOM.
 - **Mix vs stems.** Per contract the stems are pre-master and the mix is
   post-master. With the mixer untouched you hear `mix.wav`. Mute, solo, a
   fader move or a lane control crossfades (15 ms) to the summed stems and the
-  player shows "escuchando stems sin master". The stem sum has far more crest
+  player shows "listening to stems without master". The stem sum has far more crest
   than the mastered mix, so it goes through a **stem bus** (below) and is
   level-matched to the mix *after* limiting (RMS, clamped ±18 dB). Nothing is restarted or re-rendered: it is a
   gain change on the running graph. Lane mute/solo swaps that track's stem
@@ -182,14 +183,14 @@ time readout are painted from `requestAnimationFrame` straight to the DOM.
   220 MB on phones / low-memory devices); the A/B pair is pinned, lane stems
   load only when used. Waveform peaks are kept separately (tiny).
 - **Autoplay policy.** The first click/tap/key anywhere unlocks the context;
-  until then the transport says "Tocá play para activar el audio".
+  until then the transport says "Tap play to enable audio".
 
 See `API-NEEDS.md` for exactly what the UI expects from the API.
 
-## Arreglo: the arrangement editor (WP16)
+## Arrangement: the arrangement editor (WP16)
 
 The default view when the server has `song.edit` (older servers and the mock
-fall back to the listening room, "Escuchar versiones"). It shows and plays the
+fall back to the listening room, "Listen to versions"). It shows and plays the
 WORKING song (`song.yaml`), not a render:
 
 - **Timeline** (`src/ui/editor/Timeline.tsx`, drawn on one canvas by
@@ -208,10 +209,10 @@ WORKING song (`song.yaml`), not a render:
   and says so; edits to other elements are re-applied on top.
 - **Inspector** (`Inspector.tsx`): the real parameters of the selection, with
   units, the track's fx chain, the lane's sound with a library browser
-  (`library.search` + audition), and "Pedile al agente" (a `comment` event with
+  (`library.search` + audition), and "Ask the agent" (a `comment` event with
   a structured `selection`).
 - **Source view** (`SourceView.tsx`): the source with its analysed grid,
-  reliable regions and chops; drag a region → "Crear chop" (also placed on a
+  reliable regions and chops; drag a region → "Create chop" (also placed on a
   clip track), drag a chop's edges to change it, click to audition.
 - **Audio** (`src/audio/arrangement.ts`, owned by the same `AudioEngine`, which
   now has a second transport source `"editor"`): a look-ahead scheduler (25 ms
@@ -232,12 +233,12 @@ WORKING song (`song.yaml`), not a render:
 
 ## Pads (WP17)
 
-`Pads` in the Arreglo toolbar (or `K`) opens a panel under the timeline: a 3×8 pad grid
+`Pads` in the Arrangement toolbar (or `K`) opens a panel under the timeline: a 3×8 pad grid
 on the computer keyboard, by PHYSICAL key (`KeyboardEvent.code`: Z…`,` / A…K / Q…I, the
 same shape on QWERTY, AZERTY, QWERTZ; key caps show the user's layout when Chromium tells
 us), with mouse and multi-touch (pointer events). While the pads are ON they capture those
 keys (window capture phase); `Esc` turns them off and gives the keyboard back to the
-editor. `1`–`4` banks, `Espacio` play, `Enter` record/stop, `⌫` undo the last pass, `0`
+editor. `1`–`4` banks, `Space` play, `Enter` record/stop, `⌫` undo the last pass, `0`
 metronome, `⇧` = accent (computer keys have no velocity: each pad has a normal and an
 accent level).
 
@@ -259,15 +260,15 @@ accent level).
   (every pass, every 3 s) and mirrored to `localStorage` on every press (≤ 250 ms, trailing
   write): a reload mid-take recovers it on the next load.
 - **Takes**: rename, quantise (non-destructive), audition over the base (a virtual track
-  built exactly like the committed one), "Poner en la canción" (new pads track or layered
+  built exactly like the committed one), "Add to song" (new pads track or layered
   into a drum track, at a bar, N times or looped until a bar; `pads.commit` dry-run ops
   applied through the editor's undoable edit queue), delete (moved aside, not destroyed),
-  "Pedile al agente" anchored to the take.
+  "Ask the agent" anchored to the take.
 - **Assigning**: library one-shot (the editor's sound browser), a starter kit laid out
-  like a drum machine (kick Z, snare/clap X, hats V/B; hats share choke group 1), "Cortar
-  en pads" from the source view's region or from a chop (per beat, half beat or at the
-  transients; slices share choke group 2), "Desde un track" (a drum track's lanes), "Notas
-  de un instrumento" (the song key's scale on the middle row, gate mode).
+  like a drum machine (kick Z, snare/clap X, hats V/B; hats share choke group 1), "Slice
+  to pads" from the source view's region or from a chop (per beat, half beat or at the
+  transients; slices share choke group 2), "From a track" (a drum track's lanes), "Notes
+  from an instrument" (the song key's scale on the middle row, gate mode).
 - **Measure**: `node scripts/pads-probe.mjs <url> <dir> shots|latency|burst`.
   Headless Chromium on this laptop (no audio device, so `outputLatency` is synthetic):
   key event → `src.start()` p50 0.4 ms, p95 0.9 ms, max 1.6 ms; burst of 16th notes at 140

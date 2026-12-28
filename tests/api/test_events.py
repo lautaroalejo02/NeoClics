@@ -59,7 +59,7 @@ def test_websocket_events_from_external_file_writes(tmp_project):
 
 
 def test_metrics_landing_reannounces_the_version_with_metrics(tmp_project):
-    """WP11: metrics.json written after meta.json refreshes the UI's Oídos panel."""
+    """WP11: metrics.json written after meta.json refreshes the UI's Ears panel."""
     root = tmp_project.root
     metrics = root / "renders/v001/metrics.json"
     saved = metrics.read_bytes()

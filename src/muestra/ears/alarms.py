@@ -2,7 +2,7 @@
 
 Alarms are the agent-facing product of ears: each one carries a stable
 ``code``, a severity, where it happens (seconds + bar/beat + ids), the
-measured value against its threshold, a one-line Spanish explanation in
+measured value against its threshold, a one-line English explanation in
 musical terms and a concrete ``song.yaml`` change to try.
 """
 
@@ -95,7 +95,7 @@ def sort_alarms(alarms: list[Alarm]) -> list[Alarm]:
 
 def fmt_where(tl: Timeline, t: float) -> str:
     bar, beat = tl.where(t)
-    return f"compás {bar} beat {beat:g}"
+    return f"bar {bar} beat {beat:g}"
 
 
 # ---------------------------------------------------------------------------
@@ -126,8 +126,8 @@ def hp_fix(track: Track, to_hz: float) -> str:
     found = find_fx(track, HighpassFx)
     if found:
         i, fx = found
-        return f"subí `{fx_param_path(track, i, 'cutoff_hz')}` de {fx.cutoff_hz:g} a ~{to_hz:g}"  # type: ignore[attr-defined]
-    return f"agregá `{{id: hp, type: highpass, cutoff_hz: {to_hz:g}}}` a `tracks.{track.id}.fx`"
+        return f"raise `{fx_param_path(track, i, 'cutoff_hz')}` from {fx.cutoff_hz:g} to ~{to_hz:g}"  # type: ignore[attr-defined]
+    return f"add `{{id: hp, type: highpass, cutoff_hz: {to_hz:g}}}` to `tracks.{track.id}.fx`"
 
 
 def lp_path(track: Track) -> tuple[str, float] | None:
@@ -142,12 +142,12 @@ def sidechain_fix(track: Track, key_track: str | None, key_lane: str | None, dep
     found = find_fx(track, SidechainFx)
     if found:
         i, fx = found
-        return f"subí `{fx_param_path(track, i, 'depth')}` de {fx.depth:g} a {depth:g}"  # type: ignore[attr-defined]
+        return f"raise `{fx_param_path(track, i, 'depth')}` from {fx.depth:g} to {depth:g}"  # type: ignore[attr-defined]
     lane = f", key_lane: {key_lane}" if key_lane else ""
     key = key_track or "drums"
     return (
-        f"agregá `{{id: sc, type: sidechain, key_track: {key}{lane}, depth: {depth:g}, "
-        f"release_ms: 120}}` a `tracks.{track.id}.fx`"
+        f"add `{{id: sc, type: sidechain, key_track: {key}{lane}, depth: {depth:g}, "
+        f"release_ms: 120}}` to `tracks.{track.id}.fx`"
     )
 
 

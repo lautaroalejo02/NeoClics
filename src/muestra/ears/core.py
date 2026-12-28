@@ -68,7 +68,7 @@ def _guard(ctx: RenderContext, name: str, fn: Callable, fallback):
     try:
         return fn(ctx)
     except Exception as e:  # noqa: BLE001 - one broken metric must not fail the render
-        ctx.skipped.append(f"{name}: error interno ({type(e).__name__}: {e})")
+        ctx.skipped.append(f"{name}: internal error ({type(e).__name__}: {e})")
         return fallback, []
 
 

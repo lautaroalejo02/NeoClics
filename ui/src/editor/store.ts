@@ -16,7 +16,7 @@ import { ApiError } from "../api/client";
 import type { CommentEvent, VersionId } from "../api/types";
 import type { AudioEngine } from "../audio/engine";
 import type { Store } from "../state/store";
-import { friendlyError } from "../text/es";
+import { friendlyError } from "../text/en";
 import { buildArrangement, emptyPieces, materialKey, type MaterialPiece, type PieceSet, type TrackStatus } from "./arrange";
 import { applyOps, ConflictError, PathError, type Op } from "./ops";
 import { BEATS_PER_BAR, instrumentFingerprint, plainSound, songSeconds, stable, trackKind, voiceKey, wetFingerprint, type SongJson, type SoundJson } from "./song";
@@ -183,7 +183,7 @@ export class EditorStore {
     this.set({ status: "loading", error: null });
     try {
       const st = await this.app.client.tool<{ revision: string; song: SongJson | null; base_version: string | null; dirty: boolean; changes: string[]; summary: string | null }>("song_state");
-      if (!st.song) throw new Error("song.yaml no es válido: arreglalo (o pedile al agente) para editar");
+      if (!st.song) throw new Error("song.yaml is not valid: fix it (or ask the agent) to edit");
       this.serverSong = st.song;
       this.set({ status: "ready", song: st.song, revision: st.revision, baseVersion: st.base_version, dirty: st.dirty, changes: st.changes ?? [], summary: st.summary });
       this.engine.editorBpm = st.song.meta.bpm;
@@ -193,7 +193,7 @@ export class EditorStore {
       return true;
     } catch (e) {
       const notThere = e instanceof ApiError && (e.status === 404 || e.issues.some((i) => i.code === "unknown_tool" || i.code === "not_implemented"));
-      this.set({ status: notThere ? "unsupported" : "error", error: friendlyError(e, "No pude cargar la canción").message });
+      this.set({ status: notThere ? "unsupported" : "error", error: friendlyError(e, "Could not load the song").message });
       return false;
     }
   }
@@ -221,7 +221,7 @@ export class EditorStore {
     try {
       res = applyOps(song, ops);
     } catch (e) {
-      this.app.toast(e instanceof ConflictError ? "Eso cambió recién; probá de nuevo." : `No pude editar: ${e instanceof PathError ? e.message : String(e)}`, "warn");
+      this.app.toast(e instanceof ConflictError ? "That just changed; try again." : `Could not edit: ${e instanceof PathError ? e.message : String(e)}`, "warn");
       return false;
     }
     const entry: UndoEntry = { label, ops: res.applied, inverse: res.inverse };
@@ -247,10 +247,10 @@ export class EditorStore {
       this.set({ song: res.song, ...this.stacks() });
       this.rebuild();
       this.enqueue({ ops: entry.inverse, entry, kind: "undo", label: entry.label });
-      this.app.toast(`Deshice: ${entry.label}`, "info", undefined, 2200);
+      this.app.toast(`Undid: ${entry.label}`, "info", undefined, 2200);
     } catch {
       this.undo.push(entry);
-      this.app.toast("No puedo deshacer eso: esa parte cambió desde afuera.", "warn");
+      this.app.toast("Cannot undo that: that part was changed from outside.", "warn");
     }
   }
 
@@ -263,10 +263,10 @@ export class EditorStore {
       this.set({ song: res.song, ...this.stacks() });
       this.rebuild();
       this.enqueue({ ops: entry.ops, entry, kind: "redo", label: entry.label });
-      this.app.toast(`Rehice: ${entry.label}`, "info", undefined, 2200);
+      this.app.toast(`Redid: ${entry.label}`, "info", undefined, 2200);
     } catch {
       this.redo.push(entry);
-      this.app.toast("No puedo rehacer eso: esa parte cambió desde afuera.", "warn");
+      this.app.toast("Cannot redo that: that part was changed from outside.", "warn");
     }
   }
 
@@ -290,7 +290,7 @@ export class EditorStore {
       });
       this.serverSong = res.song;
       this.set({ revision: res.revision });
-      if (res.rebased) this.app.toast("El agente había cambiado otra parte: tu edición quedó encima.", "info", undefined, 3500);
+      if (res.rebased) this.app.toast("The agent had changed another part: your edit was applied on top.", "info", undefined, 3500);
       if (!this.queue.length) {
         // adopt the server's song (same music, defaults filled in)
         this.set({ song: res.song });
@@ -299,7 +299,7 @@ export class EditorStore {
       this.scheduleState();
       this.schedulePieces();
     } catch (e) {
-      const fe = friendlyError(e, "No se guardó la edición");
+      const fe = friendlyError(e, "The edit was not saved");
       // roll back to what the file holds; later queued edits were built on top: drop them too
       const dropped = [...batch, ...this.queue];
       this.queue = [];
@@ -309,7 +309,7 @@ export class EditorStore {
         else this.redo = this.redo.filter((u) => u !== d.entry);
       }
       const conflict = e instanceof ApiError && e.issues.some((i) => i.code === "edit_conflict");
-      this.app.toast(conflict ? "El agente cambió eso mismo mientras editabas: recargué la canción (no pisé su cambio)." : `${fe.message}${fe.advice ? ` ${fe.advice}` : ""}`, conflict ? "warn" : "error", undefined, 6500);
+      this.app.toast(conflict ? "The agent changed that same thing while you were editing: I reloaded the song (its change was not overwritten)." : `${fe.message}${fe.advice ? ` ${fe.advice}` : ""}`, conflict ? "warn" : "error", undefined, 6500);
       this.sending = false;
       await this.reload(true);
       return;
@@ -339,7 +339,7 @@ export class EditorStore {
         this.engine.editorBpm = st.song.meta.bpm;
         this.rebuild();
         this.schedulePieces();
-        if (external && !force) this.app.toast("La canción cambió desde afuera (el agente): recargué el arreglo.", "info", undefined, 4000);
+        if (external && !force) this.app.toast("The song was changed from outside (the agent): I reloaded the arrangement.", "info", undefined, 4000);
       }
       this.set({ baseVersion: st.base_version, dirty: st.dirty, changes: st.changes ?? [], summary: st.summary });
       this.checkFinal();
@@ -487,7 +487,7 @@ export class EditorStore {
         return;
       }
       this.set({ pieces: "error" });
-      this.app.toast(`No pude preparar el audio del editor: ${friendlyError(e).message}`, "warn");
+      this.app.toast(`Could not prepare the editor audio: ${friendlyError(e).message}`, "warn");
     }
   }
 
@@ -737,10 +737,10 @@ export class EditorStore {
     try {
       this.set({ final: { draftId: "", revision, state: "rendering" } });
       await this.app.client.startJob("render", { draft: true, analyze: false });
-      this.app.toast("Renderizando el estado actual (borrador, sin crear versión)…", "info", undefined, 3500);
+      this.app.toast("Rendering the current state (a draft, no version is created)…", "info", undefined, 3500);
     } catch (e) {
       this.set({ final: null });
-      this.app.toast(`No pude renderizar: ${friendlyError(e).message}`, "error");
+      this.app.toast(`Could not render: ${friendlyError(e).message}`, "error");
     }
   }
 
@@ -766,7 +766,7 @@ export class EditorStore {
     } catch (e) {
       this.set({ listen: "editor" });
       this.engine.setSource("editor", pos);
-      this.app.toast(`No pude cargar el render: ${friendlyError(e).message}`, "error");
+      this.app.toast(`Could not load the render: ${friendlyError(e).message}`, "error");
     }
   }
 
@@ -777,13 +777,13 @@ export class EditorStore {
 
   // ------------------------------------------------------------ versions
 
-  /** "Guardar versión": render with a Spanish summary written from the diff. */
+  /** "Save version": render with a plain-words summary written from the diff. */
   async saveVersion(): Promise<void> {
     if (this.state.saving) return;
     this.set({ saving: { jobId: null, summary: this.state.summary ?? "" } });
     // wait for edits in flight, then describe exactly what is on disk
     for (let i = 0; i < 100 && (this.sending || this.queue.length); i++) await new Promise((r) => setTimeout(r, 50));
-    let summary = this.state.summary ?? "Edición manual en el editor";
+    let summary = this.state.summary ?? "Manual edit in the editor";
     try {
       const st = await this.app.client.tool<{ summary: string | null; changes: string[] }>("song_state");
       if (st.summary) summary = st.summary;
@@ -792,18 +792,18 @@ export class EditorStore {
     }
     this.set({ saving: { jobId: null, summary } });
     try {
-      const job = await this.app.client.startJob("render", { summary, request: "Edición manual en el editor de Muestra", agent: "muestra-editor" });
+      const job = await this.app.client.startJob("render", { summary, request: "Manual edit in the Muestra editor", agent: "muestra-editor" });
       this.set({ saving: { jobId: job, summary } });
     } catch (e) {
       this.set({ saving: null });
-      this.app.toast(`No pude guardar la versión: ${friendlyError(e).message}`, "error");
+      this.app.toast(`Could not save the version: ${friendlyError(e).message}`, "error");
     }
   }
 
   /** A version appeared: if it is ours, done; refresh the unsaved-changes state. */
   onVersion(): void {
     if (this.state.saving) {
-      this.app.toast("Versión guardada", "ok");
+      this.app.toast("Version saved", "ok");
       this.set({ saving: null });
     }
     this.scheduleState();
@@ -813,21 +813,21 @@ export class EditorStore {
     const s = this.state.saving;
     if (s?.jobId === job.id && job.status === "failed") {
       this.set({ saving: null });
-      this.app.toast(`No se guardó la versión: ${job.result?.errors?.[0]?.message ?? "falló el render"}`, "error", undefined, 8000);
+      this.app.toast(`The version was not saved: ${job.result?.errors?.[0]?.message ?? "the render failed"}`, "error", undefined, 8000);
     }
     const f = this.state.final;
     if (f?.state === "rendering" && job.status === "failed") {
       this.set({ final: null });
-      this.app.toast("No se pudo renderizar el borrador", "error");
+      this.app.toast("The draft could not be rendered", "error");
     }
   }
 
-  /** "Descartar": back to the last version's song (undoable). */
+  /** "Discard": back to the last version's song (undoable). */
   discard(): void {
     const v = this.state.baseVersion;
     if (!v || !this.state.song) return;
     // optimistic: we don't have the version's song locally; send and reload
-    this.enqueueRaw([{ op: "revert_to", version: v } as unknown as Op], `volver a ${v}`);
+    this.enqueueRaw([{ op: "revert_to", version: v } as unknown as Op], `back to ${v}`);
   }
 
   private enqueueRaw(ops: Op[], label: string): void {
@@ -841,14 +841,14 @@ export class EditorStore {
         this.rebuild();
         this.scheduleState();
         this.schedulePieces();
-        this.app.toast(`Descarté los cambios: volví a ${label.replace("volver a ", "")} (Ctrl+Z lo deshace)`, "ok");
+        this.app.toast(`Changes discarded: back to ${label.replace("back to ", "")} (Ctrl+Z undoes it)`, "ok");
       })
-      .catch((e) => this.app.toast(`No pude descartar: ${friendlyError(e).message}`, "error"));
+      .catch((e) => this.app.toast(`Could not discard: ${friendlyError(e).message}`, "error"));
   }
 
   // ------------------------------------------------------------ agent requests
 
-  /** "Pedile al agente": a comment anchored to the current selection. */
+  /** "Ask the agent": a comment anchored to the current selection. */
   async ask(text: string): Promise<boolean> {
     const song = this.state.song;
     if (!song || !text.trim()) return false;
@@ -862,11 +862,11 @@ export class EditorStore {
       version: null,
     };
     const ok = await this.app.append(ev);
-    if (ok) this.app.toast("Listo: se lo dejé al agente, apuntando a lo que seleccionaste.", "ok");
+    if (ok) this.app.toast("Done: I left it for the agent, pointing at what you selected.", "ok");
     return ok;
   }
 
-  /** "Pedile al agente" about something outside the timeline (WP17: a take or a pad). */
+  /** "Ask the agent" about something outside the timeline (WP17: a take or a pad). */
   async askAbout(text: string, selection: { label: string; take?: string; pad?: { bank: string; key: string; name?: string } }): Promise<boolean> {
     if (!text.trim()) return false;
     const ev: CommentEvent = {
@@ -878,7 +878,7 @@ export class EditorStore {
       version: null,
     };
     const ok = await this.app.append(ev);
-    if (ok) this.app.toast("Listo: se lo dejé al agente, apuntando a eso.", "ok");
+    if (ok) this.app.toast("Done: I left it for the agent, pointing at that.", "ok");
     return ok;
   }
 

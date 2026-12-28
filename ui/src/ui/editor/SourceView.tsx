@@ -43,7 +43,7 @@ export function SourceView({ sourceId, onClose }: { sourceId: string; onClose: (
       .tool<{ source_piece: string | null; pieces: { id: string; path: string }[] }>("song_pieces", { dry: false, wet: false, tracks: [], source: sourceId, stem })
       .then(async (r) => {
         const path = r.pieces.find((p) => p.id === r.source_piece)?.path;
-        if (!path) throw new Error("sin audio");
+        if (!path) throw new Error("no audio");
         const b = await editor.engine.loadBuffer(path);
         if (alive) setLoaded({ key: audioKey, buffer: b, err: null });
       })
@@ -207,7 +207,7 @@ export function SourceView({ sourceId, onClose }: { sourceId: string; onClose: (
     if (anchor.start_downbeat !== ch.start_downbeat) ops.push({ op: "set", path: `${base}.start_downbeat`, value: anchor.start_downbeat, expect: ch.start_downbeat });
     if (Math.abs(anchor.start_offset_beats - (ch.start_offset_beats ?? 0)) > 1e-6) ops.push({ op: "set", path: `${base}.start_offset_beats`, value: anchor.start_offset_beats, expect: ch.start_offset_beats ?? null });
     if (Math.abs(ne - ns - ch.length_beats) > 1e-6) ops.push({ op: "set", path: `${base}.length_beats`, value: round6(ne - ns), expect: ch.length_beats });
-    editor.edit(ops, `ajustar el chop ${ch.id} en la fuente`);
+    editor.edit(ops, `adjust chop ${ch.id} in the source`);
   };
 
   const audition = (p0: number, p1: number) => {
@@ -235,10 +235,10 @@ export function SourceView({ sourceId, onClose }: { sourceId: string; onClose: (
       const fits = (bar - 1) * BEATS_PER_BAR + len <= song.meta.length_bars * BEATS_PER_BAR;
       const at = fits ? bar : 1;
       ops.push({ op: "insert", path: `tracks.${target.id}.clips`, value: tidyClip({ chop: id, at_bar: at }) });
-      where = ` y lo puse en ${target.id}, compás ${at}`;
+      where = ` and placed on ${target.id}, bar ${at}`;
     }
-    if (editor.edit(ops, `crear el chop ${id}`)) {
-      editor.app.toast(`Chop ${id} creado${where}.`, "ok");
+    if (editor.edit(ops, `create chop ${id}`)) {
+      editor.app.toast(`Chop ${id} created${where}.`, "ok");
       setRegion(null);
     }
   };
@@ -255,12 +255,12 @@ export function SourceView({ sourceId, onClose }: { sourceId: string; onClose: (
 
   return (
     <div className="overlay" onClick={onClose}>
-      <div className="dialog source-view" role="dialog" aria-modal="true" aria-label={`Fuente ${sourceId}`} onClick={(e) => e.stopPropagation()} data-testid="source-view">
+      <div className="dialog source-view" role="dialog" aria-modal="true" aria-label={`Source ${sourceId}`} onClick={(e) => e.stopPropagation()} data-testid="source-view">
         <div className="sv-head">
-          <h2>Fuente {sourceId}</h2>
+          <h2>Source {sourceId}</h2>
           <span className="muted small-text">
             {a.bpm_global ? `${a.bpm_global.toFixed(1)} BPM · ` : ""}
-            {a.downbeats_s.length} compases{a.reliability ? ` · grilla confiable en ${Math.round(a.reliability.confidence * 100)}%` : ""}
+            {a.downbeats_s.length} bars{a.reliability ? ` · grid reliable in ${Math.round(a.reliability.confidence * 100)}%` : ""}
           </span>
           <span className="header-spacer" />
           <label className="ed-snap">
@@ -268,43 +268,43 @@ export function SourceView({ sourceId, onClose }: { sourceId: string; onClose: (
             <select value={stem} onChange={(e) => setStem(e.target.value)}>
               {["mix", ...Object.keys(a.stems ?? {})].map((s) => (
                 <option key={s} value={s}>
-                  {s === "mix" ? "Mezcla original" : `Stem ${s}`}
+                  {s === "mix" ? "Original mix" : `Stem ${s}`}
                 </option>
               ))}
             </select>
           </label>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
             <I.X />
           </button>
         </div>
         <div className="sv-canvas" ref={wrap} onWheel={(e) => (e.ctrlKey ? zoom(e.deltaY > 0 ? 1.25 : 0.8) : pan(((e.deltaX || e.deltaY) / w) * (v.t1 - v.t0)))}>
-          <canvas ref={canvas} style={{ width: w, height: H }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} aria-label="Forma de onda de la fuente con su grilla" />
-          {!buffer && !err && <div className="sv-loading muted">Preparando el audio de la fuente…</div>}
-          {err && <div className="sv-loading">No pude cargar la fuente: {err}</div>}
+          <canvas ref={canvas} style={{ width: w, height: H }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} aria-label="Waveform of the source with its grid" />
+          {!buffer && !err && <div className="sv-loading muted">Preparing the source audio…</div>}
+          {err && <div className="sv-loading">Could not load the source: {err}</div>}
         </div>
         <div className="insp-row">
           <span className="seg">
-            <button type="button" onClick={() => zoom(0.66)} aria-label="Acercar">
+            <button type="button" onClick={() => zoom(0.66)} aria-label="Zoom in">
               +
             </button>
-            <button type="button" onClick={() => zoom(1.5)} aria-label="Alejar">
+            <button type="button" onClick={() => zoom(1.5)} aria-label="Zoom out">
               −
             </button>
           </span>
-          <span className="muted small-text">Arrastrá para marcar una región (se pega a los tiempos del disco; Alt = libre) · arrastrá los bordes de un chop para cambiarlo · clic para escuchar desde ahí.</span>
+          <span className="muted small-text">Drag to mark a region (it snaps to the source's beats; Alt = free) · drag the edges of a chop to change it · click to listen from there.</span>
           <span className="header-spacer" />
           {region && (
             <>
               <span className="mono small-text">{round6(region[1] - region[0])} beats</span>
               <button type="button" className="btn small" onClick={() => audition(region[0], region[1])}>
-                <I.Play size={14} /> Escuchar
+                <I.Play size={14} /> Listen
               </button>
               <button type="button" className="btn small primary" onClick={create} data-testid="sv-create">
-                Crear chop
+                Create chop
               </button>
               {pads && (
                 <button type="button" className="btn small" aria-expanded={slicing} onClick={() => setSlicing(!slicing)} data-testid="sv-slice">
-                  Cortar en pads
+                  Slice to pads
                 </button>
               )}
               {pads && slicing && (
@@ -313,11 +313,11 @@ export function SourceView({ sourceId, onClose }: { sourceId: string; onClose: (
                   try {
                     const anchor = anchorFor(a, region[0]);
                     const n = await pads.sliceToPads({ source: sourceId, stem, start_downbeat: anchor.start_downbeat, start_beats: anchor.start_offset_beats, length_beats: round6(Math.min(64, region[1] - region[0])) }, by, speed, pads.state.selected ?? undefined, sourceId);
-                    editor.app.toast(`Corté la región en ${n} pads: tocalos en otro orden.`, "ok");
+                    editor.app.toast(`Sliced the region into ${n} pads: play them in another order.`, "ok");
                     pads.openPanel(true);
                     onClose();
                   } catch (e) {
-                    editor.app.toast(`No pude cortar: ${e instanceof Error ? e.message : String(e)}`, "warn");
+                    editor.app.toast(`Could not slice: ${e instanceof Error ? e.message : String(e)}`, "warn");
                   } finally {
                     setSliceBusy(false);
                   }

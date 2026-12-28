@@ -109,13 +109,13 @@ function measure(mix, stems, version, base, extraAlarms = []) {
     alarms.push({
       code: "low_end_masking",
       severity: "warn",
-      message: `${ranked[0][0]} y ${ranked[1][0]} se pisan en 40-150 Hz (diferencia de ${r1(ranked[0][1] - ranked[1][1])} dB)`,
+      message: `${ranked[0][0]} and ${ranked[1][0]} clash at 40-150 Hz (${r1(ranked[0][1] - ranked[1][1])} dB apart)`,
       track: ranked[1][0],
       at_s: null,
     });
   }
   if (tp > -1) {
-    alarms.push({ code: "true_peak", severity: "warn", message: `True peak de ${tp} dBTP: muy cerca de 0`, track: null, at_s: null });
+    alarms.push({ code: "true_peak", severity: "warn", message: `True peak of ${tp} dBTP: very close to 0`, track: null, at_s: null });
   }
   return {
     ...base,
@@ -207,7 +207,7 @@ function extendV001(dir) {
   };
   const base = readJson(dir, "renders/v001/metrics.json");
   const metrics = measure(mix, stems.tracks, "v001", base, [
-    { code: "click", severity: "info", message: "Posible click en el borde del chop c1 (compás 5)", track: "sample", at_s: r1(newMeta.duration_s / 2) },
+    { code: "click", severity: "info", message: "Possible click at the edge of chop c1 (bar 5)", track: "sample", at_s: r1(newMeta.duration_s / 2) },
   ]);
   writeVersion(dir, newMeta, stems, mix, metrics);
   return newMeta;
@@ -217,9 +217,9 @@ const RECIPES = {
   v002: {
     parent: "v001",
     minutes: 9,
-    request: "Más filtrado en la intro, el bajo más gordo y el sample medio tono más arriba",
+    request: "More filtering in the intro, a fatter bass and the sample a semitone up",
     summary:
-      "Filtro low-pass automatizado en el sample (compases 1-4, de 600 Hz a abierto), bajo +3.5 dB con un poco de saturación y el chop c1 un semitono más arriba.",
+      "Automated low-pass filter on the sample (bars 1-4, from 600 Hz to open), bass +3.5 dB with a bit of saturation and chop c1 a semitone up.",
     diff: [
       { path: "automation[0].points", from: [[1, 800], [5, 18000]], to: [[1, 600], [5, 18000]] },
       { path: "tracks.bass.gain_db", from: 0, to: 3.5 },
@@ -232,15 +232,15 @@ const RECIPES = {
     },
     targetDb: -11.8,
     alarms: [
-      { code: "low_end_masking", severity: "warn", message: "El bajo domina 40-150 Hz y tapa el cuerpo del sample", track: "bass", at_s: 2.0 },
-      { code: "alignment", severity: "info", message: "Transientes del sample hasta 4 ms corridos de la grilla", track: "sample", at_s: 8.0 },
+      { code: "low_end_masking", severity: "warn", message: "The bass dominates 40-150 Hz and masks the body of the sample", track: "bass", at_s: 2.0 },
+      { code: "alignment", severity: "info", message: "Sample transients up to 4 ms off the grid", track: "sample", at_s: 8.0 },
     ],
   },
   v003: {
     parent: "v002",
     minutes: 17,
-    request: "Recuperá brillo y que la batería pegue más",
-    summary: "Abrí el filtro del sample del todo, +1.5 dB a la batería y más empuje en el master (saturación suave).",
+    request: "Bring back brightness and make the drums hit harder",
+    summary: "Opened the sample filter all the way, +1.5 dB on the drums and more push on the master (gentle saturation).",
     diff: [
       { path: "automation[0]", from: { target: "tracks.sample.fx.lp.cutoff_hz" }, to: null },
       { path: "tracks.drums.gain_db", from: 0, to: 1.5 },
@@ -253,13 +253,13 @@ const RECIPES = {
     },
     targetDb: -9.6,
     drive: 1.9,
-    alarms: [{ code: "click", severity: "info", message: "Posible click en el borde del chop c1", track: "sample", at_s: 6.0 }],
+    alarms: [{ code: "click", severity: "info", message: "Possible click at the edge of chop c1", track: "sample", at_s: 6.0 }],
   },
   v004: {
     parent: "v002",
     minutes: 26,
-    request: "Volvé a la v002 pero con el sample más atrás y sin el semitono extra",
-    summary: "Partí de la v002: sample −3 dB y un high-pass a 220 Hz para dejarle lugar al bombo; el chop vuelve a +1 semitono.",
+    request: "Go back to v002 but with the sample further back and without the extra semitone",
+    summary: "Started from v002: sample −3 dB and a high-pass at 220 Hz to make room for the kick; the chop goes back to +1 semitone.",
     diff: [
       { path: "chops.c1.warp.pitch_semitones", from: 2, to: 1 },
       { path: "tracks.sample.gain_db", from: -2, to: -5 },
@@ -301,7 +301,7 @@ function deriveVersion(dir, version, recipe, rootCreated) {
 
 /**
  * Seed the copied project: extend v001, derive v002..v004. Timestamps are
- * anchored `hoursAgo` before now so "hace X min" reads naturally.
+ * anchored `hoursAgo` before now so "X min ago" reads naturally.
  */
 export function seedVersions(dir, { hoursAgo = 1 } = {}) {
   extendV001(dir);
@@ -326,11 +326,11 @@ export function renderNext(dir) {
   const recipe = {
     parent,
     minutes: 0,
-    request: ["Que respire más con el bombo", "Más brillo arriba", "El bajo un toque más adelante"][k],
+    request: ["Make it breathe more with the kick", "More brightness up top", "The bass a touch more forward"][k],
     summary: [
-      "Sidechain del sample más profundo (0.6 → 0.75) y release más corto.",
-      "Shelf de agudos +2 dB en el sample y hats +1 dB.",
-      "Bajo +1.5 dB y un poco más de saturación.",
+      "Deeper sidechain on the sample (0.6 → 0.75) and a shorter release.",
+      "High shelf +2 dB on the sample and hats +1 dB.",
+      "Bass +1.5 dB and a bit more saturation.",
     ][k],
     diff: [
       [{ path: "tracks.sample.fx.sc.depth", from: 0.6, to: 0.75 }],

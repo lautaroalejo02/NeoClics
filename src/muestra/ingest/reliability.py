@@ -21,11 +21,11 @@ def assess_reliability(analysis: Analysis, pulse: PulseEvidence | None = None) -
                     start_s=0,
                     end_s=analysis.duration_s,
                     reliable=False,
-                    reason="No se detectó ningún compás completo; sin grilla fiable.",
+                    reason="No complete bar was detected; no reliable grid.",
                 )
             ],
-            hint="Audio analizado, sin grilla fiable. source.preview_grid permite escuchar "
-            "una ventana; source.find_chops no inventa pulsos ni propone cortes sin grilla.",
+            hint="Audio analyzed, no reliable grid. source.preview_grid lets you listen to "
+            "a window; source.find_chops neither invents beats nor proposes cuts without a grid.",
         )
     beats = np.asarray(analysis.beats_s)
     downs = analysis.downbeats_s
@@ -54,14 +54,14 @@ def assess_reliability(analysis: Analysis, pulse: PulseEvidence | None = None) -
         audible = pulse is None or pulse.supports(beats, start, end)
         reliable = int(j - i) == bpb and stable and supported and audible
         reason = (
-            "Compás consistente; confirmar el uno de oído."
+            "Consistent bar; confirm the downbeat by ear."
             if reliable
-            else "Compás irregular o sin respaldo del tracker."
+            else "Irregular bar or not backed by the tracker."
             if int(j - i) != bpb or not supported
-            else "Saltos locales de tempo; revisar los clicks."
+            else "Local tempo jumps; check the clicks."
         )
         if not audible:
-            reason = "Sin ataques regulares suficientes sobre los beats; pulso no verificado."
+            reason = "Not enough regular onsets on the beats; pulse not verified."
         bars.append(
             GridBar(
                 start_s=start,
@@ -80,7 +80,7 @@ def assess_reliability(analysis: Analysis, pulse: PulseEvidence | None = None) -
                 start_s=0,
                 end_s=downs[0],
                 reliable=False,
-                reason="Antes del primer downbeat: sin compás completo.",
+                reason="Before the first downbeat: no complete bar.",
             )
         )
     spans.extend(
@@ -92,23 +92,24 @@ def assess_reliability(analysis: Analysis, pulse: PulseEvidence | None = None) -
                 start_s=downs[-1],
                 end_s=analysis.duration_s,
                 reliable=False,
-                reason="Final sin compás completo.",
+                reason="Ending without a complete bar.",
             )
         )
     for span in spans:
         if regions and regions[-1].reliable == span.reliable and regions[-1].end_s == span.start_s:
             regions[-1].end_s = span.end_s
             if regions[-1].reason != span.reason:
-                regions[-1].reason = "Grilla dudosa; ver el detalle por compás."
+                regions[-1].reason = "Doubtful grid; see the per-bar detail."
         else:
             regions.append(span)
     confidence = sum(bar.reliable for bar in bars) / len(bars) if bars else 0
     reliable = sum(r.reliable for r in regions)
     hint = (
-        f"{confidence:.0%} de compases consistentes; {reliable} regiones fiables. "
-        "source.find_chops usa esas regiones por defecto (allow_unreliable=true para "
-        "explorar otras). Confirmá con source.preview_grid(window_s=[inicio, fin]); "
-        "no hace falta separar para analizar ni reanalizar al separar."
+        f"{confidence:.0%} of bars consistent; {reliable} reliable "
+        f"{'region' if reliable == 1 else 'regions'}. "
+        "source.find_chops uses those regions by default (allow_unreliable=true to "
+        "explore others). Confirm with source.preview_grid(window_s=[start, end]); "
+        "no need to separate before analyzing, nor to re-analyze after separating."
     )
     return GridReliability(confidence=confidence, bars=bars, regions=regions, hint=hint)
 
@@ -123,7 +124,7 @@ def reliable_window(analysis: Analysis, start: float, end: float) -> bool:
 def chop_warning(analysis: Analysis, start: float, end: float) -> str | None:
     if not reliable_window(analysis, start, end):
         return (
-            f"Grilla dudosa entre {start:.2f} y {end:.2f} s: confirmá con "
+            f"Doubtful grid between {start:.2f} and {end:.2f} s: confirm with "
             f"source.preview_grid(window_s=[{start:.2f}, {end:.2f}])."
         )
     return None

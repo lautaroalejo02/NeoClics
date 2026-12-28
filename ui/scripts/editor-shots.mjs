@@ -61,7 +61,7 @@ for (const theme of ["dark", "light"]) {
   });
   await shot(`ed-phone-${theme}-sheet`, phone, theme, async (p) => {
     await shiftClickHit(p);
-    await p.getByLabel("Panel de detalles").tap();
+    await p.getByLabel("Details panel").tap();
     await p.waitForTimeout(300);
   });
 }

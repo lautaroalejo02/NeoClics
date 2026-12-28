@@ -286,7 +286,7 @@
             }
           ],
           "default": null,
-          "description": "Why this track's audio could not be prepared (Spanish).",
+          "description": "Why this track's audio could not be prepared (English).",
           "title": "Error"
         },
         "id": {

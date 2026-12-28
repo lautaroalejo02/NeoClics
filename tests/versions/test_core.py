@@ -26,17 +26,17 @@ def code(exc: pytest.ExceptionInfo[MuestraError]) -> str:
 
 def test_first_version_in_a_brand_new_project(project):
     assert next_version_id(project) == "v001"
-    sha = record_version(project, "v001", "hacé un loop", "Primer loop", "claude-code", None)
+    sha = record_version(project, "v001", "make a loop", "First loop", "claude-code", None)
     assert git(project, "rev-parse", "HEAD") == sha
     # one annotated tag, pointing at that commit
     assert git(project, "cat-file", "-t", "refs/tags/v001") == "tag"
     assert git(project, "rev-parse", "refs/tags/v001^{commit}") == sha
     info = commit_info(project.root, "v001")
-    assert info.subject == "v001: Primer loop"
+    assert info.subject == "v001: First loop"
     assert info.version == "v001"
     assert (info.request, info.summary, info.agent, info.parent) == (
-        "hacé un loop",
-        "Primer loop",
+        "make a loop",
+        "First loop",
         "claude-code",
         None,
     )

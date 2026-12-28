@@ -137,7 +137,7 @@ describe("latency compensation", () => {
     expect(latencyVerdict(0.05, null).level).toBe("warn");
     const bad = latencyVerdict(0.19, null);
     expect(bad.level).toBe("bad");
-    expect(bad.text).toMatch(/auriculares con cable/);
+    expect(bad.text).toMatch(/wired headphones/);
   });
 });
 

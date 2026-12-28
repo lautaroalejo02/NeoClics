@@ -1909,7 +1909,7 @@
       "title": "Base Version"
     },
     "changes": {
-      "description": "Spanish description of the unsaved changes.",
+      "description": "English description of the unsaved changes.",
       "items": {
         "type": "string"
       },
@@ -1958,7 +1958,7 @@
         }
       ],
       "default": null,
-      "description": "Suggested version summary ('Edici\u00f3n manual: ...').",
+      "description": "Suggested version summary ('Manual edit: ...').",
       "title": "Summary"
     }
   },

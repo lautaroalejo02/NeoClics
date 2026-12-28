@@ -9,7 +9,7 @@ start_beats=0, length_beats (0,64], speed: project|source, warp? (source only)}`
 `DrumHit.cut0` (gate/choke cut, 3 ms fade from there, `CUT_FADE_MS`). Validation:
 slice refs (`ref_not_found` at `...lanes.<l>.slice.chop|source`); with `check_files`, a
 slice is checked as the chop it renders through (analysis, stem, grid, `chop_overrun` at
-`tracks[i].pattern.lanes.<l>.slice.<field>`). Diff: Spanish sentences for slice, pitch,
+`tracks[i].pattern.lanes.<l>.slice.<field>`). Diff: English sentences for slice, pitch,
 reverse, choke and gate changes. Files `pads/banks.json` → `PadsFile{schema_version,
 active_bank, banks[{id, name, pads[Pad]}]}` and `pads/takes/<tNNN>.json` → `Take{id,
 name, created_at, updated_at, status: recording|done, bpm, origin_beat (0-based song
@@ -53,7 +53,7 @@ Tools: `song.edit{ops, base_revision?, dry_run}` → `{changes, revision,
 base_revision, rebased, changed, applied, inverse, song}`; ops `set/unset/insert/
 remove/move/document` + `hit/add_hits/split_clip/duplicate_clip/add_point/revert_to`,
 id-path grammar of `versions.diff` (`editor/paths.py`), optional `expect`; errors
-`invalid_path`, `edit_conflict`, `edit_rejected` (+ the validator issues), Spanish
+`invalid_path`, `edit_conflict`, `edit_rejected` (+ the validator issues), English
 messages. `song.state{against?}` (readonly) → `{revision, base_version, dirty,
 changes[], summary, song}`. `song.pieces{revision?, tracks?, dry, wet}` →
 `{revision, sample_rate, bpm, length_bars, frames, duration_s, pieces[{id, path,
@@ -525,7 +525,7 @@ material and how much the limiter takes off.
 `GridCorrection{origin∈tracker|auto|manual, tempo_factor∈0.5|1|2,
 beat_phase∈0|1, downbeat_shift_beats (−16..16), beats_per_bar (2..12, 4),
 tempo_range_bpm, raw{bpm_global, tempo_variable, beats_s, downbeats_s},
-tempo_confidence, bar_phase_confidence, ask_human, reason (Spanish),
+tempo_confidence, bar_phase_confidence, ask_human, reason (English),
 alternatives[{tempo_factor, beat_phase, downbeat_shift_beats, bpm, label}],
 history[{at, origin∈auto|manual|reset, tempo_factor, beat_phase,
 downbeat_shift_beats, beats_per_bar}]}`. `beats_s`/`downbeats_s`/`bpm_global`
@@ -585,12 +585,12 @@ reorders `tracks` / `tracks.<id>.fx` (full grammar: `docs/versions.md`),
 | `alarms` | `[{code,severity∈info|warn|error,message,track?,at_s?}]` + (WP6) `bar, beat, lane, clip, chop, value, threshold, unit, count, where[], fix` | computed heads-ups |
 | `technical?` (WP6) | `dc_offset_db, stereo_correlation, low_band_correlation, low_band_mono_loss_db, tracks{peak/rms/dc/audible_share/muted}, silent_tracks, inaudible_tracks` | extras |
 | `balance?` (WP18) | `method`, `roles{role: {level_db, tracks[]}}`, `lanes{"<track>.<lane>": dB}`, `loudest`, `levels_db` (each role vs loudest, dB) | relative loudness of kick/drums/bass/sample/other while sounding |
-| `summary` (WP6) | compact Spanish text: 1 headline + ≤5 alarm lines (+ the always-on `balance` info line, WP18) | inline in tool results |
+| `summary` (WP6) | compact English text: 1 headline + ≤5 alarm lines (+ the always-on `balance` info line, WP18) | inline in tool results |
 | `skipped`, `analysis_time_s`, `ears_version` (WP6) | checks that could not run (and why), timing, analyzer version | honesty/debug |
 
 WP6 additions are all optional/defaulted (see decisions 2026-11-17 WP6).
 `severity: error` is the "problem" level. `message` is one line of
-Spanish in musical terms; `fix` is a concrete `song.yaml` change written
+English in musical terms; `fix` is a concrete `song.yaml` change written
 with the automation-target path grammar (`tracks.sample.fx.hp.cutoff_hz`).
 Methods, thresholds and limits: `docs/ears.md`. Optional per-project
 config: `ears.toml` (`[spectral]` reference profile, `[thresholds]`).
@@ -636,7 +636,7 @@ song.yaml chop actually written).
 `chops.choose` (WP13): a `manual` choice appends its `chop_choice` event
 before anything else can fail. Result adds `chop_id` (written id),
 `repeat_changes[{track, clip, old_repeat, new_repeat}]` (clips rescaled
-to keep their span in beats when the length changed), `message` (Spanish,
+to keep their span in beats when the length changed), `message` (English,
 for the human) and `agent_todo` (set when the choice had to be written
 under a NEW id `<chop_id>-N` because the new length does not divide a
 clip's span; the arrangement is then untouched).

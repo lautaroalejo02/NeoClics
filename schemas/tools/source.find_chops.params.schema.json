@@ -20,7 +20,7 @@
         }
       ],
       "default": null,
-      "description": "Exact spot ('el riff del 0:15'): seconds or 'm:ss'. Candidate 1 starts on the downbeat nearest it; set length_beats too.",
+      "description": "Exact spot ('the riff at 0:15'): seconds or 'm:ss'. Candidate 1 starts on the downbeat nearest it; set length_beats too.",
       "title": "At S"
     },
     "length_beats": {

@@ -235,17 +235,17 @@ def regrid(
     hints = []
     if outcome.stale_sets:
         hints.append(
-            f"Candidatos {', '.join(outcome.stale_sets)} quedaron con la grilla vieja (movidos a "
-            f"cache/chops/{source_id}/stale/): corré source.find_chops de nuevo."
+            f"Candidates {', '.join(outcome.stale_sets)} were scored on the old grid (moved to "
+            f"cache/chops/{source_id}/stale/): run source.find_chops again."
         )
     if outcome.suggested_bpm is not None:
         hints.append(
-            f"El tempo de la fuente cambió x{factor / (current.tempo_factor if current else 1):g}: "
-            f"para que los chops suenen igual poné meta.bpm {outcome.suggested_bpm:g} y pasá "
-            "patterns/compases a la grilla nueva."
+            f"The source tempo changed x{factor / (current.tempo_factor if current else 1):g}: "
+            f"to keep the chops sounding the same set meta.bpm {outcome.suggested_bpm:g} and "
+            "move patterns/bars to the new grid."
         )
     if correction.ask_human:
-        hints.append("Pedile al humano que escuche source.preview_grid y confirme.")
+        hints.append("Ask the human to listen to source.preview_grid and confirm.")
     outcome.hint = " ".join(hints) or None
     return outcome
 
@@ -265,7 +265,7 @@ def _describe(chop_id, old, new, updated, mode, snap) -> ChopChange:
             None,
             None,
             None,
-            f"{chop_id} no entraba en la grilla anterior; revisalo con song.validate.",
+            f"{chop_id} did not fit the previous grid; check it with song.validate.",
         )
     if new is None:
         return ChopChange(
@@ -277,8 +277,8 @@ def _describe(chop_id, old, new, updated, mode, snap) -> ChopChange:
             None,
             old.get("rate"),
             None,
-            f"{chop_id} ya no entra en la grilla nueva (start_downbeat "
-            f"{old['start_downbeat']}): elegilo de nuevo con source.find_chops.",
+            f"{chop_id} no longer fits the new grid (start_downbeat "
+            f"{old['start_downbeat']}): pick it again with source.find_chops.",
         )
     moved = (new["start_s"] - old["start_s"]) * 1000
     same = (
@@ -290,41 +290,40 @@ def _describe(chop_id, old, new, updated, mode, snap) -> ChopChange:
         f"{_num(new['start_offset_beats'])}, length_beats {_num(new['length_beats'])}"
     )
     was = (
-        f"antes {old['start_downbeat']}/{_num(old['start_offset_beats'])}/"
-        f"{_num(old['length_beats'])}"
+        f"was {old['start_downbeat']}/{_num(old['start_offset_beats'])}/{_num(old['length_beats'])}"
     )
     same_fields = all(
         new[k] == old[k] for k in ("start_downbeat", "start_offset_beats", "length_beats")
     )
     if same and same_fields:
-        note = f"{chop_id} no cambia: corta el mismo audio con los mismos campos."
+        note = f"{chop_id} is unchanged: it cuts the same audio with the same fields."
     elif same:
         note = (
-            f"{chop_id} sigue cortando el mismo audio ({old['start_s']:.2f}-{old['end_s']:.2f} s); "
-            f"en la grilla nueva es {fields} ({was})."
+            f"{chop_id} still cuts the same audio ({old['start_s']:.2f}-{old['end_s']:.2f} s); "
+            f"on the new grid it is {fields} ({was})."
         )
     elif updated or new.get("start_downbeat") != old.get("start_downbeat"):
-        note = f"{chop_id} se reubicó en {fields} ({was}); el audio se corrió {moved:+.0f} ms."
+        note = f"{chop_id} moved to {fields} ({was}); the audio shifted {moved:+.0f} ms."
     else:
         note = (
-            f"{chop_id} no se tocó: con los mismos campos ahora corta "
-            f"{new['start_s']:.2f}-{new['end_s']:.2f} s (antes {old['start_s']:.2f}-"
-            f"{old['end_s']:.2f} s): cambió lo que suena."
+            f"{chop_id} was not touched: with the same fields it now cuts "
+            f"{new['start_s']:.2f}-{new['end_s']:.2f} s (was {old['start_s']:.2f}-"
+            f"{old['end_s']:.2f} s): what you hear changed."
         )
     rb, ra = old.get("rate"), new.get("rate")
     if rb and ra and abs(ra / rb - 1) > 0.005:
         if mode == "resample":
             st = g.semitones(ra / rb)
             note += (
-                f" Con el meta.bpm actual suena x{ra / rb:.2f} de velocidad ({st:+.1f} st) "
-                "respecto de antes."
+                f" At the current meta.bpm it plays at x{ra / rb:.2f} speed ({st:+.1f} st) "
+                "compared to before."
             )
         else:
-            note += f" Con el meta.bpm actual se estira x{ra / rb:.2f} respecto de antes."
+            note += f" At the current meta.bpm it stretches x{ra / rb:.2f} compared to before."
     if new.get("start_offset_beats"):
-        note += " No empieza en un uno de la grilla nueva (start_offset_beats ≠ 0)"
+        note += " It does not start on a downbeat of the new grid (start_offset_beats ≠ 0)"
         note += (
-            f"; para que arranque en el uno corregido más cercano: start_downbeat {snap}, "
+            f"; to start it on the nearest corrected downbeat: start_downbeat {snap}, "
             "start_offset_beats 0."
             if snap
             else "."
@@ -411,7 +410,7 @@ def preview_grid(
         sf.write(path, stereo(audio[round(start * sr) : round(end * sr)]), sr, subtype="PCM_24")
         result = GridPreview(
             path=path.relative_to(project.root).as_posix(),
-            label="Sin pulsos detectados: audio sin clicks",
+            label="No beats detected: audio without clicks",
             tempo_factor=1,
             beat_phase=0,
             downbeat_shift_beats=0,
@@ -456,12 +455,12 @@ def preview_grid(
             beats_per_bar=beats_per_bar,
             reset=False,
         )
-        variants.append(("propuesta", f, ph, sh, bpb, False))
+        variants.append(("proposal", f, ph, sh, bpb, False))
     else:
         f = current.tempo_factor if current else 1.0
         variants.append(
             (
-                "grilla actual",
+                "current grid",
                 f,
                 current.beat_phase if current else 0,
                 current.downbeat_shift_beats if current else 0,

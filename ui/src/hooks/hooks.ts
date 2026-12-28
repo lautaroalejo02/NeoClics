@@ -55,7 +55,7 @@ export function useSize<T extends HTMLElement>(): [RefObject<T | null>, { w: num
   return [ref, size];
 }
 
-/** Re-render every `ms` (relative timestamps like "hace 3 min"). */
+/** Re-render every `ms` (relative timestamps like "3 min ago"). */
 export function useTick(ms: number): number {
   const [n, setN] = useState(0);
   useEffect(() => {

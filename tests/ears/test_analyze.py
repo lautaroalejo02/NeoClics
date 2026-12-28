@@ -42,7 +42,7 @@ def test_analyze_fixture_project(fixture_copy):
     # quiet, and must SAY when it cannot check something (too few triggers).
     found = {a.code for a in m.alarms}
     assert "track_silent" in found
-    assert any(s.startswith("sidechain de 'sample'") for s in m.skipped)
+    assert any(s.startswith("sidechain on 'sample'") for s in m.skipped)
     assert m.loudness.lra_lu is None  # 2 s render: no 3 s short-term window
     for a in m.alarms:
         assert a.message and (a.severity == "info" or a.fix)
@@ -53,10 +53,10 @@ def test_summary_lists_skipped_checks_instead_of_claiming_full_coverage(fixture_
 
     m = analyze(fixture_copy, "v001")
     m.alarms = []
-    m.skipped = ["sidechain: instrumento sin referencia seca"]
+    m.skipped = ["sidechain: instrument without a dry reference"]
     text = summarize(m)
-    assert "sin problemas detectados" not in text
-    assert "Sin comprobar: sidechain: instrumento sin referencia seca" in text
+    assert "no problems detected" not in text
+    assert "Not checked: sidechain: instrument without a dry reference" in text
 
 
 def test_instrument_sidechain_skip_names_the_missing_dry_instrument_reference(tmp_path):
@@ -68,9 +68,9 @@ def test_instrument_sidechain_skip_names_the_missing_dry_instrument_reference(tm
     ctx = load_context(open_project(tmp_path), "v001")
     fx = SidechainFx(type="sidechain", key_track="drums", key_lane="kick", depth=0.6)
     assert _measure_duck(ctx, "bass", fx) is None
-    reason = next(s for s in ctx.skipped if "sidechain de 'bass'" in s)
-    assert "instrumento" in reason and "referencia seca" in reason
-    assert "stem fuente del chop" not in reason
+    reason = next(s for s in ctx.skipped if "sidechain on 'bass'" in s)
+    assert "instrument" in reason and "dry reference" in reason
+    assert "source stem" not in reason
 
 
 def test_ears_analyze_tool_writes_metrics(fixture_copy):
@@ -119,11 +119,11 @@ def test_summary_is_compact(tmp_path):
     generate(CorpusSpec(sr=24000, bars=8, defects=defects), root)
     m = analyze(open_project(root), "v001")
     lines = m.summary.splitlines()
-    # +3: headline, "(+N más)", skipped — plus the always-on balance line (WP18)
+    # +3: headline, "(+N more)", skipped — plus the always-on balance line (WP18)
     assert len(lines) <= MAX_ALARM_LINES + 3
     assert len(m.summary) < 2000
     assert lines[0].startswith("v001:") and "LUFS" in lines[0]
-    assert any(line.startswith("- PROBLEMA") for line in lines)
+    assert any(line.startswith("- PROBLEM") for line in lines)
 
 
 def test_compare_versions(tmp_path):
@@ -333,4 +333,4 @@ def test_a_failing_metric_is_reported_not_fatal(fixture_copy, monkeypatch):
     monkeypatch.setattr(core, "measure_clicks", boom)
     m = analyze(fixture_copy, "v001")
     assert m.clicks.count == 0
-    assert any(s.startswith("clicks: error interno (KeyError") for s in m.skipped)
+    assert any(s.startswith("clicks: internal error (KeyError") for s in m.skipped)

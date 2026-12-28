@@ -28,7 +28,7 @@ export function isWav(buf: ArrayBuffer): boolean {
 
 export function decodeWav(buf: ArrayBuffer): DecodedWav {
   const v = new DataView(buf);
-  if (!isWav(buf)) throw new Error("No es un archivo RIFF/WAVE");
+  if (!isWav(buf)) throw new Error("Not a RIFF/WAVE file");
   let pos = 12;
   let fmt: { format: number; channels: number; sampleRate: number; bits: number; blockAlign: number } | null = null;
   let dataStart = -1;
@@ -57,10 +57,10 @@ export function decodeWav(buf: ArrayBuffer): DecodedWav {
     }
     pos = body + size + (size % 2);
   }
-  if (!fmt) throw new Error("WAV sin chunk fmt");
-  if (dataStart < 0) throw new Error("WAV sin chunk data");
+  if (!fmt) throw new Error("WAV without a fmt chunk");
+  if (dataStart < 0) throw new Error("WAV without a data chunk");
   const { format, channels: nch, sampleRate, bits } = fmt;
-  if (nch < 1) throw new Error("WAV sin canales");
+  if (nch < 1) throw new Error("WAV without channels");
   const bytes = bits / 8;
   const blockAlign = fmt.blockAlign || nch * bytes;
   const frames = Math.floor(dataLen / blockAlign);
@@ -103,11 +103,11 @@ export function decodeWav(buf: ArrayBuffer): DecodedWav {
       } else if (bits === 8) {
         for (let i = 0; i < frames; i++, o += blockAlign) ch[i] = (u8[o] - 128) / 128;
       } else {
-        throw new Error(`WAV PCM de ${bits} bits no soportado`);
+        throw new Error(`${bits}-bit PCM WAV is not supported`);
       }
     }
   } else {
-    throw new Error(`Formato WAV ${format}/${bits} bits no soportado`);
+    throw new Error(`WAV format ${format}/${bits} bits is not supported`);
   }
   return { sampleRate, channels: out, frames, format: format === FMT_FLOAT ? "float" : "pcm", bitsPerSample: bits };
 }

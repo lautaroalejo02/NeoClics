@@ -85,7 +85,7 @@ def measure_low_end(ctx: RenderContext) -> tuple[LowEndMasking, list[Alarm]]:
 
     kl = kick_lane(ctx)
     if kl is None:
-        ctx.skipped.append("low_end: no hay carril de bombo (pattern) para comparar")
+        ctx.skipped.append("low_end: no kick lane (pattern) to compare against")
     else:
         _collisions(ctx, kl, env, energy, report, alarms)
     report.sidechain = _sidechains(ctx, alarms)
@@ -101,8 +101,8 @@ def measure_low_end(ctx: RenderContext) -> tuple[LowEndMasking, list[Alarm]]:
                     tl,
                     "no_sidechain",
                     "info",
-                    f"`{sample.id}` no respira con el bombo: el bombeo por sidechain es una "
-                    "firma del future funk.",
+                    f"`{sample.id}` does not breathe with the kick: sidechain pumping is a "
+                    "future funk signature.",
                     track=sample.id,
                     fix=sidechain_fix(sample, kl[0], kl[1], 0.6),
                 )
@@ -117,7 +117,7 @@ def _collisions(ctx, kl, env, energy, report: LowEndMasking, alarms: list[Alarm]
     report.kick = f"{ktrack}.{klane}"
     hits = [e.t for e in tl.lane_hits(ktrack).get(klane, [])]
     if not hits or ktrack not in ctx.stems:
-        ctx.skipped.append("low_end: el bombo no suena en este render")
+        ctx.skipped.append("low_end: the kick does not sound in this render")
         return
     lane_key = f"{ktrack}.{klane}" if klane in ctx.lanes.get(ktrack, {}) else ktrack
     kt, kp_lane = env(lane_key)
@@ -126,7 +126,7 @@ def _collisions(ctx, kl, env, energy, report: LowEndMasking, alarms: list[Alarm]
     k_levels = np.array([_window_mean(kt, kp, h, h + klen) for h in hits])
     ref = max((10 ** (v / 10) for v in energy.values()), default=0.0)
     if ref <= 0 or float(np.median(k_levels)) < ref * 10 ** (th.low_end_min_level_db / 10):
-        ctx.skipped.append("low_end: el bombo casi no tiene energía en 40-150 Hz")
+        ctx.skipped.append("low_end: the kick has almost no energy at 40-150 Hz")
         return
     collisions: list[LowEndCollision] = []
     for tid in ctx.stems:
@@ -172,20 +172,20 @@ def _collisions(ctx, kl, env, energy, report: LowEndMasking, alarms: list[Alarm]
         is_sample = track.clips is not None
         if is_sample:
             what = (
-                f"el bombo y los graves de `{tid}` se pisan en 40-150 Hz "
-                f"({len(hit_col)} de {len(hits)} golpes): el bombo se come al sample"
+                f"the kick and the low end of `{tid}` overlap at 40-150 Hz "
+                f"({len(hit_col)} of {len(hits)} hits): the kick swallows the sample"
             )
-            fix = hp_fix(track, 150) + " o " + sidechain_fix(track, ktrack, klane, 0.7)
+            fix = hp_fix(track, 150) + " or " + sidechain_fix(track, ktrack, klane, 0.7)
         else:
             what = (
-                f"`{tid}` y el bombo suenan juntos en 40-150 Hz en {len(hit_col)} de "
-                f"{len(hits)} golpes: se tapan y el grave se vuelve una bola"
+                f"`{tid}` and the kick sound together at 40-150 Hz on {len(hit_col)} of "
+                f"{len(hits)} hits: they mask each other and the low end turns to mud"
             )
             fix = sidechain_fix(track, ktrack, klane, 0.6)
             if track.instrument is not None:
-                fix += " o mové las notas del bajo a los contratiempos"
+                fix += " or move the bass notes to the off-beats"
         if med >= 0:
-            what += f" (`{tid}` está {med:+.0f} dB sobre el bombo)"
+            what += f" (`{tid}` is {med:+.0f} dB above the kick)"
         worst = max(hit_col, key=lambda c: c.margin_db)
         alarms.append(
             make_alarm(
@@ -230,16 +230,16 @@ def _sidechains(ctx: RenderContext, alarms: list[Alarm]) -> list[SidechainCheck]
                         tl,
                         "sidechain_missing",
                         "error",
-                        f"`{track.id}` no respira con `{fx.key_track}`: el sidechain declarado "
-                        f"(depth {fx.depth:g}, esperado -{exp:.0f} dB) no se oye "
-                        f"(medido -{max(check.measured_dip_db, 0):.1f} dB).",
+                        f"`{track.id}` does not breathe with `{fx.key_track}`: the declared "
+                        f"sidechain (depth {fx.depth:g}, expected -{exp:.0f} dB) cannot be heard "
+                        f"(measured -{max(check.measured_dip_db, 0):.1f} dB).",
                         track=track.id,
                         value=check.measured_dip_db,
                         threshold=th.duck_min_db,
                         unit="dB",
-                        fix=f"revisá `key_track`/`key_lane` de `{depth_path.rsplit('.', 1)[0]}`"
+                        fix=f"check `key_track`/`key_lane` of `{depth_path.rsplit('.', 1)[0]}`"
                         " "
-                        "(¿el key track tiene golpes en este rango?) o subí `depth` a 0.7.",
+                        "(does the key track have hits in this range?) or raise `depth` to 0.7.",
                     )
                 )
             elif check.measured_dip_db < th.duck_fraction * min(exp, 20.0):
@@ -248,15 +248,15 @@ def _sidechains(ctx: RenderContext, alarms: list[Alarm]) -> list[SidechainCheck]
                         tl,
                         "sidechain_weak",
                         "warn",
-                        f"El sidechain de `{track.id}` apenas se siente: baja "
-                        f"{check.measured_dip_db:.1f} dB y con depth {fx.depth:g} deberían ser "
+                        f"The sidechain on `{track.id}` is barely felt: it ducks "
+                        f"{check.measured_dip_db:.1f} dB and with depth {fx.depth:g} it should be "
                         f"~{exp:.0f}.",
                         track=track.id,
                         value=check.measured_dip_db,
                         threshold=round(th.duck_fraction * min(exp, 20.0), 1),
                         unit="dB",
-                        fix=f"subí `{depth_path}` a {min(0.9, fx.depth + 0.2):.1f} o revisá "
-                        "que nada después del sidechain lo esté aplastando.",
+                        fix=f"raise `{depth_path}` to {min(0.9, fx.depth + 0.2):.1f} or check "
+                        "that nothing after the sidechain is squashing it.",
                     )
                 )
             gap = _median_gap(tl.triggers(fx.key_track, fx.key_lane))
@@ -271,13 +271,13 @@ def _sidechains(ctx: RenderContext, alarms: list[Alarm]) -> list[SidechainCheck]
                         tl,
                         "sidechain_no_recovery",
                         "warn",
-                        f"El sidechain de `{track.id}` no alcanza a soltar entre golpes "
-                        f"({gap * 1000:.0f} ms): el sample queda siempre agachado.",
+                        f"The sidechain on `{track.id}` does not release between hits "
+                        f"({gap * 1000:.0f} ms): the sample stays ducked the whole time.",
                         track=track.id,
                         value=check.recovery_ms,
                         threshold=round(0.9 * gap * 1000, 1),
                         unit="ms",
-                        fix=f"bajá `{rel_path}` (hoy {fx.release_ms:g}) a ~{gap * 400:.0f}.",
+                        fix=f"lower `{rel_path}` (now {fx.release_ms:g}) to ~{gap * 400:.0f}.",
                     )
                 )
     return checks
@@ -438,7 +438,7 @@ def _measure_duck(ctx: RenderContext, tid: str, fx: SidechainFx) -> SidechainChe
         trig = [float(t) for t in o.times]
     y = ctx.mono(tid)
     if not np.any(y) or len(trig) < th.duck_min_triggers:
-        ctx.skipped.append(f"sidechain de '{tid}': {len(trig)} disparos en el render")
+        ctx.skipped.append(f"sidechain on '{tid}': {len(trig)} triggers in the render")
         return None
     times, stem_p = _envelope(y, ctx.sr)
     dry = dry_reference(ctx, tid, times)
@@ -446,13 +446,13 @@ def _measure_duck(ctx: RenderContext, tid: str, fx: SidechainFx) -> SidechainChe
         track = ctx.track(tid)
         if track is not None and track.instrument is not None:
             ctx.skipped.append(
-                f"sidechain de '{tid}': es un instrumento; falta una referencia seca "
-                "para distinguir el bombeo de la envolvente de sus notas"
+                f"sidechain on '{tid}': it is an instrument; a dry reference is missing "
+                "to tell the pumping from the envelope of its notes"
             )
             return None
         ctx.skipped.append(
-            f"sidechain de '{tid}': sin el stem fuente del chop en cache/stems no se puede "
-            "separar el bombeo del contenido del sample"
+            f"sidechain on '{tid}': without the chop's source stem in cache/stems the "
+            "pumping cannot be separated from the sample's content"
         )
         return None
     lag = _align_lag(10 * np.log10(stem_p + 1e-14), 10 * np.log10(np.nan_to_num(dry) + 1e-14), 10)
@@ -465,7 +465,7 @@ def _measure_duck(ctx: RenderContext, tid: str, fx: SidechainFx) -> SidechainChe
     tau, prof, used = duck_profile(stem_p, dry, times, trig, span)
     if used < th.duck_min_triggers:
         ctx.skipped.append(
-            f"sidechain de '{tid}': {used} disparos medibles (< {th.duck_min_triggers})"
+            f"sidechain on '{tid}': {used} measurable triggers (< {th.duck_min_triggers})"
         )
         return None
     prof = np.convolve(prof, np.ones(3) / 3.0, mode="same")

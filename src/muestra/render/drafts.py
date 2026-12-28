@@ -28,7 +28,7 @@ def draft_info(meta: dict) -> dict:
         "path": meta["mix"],
         "kind": "draft",
         "created_at": meta["created_at"],
-        "label": meta.get("summary") or "Borrador",
+        "label": meta.get("summary") or "Draft",
         "range_bars": meta["range_bars"],
         "duration_s": meta.get("duration_s"),
     }

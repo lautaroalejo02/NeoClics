@@ -497,7 +497,7 @@ export function Timeline({ onAudition }: { onAudition: (sound: string | SoundJso
         }}
         onWheel={onWheel}
         onContextMenu={(e) => e.preventDefault()}
-        aria-label="Arreglo: línea de tiempo"
+        aria-label="Arrangement: timeline"
         role="application"
       />
       <div className="tl-playhead" ref={headRef} aria-hidden="true" />

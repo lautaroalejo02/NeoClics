@@ -100,9 +100,9 @@ def _supplied_token(request) -> str:
 _TOKEN_PAGE = """<!doctype html><html><meta charset="utf-8"><title>Muestra</title>
 <style>body{font:18px system-ui;max-width:36rem;margin:12vh auto;padding:2rem;
 background:#14131b;color:#efedf5}code{color:#c7f9d6}</style>
-<h1>Muestra</h1><p>Para abrir el estudio desde otro dispositivo usá la dirección
-completa que muestra la terminal de la compu al arrancar <code>muestra serve</code>:
-termina en <code>?token=…</code>.</p></html>"""
+<h1>Muestra</h1><p>To open the studio from another device, use the full address
+that the computer's terminal prints when <code>muestra serve</code> starts:
+it ends in <code>?token=…</code>.</p></html>"""
 
 
 def _recover_renders(root: Path) -> None:
@@ -179,7 +179,7 @@ def create_app(
             return await call_next(request)
         supplied = _supplied_token(request)
         path = request.url.path
-        # Public shell lets the UI read ?token= and show its Spanish auth screen.
+        # Public shell lets the UI read ?token= and show its auth screen.
         if request.method in ("GET", "HEAD") and (path == "/" or path.startswith("/assets/")):
             response = await call_next(request)
             if secrets.compare_digest(supplied.encode(), token.encode()):

@@ -28,22 +28,22 @@ _BAND_HZ_TXT = {
     "air": "8-20 kHz",
 }
 _EXCESS_TXT = {
-    "sub": "sobra sub-grave: retumba y se come el headroom",
-    "bass": "graves pesados: el mix suena embarrado abajo",
-    "low_mid": "barro en los medios-graves: suena opaco, encajonado",
-    "mid": "medios al frente: suena nasal, de radio",
-    "high_mid": "medios-agudos ásperos: cansa al oído",
-    "presence": "agudos filosos: hats/claps lastiman",
-    "air": "demasiado brillo arriba: suena sibilante",
+    "sub": "too much sub: it booms and eats the headroom",
+    "bass": "heavy lows: the mix sounds muddy down low",
+    "low_mid": "mud in the low mids: it sounds dull, boxy",
+    "mid": "mids up front: it sounds nasal, like a radio",
+    "high_mid": "harsh upper mids: tiring on the ear",
+    "presence": "sharp highs: hats/claps hurt",
+    "air": "too much brightness up top: it sounds sibilant",
 }
 _DEFICIT_TXT = {
-    "sub": "le falta sub-grave: el bombo no empuja",
-    "bass": "flaco abajo: le falta cuerpo al bajo/bombo",
-    "low_mid": "hueco en los medios-graves: suena delgado",
-    "mid": "hueco en los medios: el sample queda lejos",
-    "high_mid": "le falta definición en 2-4 kHz",
-    "presence": "apagado: le falta presencia arriba",
-    "air": "oscuro: le falta aire/brillo",
+    "sub": "lacks sub: the kick does not push",
+    "bass": "thin down low: the bass/kick lacks body",
+    "low_mid": "hole in the low mids: it sounds thin",
+    "mid": "hole in the mids: the sample sits far back",
+    "high_mid": "lacks definition at 2-4 kHz",
+    "presence": "dull: lacks presence up top",
+    "air": "dark: lacks air/brightness",
 }
 
 
@@ -106,13 +106,13 @@ def measure_spectral(ctx: RenderContext) -> tuple[SpectralReport, list[Alarm]]:
         sev = "error" if abs(d) > 2 * tol else "warn"
         if automated:
             sev = "info"
-        who = f" (sobre todo `{culprit}`)" if culprit and excess else ""
+        who = f" (mostly `{culprit}`)" if culprit and excess else ""
         alarms.append(
             make_alarm(
                 tl,
                 f"spectral_{band}_{'excess' if excess else 'deficit'}",
                 sev,
-                f"{_BAND_HZ_TXT[band]}: {d:+.0f} dB vs referencia '{ref.name}' — "
+                f"{_BAND_HZ_TXT[band]}: {d:+.0f} dB vs reference '{ref.name}' — "
                 f"{(_EXCESS_TXT if excess else _DEFICIT_TXT)[band]}{who}.{message}",
                 track=culprit if excess else None,
                 value=d,
@@ -149,32 +149,38 @@ def _advice(
                 path, hz = lp
                 automated = is_automated(song, path)
                 if automated:
-                    extra = " Hay un barrido de low-pass automatizado: si es a propósito, ignoralo."
-                    return extra, f"revisá la automatización de `{path}`.", True
-                return extra, f"subí `{path}` (hoy {hz:g}) a ~16000.", False
-        return extra, "subí el `gain_db` de los hats/clap o del sample unos dB.", False
+                    extra = (
+                        " There is an automated low-pass sweep: if it is on purpose, ignore this."
+                    )
+                    return extra, f"check the automation of `{path}`.", True
+                return extra, f"raise `{path}` (now {hz:g}) to ~16000.", False
+        return extra, "raise the `gain_db` of the hats/clap or the sample by a few dB.", False
     if track is None:
-        return extra, "ajustá los `gain_db` de los tracks.", automated
+        return extra, "adjust the tracks' `gain_db`.", automated
     if excess and band in ("sub", "bass", "low_mid"):
         if track.clips is not None:
             to = {"sub": 60, "bass": 150, "low_mid": 250}[band]
             return (
                 extra,
-                hp_fix(track, to) + f" o bajá `tracks.{track.id}.gain_db` {amount} dB.",
+                hp_fix(track, to) + f" or lower `tracks.{track.id}.gain_db` by {amount} dB.",
                 False,
             )
         return (
             extra,
-            f"bajá `tracks.{track.id}.gain_db` (hoy {track.gain_db:g}) {amount} dB.",
+            f"lower `tracks.{track.id}.gain_db` (now {track.gain_db:g}) by {amount} dB.",
             False,
         )
     if excess:
         lp = lp_path(track)
         if lp and band in ("presence", "air"):
-            return extra, f"bajá `{lp[0]}` (hoy {lp[1]:g}) o el `gain_db` de `{track.id}`.", False
+            return (
+                extra,
+                f"lower `{lp[0]}` (now {lp[1]:g}) or the `gain_db` of `{track.id}`.",
+                False,
+            )
         return (
             extra,
-            f"bajá `tracks.{track.id}.gain_db` (hoy {track.gain_db:g}) {amount} dB.",
+            f"lower `tracks.{track.id}.gain_db` (now {track.gain_db:g}) by {amount} dB.",
             False,
         )
     # deficits in the low/mid region
@@ -182,12 +188,24 @@ def _advice(
         basses = [t for t in song.tracks if t.instrument is not None and not t.mute]
         if basses:
             b = basses[0]
-            return extra, f"subí `tracks.{b.id}.gain_db` (hoy {b.gain_db:g}) {amount} dB.", False
+            return (
+                extra,
+                f"raise `tracks.{b.id}.gain_db` (now {b.gain_db:g}) by {amount} dB.",
+                False,
+            )
     elif samples:  # mids: the sample is what carries them in this genre
         smp = samples[0]
         hp = find_fx(smp, HighpassFx)
         if band == "low_mid" and hp and hp[1].cutoff_hz > 200:
             path = fx_param_path(smp, hp[0], "cutoff_hz")
-            return extra, f"bajá `{path}` (hoy {hp[1].cutoff_hz:g}) a ~150.", False
-        return extra, f"subí `tracks.{smp.id}.gain_db` (hoy {smp.gain_db:g}) {amount} dB.", False
-    return extra, f"subí `tracks.{track.id}.gain_db` (hoy {track.gain_db:g}) {amount} dB.", False
+            return extra, f"lower `{path}` (now {hp[1].cutoff_hz:g}) to ~150.", False
+        return (
+            extra,
+            f"raise `tracks.{smp.id}.gain_db` (now {smp.gain_db:g}) by {amount} dB.",
+            False,
+        )
+    return (
+        extra,
+        f"raise `tracks.{track.id}.gain_db` (now {track.gain_db:g}) by {amount} dB.",
+        False,
+    )

@@ -37,7 +37,7 @@ await shot("phone-dark-keyboard", phone, "dark", async (p) => {
   await p.setViewportSize({ width: 390, height: 380 });
   await p.waitForTimeout(500);
   const input = p.getByTestId("quick-comment-input");
-  await input.fill("el bajo tapa al bombo");
+  await input.fill("the bass covers the kick");
   const box = await input.boundingBox();
   const vh = await p.evaluate(() => window.innerHeight);
   console.log("keyboard: input box", JSON.stringify(box), "viewport h", vh, "visible:", box && box.y >= 0 && box.y + box.height <= vh);

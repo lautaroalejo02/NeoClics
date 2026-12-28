@@ -41,7 +41,7 @@
           "title": "Moved Ms"
         },
         "note": {
-          "description": "Spanish: what this chop now refers to.",
+          "description": "What this chop now refers to (English text).",
           "title": "Note",
           "type": "string"
         },
@@ -116,7 +116,7 @@
           "type": "integer"
         },
         "label": {
-          "description": "Short Spanish description for the human.",
+          "description": "Short English description for the human.",
           "title": "Label",
           "type": "string"
         },

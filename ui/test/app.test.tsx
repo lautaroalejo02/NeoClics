@@ -58,7 +58,7 @@ describe("App against the mock", () => {
     expect(screen.getByTestId("hear-b").textContent).toContain("v002");
     // loudness match is ON by default and says what it does
     expect((screen.getByTestId("loudness-match") as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByTestId("loudness-note").textContent).toMatch(/baja .* dB/);
+    expect(screen.getByTestId("loudness-note").textContent).toMatch(/down .* dB/);
   });
 
   it("A/B: S flips to the other side of the pair", async () => {
@@ -87,24 +87,24 @@ describe("App against the mock", () => {
     await user.keyboard("m");
     const input = await screen.findByTestId("quick-comment-input");
     expect(document.activeElement).toBe(input);
-    await user.keyboard("el bombo se come al sample{Enter}");
+    await user.keyboard("the kick swallows the sample{Enter}");
     await waitFor(async () => {
       const r = await lastReceived();
-      expect(r?.event).toMatchObject({ type: "comment", version: "v004", at_s: 9.432, text: "el bombo se come al sample" });
+      expect(r?.event).toMatchObject({ type: "comment", version: "v004", at_s: 9.432, text: "the kick swallows the sample" });
       expect(r.valid).toBe(true);
     });
     expect(screen.queryByTestId("quick-comment")).toBeNull();
     // shows up immediately as pending for the agent
     const list = screen.getAllByTestId("feedback-list")[0];
-    expect(within(list).getAllByText("el bombo se come al sample").length).toBeGreaterThan(0);
+    expect(within(list).getAllByText("the kick swallows the sample").length).toBeGreaterThan(0);
   });
 
   it("comment pinned to a track", async () => {
     const { user } = await boot();
     await user.click(screen.getByTestId("comment-here"));
     await user.click(within(screen.getByTestId("quick-comment")).getByRole("button", { name: "drums" }));
-    await user.type(screen.getByTestId("quick-comment-input"), "flojo el clap{Enter}");
-    await waitFor(async () => expect((await lastReceived())?.event).toMatchObject({ track: "drums", text: "flojo el clap" }));
+    await user.type(screen.getByTestId("quick-comment-input"), "the clap is weak{Enter}");
+    await waitFor(async () => expect((await lastReceived())?.event).toMatchObject({ track: "drums", text: "the clap is weak" }));
   });
 
   it("Escape cancels the quick comment without sending", async () => {
@@ -112,7 +112,7 @@ describe("App against the mock", () => {
     const before = (await mock.received()).length;
     await user.keyboard("m");
     await screen.findByTestId("quick-comment-input");
-    await user.keyboard("borrador{Escape}");
+    await user.keyboard("a draft{Escape}");
     expect(screen.queryByTestId("quick-comment")).toBeNull();
     expect((await mock.received()).length).toBe(before);
   });
@@ -130,17 +130,17 @@ describe("App against the mock", () => {
   it("general comment box (Enter sends, attached to the version)", async () => {
     const { user } = await boot();
     const box = screen.getAllByTestId("general-comment")[0];
-    await user.type(box, "el final queda vacío{Enter}");
-    await waitFor(async () => expect((await lastReceived())?.event).toMatchObject({ type: "comment", version: "v004", text: "el final queda vacío" }));
+    await user.type(box, "the ending feels empty{Enter}");
+    await waitFor(async () => expect((await lastReceived())?.event).toMatchObject({ type: "comment", version: "v004", text: "the ending feels empty" }));
     expect((box as HTMLTextAreaElement).value).toBe("");
   });
 
-  it("mute switches to stems and shows the 'sin master' indicator", async () => {
+  it("mute switches to stems and shows the 'without master' indicator", async () => {
     const { engine, user } = await boot();
     await user.click(screen.getByTestId("mute-drums"));
     expect(engine.mixer?.tracks.drums.mute).toBe(true);
     expect(await screen.findByTestId("stems-badge")).toBeTruthy();
-    expect(screen.getByTestId("stems-badge").textContent).toContain("stems sin master");
+    expect(screen.getByTestId("stems-badge").textContent).toContain("stems without master");
     await user.click(screen.getByTestId("mute-drums"));
     expect(screen.queryByTestId("stems-badge")).toBeNull();
   });
@@ -150,7 +150,7 @@ describe("App against the mock", () => {
     store.startBlind(() => 0.2); // X = A (v004)
     await screen.findByTestId("blind-x");
     expect(screen.getByTestId("now-version").textContent).toBe("X");
-    expect(screen.getByTestId("versions").textContent).toContain("Modo ciego");
+    expect(screen.getByTestId("versions").textContent).toContain("Blind mode");
     expect(screen.getByTestId("blind-x").textContent).not.toContain("v00");
     await user.click(screen.getByTestId("pick-y"));
     await waitFor(async () => {
@@ -166,15 +166,15 @@ describe("App against the mock", () => {
     await user.click(screen.getByTestId("tab-chops"));
     const card = await screen.findByTestId("cand-cand2");
     await user.click(card);
-    await user.click(within(card).getByRole("button", { name: "Inicio de cand2: un beat más" }));
-    await user.click(within(card).getByRole("button", { name: "Largo de cand2: un beat menos" }));
+    await user.click(within(card).getByRole("button", { name: "Start of cand2: one beat more" }));
+    await user.click(within(card).getByRole("button", { name: "Length of cand2: one beat less" }));
     await user.click(screen.getByTestId("confirm-chop"));
     await waitFor(async () => {
       const r = await lastReceived();
       expect(r.event).toMatchObject({ type: "chop_choice", candidate_id: "cs001/cand2", adjust: { start_beats: 1, length_beats: -1 } });
       expect(r.valid).toBe(true);
     });
-    expect(await screen.findByText(/elegido: cand2 \(vos\)/)).toBeTruthy();
+    expect(await screen.findByText(/chosen: cand2 \(you\)/)).toBeTruthy();
   });
 
   describe("manual chop choice (WP14 finding 2)", () => {
@@ -186,14 +186,14 @@ describe("App against the mock", () => {
       return b;
     }
 
-    it("success says what happened, in Spanish, and shows it in Chops and in the feedback list", async () => {
+    it("success says what happened, in plain words, and shows it in Chops and in the feedback list", async () => {
       const { user } = await openChops();
       await user.click(screen.getByTestId("confirm-chop"));
       const out = await screen.findByTestId("chop-outcome");
       expect(out.dataset.status).toBe("ok");
-      expect(out.textContent).toContain("Elegiste el candidato 2; el agente lo va a usar en la próxima versión.");
-      expect(await screen.findByText(/elegido: cand2 \(vos\)/)).toBeTruthy();
-      await user.click(screen.getByRole("button", { name: "Todo" }));
+      expect(out.textContent).toContain("You picked candidate 2; the agent will use it in the next version.");
+      expect(await screen.findByText(/chosen: cand2 \(you\)/)).toBeTruthy();
+      await user.click(screen.getByRole("button", { name: "All" }));
       expect(within(screen.getByTestId("feedback-list")).getAllByText(/cs001\/cand2/).length).toBeGreaterThan(0);
     });
 
@@ -201,20 +201,20 @@ describe("App against the mock", () => {
       await setChoose("newid");
       const { user } = await openChops();
       await user.click(screen.getByTestId("confirm-chop"));
-      expect((await screen.findByTestId("chop-outcome")).textContent).toMatch(/Quedó guardado como chop «c1_2» \(no pisé «c1»\)/);
+      expect((await screen.findByTestId("chop-outcome")).textContent).toMatch(/It was saved as chop “c1_2” \(“c1” was not overwritten\)/);
       await setChoose("rescale");
       await user.click(screen.getByTestId("confirm-chop"));
-      await waitFor(() => expect(screen.getByTestId("chop-outcome").textContent).toContain("Ajusté la repetición del clip (repetición 8 → 5)"));
+      await waitFor(() => expect(screen.getByTestId("chop-outcome").textContent).toContain("I adjusted the clip's repeats (repeat 8 → 5)"));
     });
 
-    it("an English backend error is never the primary message; the one-click comment keeps the choice", async () => {
+    it("the backend's raw error is never the primary message; the one-click comment keeps the choice", async () => {
       await setChoose("fail");
       const { user } = await openChops();
       await user.click(screen.getByTestId("confirm-chop"));
       const out = await screen.findByTestId("chop-outcome");
       expect(out.dataset.status).toBe("error");
       const primary = out.querySelector("strong")!.textContent!;
-      expect(primary).toMatch(/Ese corte es más largo/);
+      expect(primary).toMatch(/That cut is longer/);
       expect(primary).not.toContain("Clip ends");
       expect(out.textContent).toContain("Clip ends at beat 128"); // kept as secondary detail
       // nothing was recorded yet...
@@ -226,7 +226,7 @@ describe("App against the mock", () => {
         expect(r.valid).toBe(true);
         expect(r.event).toMatchObject({ type: "comment" });
         expect(String(r.event.text)).toContain("cs001/cand2");
-        expect(String(r.event.text)).toContain("«c1»");
+        expect(String(r.event.text)).toContain("“c1”");
       });
       expect(screen.getByTestId("chop-outcome").dataset.status).toBe("commented");
       expect(screen.queryByTestId("chop-as-comment")).toBeNull();
@@ -254,20 +254,20 @@ describe("App against the mock", () => {
       expect(row.dataset.noaudio).toBe("true");
       expect(row.className).toContain("ghost");
       // summary + the human's feedback survive
-      expect(row.textContent).toContain("Abrí el filtro del sample");
-      expect(within(screen.getByTestId("version-v001")).getByText(/me gustó/)).toBeTruthy();
+      expect(row.textContent).toContain("Opened the sample filter");
+      expect(within(screen.getByTestId("version-v001")).getByText(/liked/)).toBeTruthy();
       // clear message, no play / A-B affordances
-      expect(screen.getByTestId("noaudio-v003").textContent).toContain("Sin audio: pedile al agente que la regenere (render de v003)");
-      expect(within(row).queryByRole("button", { name: /Escuchar v003/ })).toBeNull();
-      expect(within(row).queryByRole("button", { name: /v003 como A/ })).toBeNull();
-      expect(within(row).queryByRole("button", { name: /v003 como B/ })).toBeNull();
+      expect(screen.getByTestId("noaudio-v003").textContent).toContain("No audio: ask the agent to regenerate it (render v003)");
+      expect(within(row).queryByRole("button", { name: /Listen to v003/ })).toBeNull();
+      expect(within(row).queryByRole("button", { name: /v003 as A/ })).toBeNull();
+      expect(within(row).queryByRole("button", { name: /v003 as B/ })).toBeNull();
       await user.click(row);
       expect(engine.calls.some((c) => c[0] === "select" && c[1] === "v003")).toBe(false);
       // the copy button puts the request on the clipboard
       const written: string[] = [];
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t: string) => void written.push(t) } });
       await user.click(screen.getByTestId("copy-regen-v003"));
-      expect(written[0]).toContain("render de v003");
+      expect(written[0]).toContain("rendering v003");
       expect(written[0]).toContain("v003");
       // number keys still map to versions with audio only
       expect(store.versionAt(2)).toBe("v004");
@@ -281,7 +281,7 @@ describe("App against the mock", () => {
       void store;
       expect(screen.queryByTestId("empty")).toBeNull();
       const card = await screen.findByTestId("no-audio");
-      expect(card.textContent).toContain("render de v004");
+      expect(card.textContent).toContain("render v004");
       expect(screen.getAllByTestId(/^version-v00[1-4]$/)).toHaveLength(4);
     });
   });
@@ -296,9 +296,9 @@ describe("App against the mock", () => {
       await fetch(`${mock.url}/debug/draft`, { method: "POST" });
       const { engine, user } = await boot();
       const area = await screen.findByTestId("drafts");
-      expect(area.textContent).toContain("Borradores y previews");
-      expect(area.textContent).toContain("no es una versión");
-      expect(area.textContent).toContain("compases 1–2");
+      expect(area.textContent).toContain("Drafts and previews");
+      expect(area.textContent).toContain("not a version");
+      expect(area.textContent).toContain("bars 1–2");
       // it is not in the version list
       expect(screen.getByTestId("versions").querySelectorAll("[data-testid^='version-']")).toHaveLength(4);
       await user.click(screen.getByTestId("play-draft-d001"));
@@ -310,13 +310,13 @@ describe("App against the mock", () => {
       const { store } = await boot({ ws: true });
       await waitFor(() => expect(store.state.ws).toBe("open"), { timeout: 5000 });
       expect(screen.queryByTestId("drafts")).toBeNull();
-      await fetch(`${mock.url}/debug/draft?label=Probando%20el%20bombo`, { method: "POST" });
-      expect((await screen.findByTestId("drafts", {}, { timeout: 4000 })).textContent).toContain("Probando el bombo");
+      await fetch(`${mock.url}/debug/draft?label=Trying%20the%20kick`, { method: "POST" });
+      expect((await screen.findByTestId("drafts", {}, { timeout: 4000 })).textContent).toContain("Trying the kick");
       store.destroy();
     });
   });
 
-  it("chops: 'escuchar la grilla' shows the corrected grid and plays its click previews", async () => {
+  it("chops: 'listen to the grid' shows the corrected grid and plays its click previews", async () => {
     const fs = await import("node:fs");
     const path = await import("node:path");
     const project = path.join(mock.dir, "project");
@@ -326,40 +326,40 @@ describe("App against the mock", () => {
       origin: "auto", tempo_factor: 0.5, beat_phase: 0, downbeat_shift_beats: 0, beats_per_bar: 4,
       tempo_range_bpm: [70, 160], raw: { bpm_global: 250, beats_s: analysis.beats_s, downbeats_s: analysis.downbeats_s },
       tempo_confidence: 0.7, bar_phase_confidence: 0.5, ask_human: true,
-      reason: "El tracker leyó 250 BPM (contó corcheas); se tomó un beat de cada dos: 125 BPM.", alternatives: [],
+      reason: "The tracker read 250 BPM (it counted eighth notes); every other beat was taken: 125 BPM.", alternatives: [],
     };
     fs.writeFileSync(apath, JSON.stringify(analysis));
     const gdir = path.join(project, "cache", "previews", "src1", "grid");
     fs.mkdirSync(gdir, { recursive: true });
-    const preview = { path: "cache/previews/src1/grid/mix-abc.wav", label: "grilla actual", applied: true, tempo_factor: 0.5, beat_phase: 0, downbeat_shift_beats: 0, beats_per_bar: 4, bpm: 125, start_downbeat: 1, start_s: 0, end_s: 8, bars: 4 };
-    const alt = { ...preview, path: "cache/previews/src1/grid/mix-def.wav", label: "el uno dos tiempos más tarde", applied: false, downbeat_shift_beats: 2 };
+    const preview = { path: "cache/previews/src1/grid/mix-abc.wav", label: "current grid", applied: true, tempo_factor: 0.5, beat_phase: 0, downbeat_shift_beats: 0, beats_per_bar: 4, bpm: 125, start_downbeat: 1, start_s: 0, end_s: 8, bars: 4 };
+    const alt = { ...preview, path: "cache/previews/src1/grid/mix-def.wav", label: "the downbeat two beats later", applied: false, downbeat_shift_beats: 2 };
     fs.writeFileSync(path.join(gdir, "index.json"), JSON.stringify({ source_id: "src1", created_at: "2026-11-17T00:00:00Z", bpm: 125, raw_bpm: 250, previews: [preview, alt] }));
     const { engine, user } = await boot();
     await user.click(screen.getByTestId("tab-chops"));
     const panel = await screen.findByTestId("grid-src1");
-    expect(panel.textContent).toContain("el detector leyó 250");
-    expect(panel.textContent).toContain("confirmala de oído");
+    expect(panel.textContent).toContain("the detector read 250");
+    expect(panel.textContent).toContain("confirm it by ear");
     const buttons = within(panel).getAllByTestId("grid-preview");
-    expect(buttons.map((b) => b.textContent?.trim())).toEqual(["Actual", "el uno dos tiempos más tarde"]);
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual(["Current", "the downbeat two beats later"]);
     await user.click(buttons[1]);
     expect(engine.calls).toContainEqual(["playPreview", `grid:src1:${alt.path}`]);
   });
 
-  it("oídos: alarms in Spanish, clickable to jump", async () => {
+  it("ears: alarms in plain words, clickable to jump", async () => {
     const { engine, user } = await boot();
     await user.keyboard("2"); // v002 has positioned alarms
     await user.click(screen.getByTestId("tab-ears"));
-    const btn = await screen.findByRole("button", { name: /Graves que se pisan/ });
+    const btn = await screen.findByRole("button", { name: /Low end clashing/ });
     await user.click(btn);
     expect(engine.last("seek")).toEqual(["seek", 2]);
-    expect(screen.getByTestId("lufs-delta").textContent).toMatch(/dB (más fuerte|más bajo) que v00\d/);
+    expect(screen.getByTestId("lufs-delta").textContent).toMatch(/dB (louder|quieter) than v00\d/);
   });
 
   it("live: a render job shows progress and the new version is offered as B", async () => {
     const { store } = await boot({ ws: true });
     await waitFor(() => expect(store.state.ws).toBe("open"), { timeout: 5000 });
     await fetch(`${mock.url}/debug/render?ms=1200`, { method: "POST" });
-    expect(await screen.findByText("Renderizando versión", {}, { timeout: 4000 })).toBeTruthy();
+    expect(await screen.findByText("Rendering version", {}, { timeout: 4000 })).toBeTruthy();
     const offer = await screen.findByTestId("offer", {}, { timeout: 8000 });
     expect(offer.textContent).toContain("v005");
     fireEvent.click(screen.getByTestId("offer-compare"));
@@ -371,8 +371,8 @@ describe("App against the mock", () => {
   it("feedback written elsewhere arrives over the websocket", async () => {
     const { store } = await boot({ ws: true });
     await waitFor(() => expect(store.state.ws).toBe("open"), { timeout: 5000 });
-    await new MuestraClient({ baseUrl: mock.url }).appendFeedback({ ts: new Date().toISOString(), type: "comment", text: "desde otra pestaña" });
-    expect((await screen.findAllByText("desde otra pestaña", {}, { timeout: 4000 })).length).toBe(1);
+    await new MuestraClient({ baseUrl: mock.url }).appendFeedback({ ts: new Date().toISOString(), type: "comment", text: "from another tab" });
+    expect((await screen.findAllByText("from another tab", {}, { timeout: 4000 })).length).toBe(1);
     store.destroy();
   });
 
@@ -389,7 +389,7 @@ describe("App against the mock", () => {
     );
     await act(() => store.init());
     const empty = await screen.findByTestId("empty");
-    expect(empty.textContent).toContain("Armame un loop future funk");
+    expect(empty.textContent).toContain("Make me a 16-bar future funk loop");
   });
 
   it("API down → explains how to start it", async () => {

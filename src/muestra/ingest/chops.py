@@ -115,7 +115,7 @@ def loop_continuity(audio, sr, start, end) -> float:
 def score_loop(audio, sr, start, end, beats, stem, vocal=None, reference=None) -> CandidateScore:
     excerpt = audio[round(start * sr) : round(end * sr)].mean(axis=1)
     if len(excerpt) < 4:
-        return CandidateScore(value=0, reasons=["El corte es demasiado corto para evaluar."])
+        return CandidateScore(value=0, reasons=["The cut is too short to evaluate."])
     seam = loop_continuity(audio, sr, start, end)
     grid = np.array(beats)
     intervals = np.diff(grid[(grid >= start - 1e-6) & (grid <= end + 1e-6)])
@@ -165,12 +165,11 @@ def score_loop(audio, sr, start, end, beats, stem, vocal=None, reference=None) -
     return CandidateScore(
         value=score,
         reasons=[
-            f"Continuidad del loop: {seam:.3f} (espectro a 80/320 ms, nivel y salto de la junta).",
-            f"Pulso estable: {stability:.3f}; irregularidad residual {jitter * 100:.2f}% "
-            "descontando la deriva gradual del tempo.",
-            f"Energía relativa: {energy:.3f}; ataques por segundo: {onset_rate:.2f}.",
-            f"Contenido tonal: {harmonic:.3f}; coincidencia con voz "
-            f"(posible filtración): {bleed:.3f}.",
+            f"Loop continuity: {seam:.3f} (spectrum at 80/320 ms, level and jump at the seam).",
+            f"Steady pulse: {stability:.3f}; residual irregularity {jitter * 100:.2f}% "
+            "after discounting gradual tempo drift.",
+            f"Relative energy: {energy:.3f}; onsets per second: {onset_rate:.2f}.",
+            f"Tonal content: {harmonic:.3f}; overlap with vocals (possible bleed): {bleed:.3f}.",
         ],
     )
 
@@ -249,7 +248,7 @@ def find(project: Project, source_id: str, query: ChopQuery) -> tuple[ChopCandid
         return score.value, start, end, index, length, score
 
     if query.at_s is not None:
-        # "el riff del 0:15": the downbeat nearest that time first (best length
+        # "the riff at 0:15": the downbeat nearest that time first (best length
         # there), then the other lengths at that start, then neighbouring bars.
         times = np.asarray(analysis.downbeats_s)
         order = list(np.argsort(np.abs(times - query.at_s), kind="stable")[: 2 * query.n + 2] + 1)
@@ -329,8 +328,8 @@ def find(project: Project, source_id: str, query: ChopQuery) -> tuple[ChopCandid
                 looped = np.tile(rendered, (2, 1))
                 preview_sr = sr
                 score.reasons.append(
-                    "Preview sin warp: render_chop aún no está implementado; "
-                    "extracto original con fundidos de 5 ms."
+                    "Preview without warp: render_chop is not implemented yet; "
+                    "original excerpt with 5 ms fades."
                 )
             preview = preview_dir / f"cand{number}.wav"
             sf.write(preview, looped, preview_sr, subtype="PCM_24")
@@ -353,10 +352,10 @@ def find(project: Project, source_id: str, query: ChopQuery) -> tuple[ChopCandid
             )
         best = candidates[0]
         justification = (
-            f"Elijo este loop de {best.length_beats / 4:g} compases porque combina una vuelta "
-            "fluida con un pulso regular y suficiente movimiento para sostener el groove. "
-            f"Empieza en el primer tiempo a {best.start_s:.2f} s; "
-            f"tempo local {best.local_bpm:.1f} BPM. " + " ".join(best.score.reasons)
+            f"I pick this {best.length_beats / 4:g}-bar loop because it combines a smooth "
+            "turnaround with a steady pulse and enough movement to carry the groove. "
+            f"It starts on the downbeat at {best.start_s:.2f} s; "
+            f"local tempo {best.local_bpm:.1f} BPM. " + " ".join(best.score.reasons)
         )
         candidate_set = ChopCandidateSet(
             set_id=set_id,
@@ -411,7 +410,7 @@ def choose(project: Project, candidate_id: str, chop_id: str, mode: str, adjust:
     """Write a candidate into song.yaml as ``chop_id``.
 
     Returns ``(set, chop, path, outcome)``; ``outcome`` has ``chop_id`` (the
-    id actually written), ``repeat_changes``, ``message`` (Spanish, for the
+    id actually written), ``repeat_changes``, ``message`` (English, for the
     human) and ``agent_todo`` (what the agent must still wire in, or None).
     A manual choice is recorded in feedback.jsonl BEFORE anything can fail,
     so the agent always learns what the human picked.
@@ -422,8 +421,8 @@ def choose(project: Project, candidate_id: str, chop_id: str, mode: str, adjust:
         if len(matches) != 1:
             raise MuestraError.one(
                 "ref_not_found",
-                f"No encuentro la tanda de candidatos {set_id}.",
-                hint="Pedile al agente que busque candidatos de nuevo (source.find_chops).",
+                f"Candidate set {set_id} was not found.",
+                hint="Ask the agent to search for candidates again (source.find_chops).",
             )
         path = matches[0]
         candidate_set = read_set(path)
@@ -431,8 +430,8 @@ def choose(project: Project, candidate_id: str, chop_id: str, mode: str, adjust:
         if candidate is None:
             raise MuestraError.one(
                 "ref_not_found",
-                f"No existe el candidato {candidate_id}.",
-                hint=f"Elegí uno de: {', '.join(c.id for c in candidate_set.candidates)}.",
+                f"Candidate {candidate_id} does not exist.",
+                hint=f"Pick one of: {', '.join(c.id for c in candidate_set.candidates)}.",
             )
         adjust = adjust or ChopAdjust()
         now = datetime.now(UTC)
@@ -448,8 +447,7 @@ def choose(project: Project, candidate_id: str, chop_id: str, mode: str, adjust:
         ):
             raise MuestraError.one(
                 "stale_candidates",
-                "El audio o la grilla de la fuente cambiaron desde que se propusieron "
-                "estos candidatos.",
+                "The source audio or grid changed since these candidates were proposed.",
                 hint="Run source.find_chops again before choosing.",
             )
         try:
@@ -469,15 +467,15 @@ def choose(project: Project, candidate_id: str, chop_id: str, mode: str, adjust:
         ):
             raise MuestraError.one(
                 "chop_overrun",
-                "Con ese ajuste el corte se sale de los tiempos detectados del tema.",
-                hint="Probá un ajuste más chico de inicio o de largo.",
+                "With that adjustment the cut runs past the song's detected beats.",
+                hint="Try a smaller start or length adjustment.",
             )
         stem_path(project, analysis, chop.stem)
         song = load_song(project)
         if chop.source not in {s.id for s in song.sources}:
             raise MuestraError.one(
                 "ref_not_found",
-                "La fuente de este candidato no está en song.yaml.",
+                "This candidate's source is not in song.yaml.",
                 hint=f"Add source {chop.source} to song.yaml sources first.",
             )
         changes, clean = _repeat_plan(song, chop_id, chop.length_beats)
@@ -523,12 +521,12 @@ def choose(project: Project, candidate_id: str, chop_id: str, mode: str, adjust:
             candidate_id=candidate_id, mode=mode, adjust=adjust, at=now, chop_id=written
         )
         write_json(path, candidate_set.model_dump(mode="json"))
-        beats = f"{chop.length_beats:g} tiempos"
+        beats = f"{chop.length_beats:g} {'beat' if chop.length_beats == 1 else 'beats'}"
         if written != chop_id:
             message = (
-                f"Listo: guardé tu elección como un chop nuevo, {written} ({beats}), porque "
-                f"no entra justo en el lugar de {chop_id}. El agente lo va a acomodar en el "
-                "arreglo."
+                f"Done: I saved your choice as a new chop, {written} ({beats}), because "
+                f"it does not fit exactly in place of {chop_id}. The agent will fit it into "
+                "the arrangement."
             )
             agent_todo = (
                 f"The human chose {candidate_id} ({chop.length_beats:g} beats). It was written "
@@ -540,12 +538,12 @@ def choose(project: Project, candidate_id: str, chop_id: str, mode: str, adjust:
         elif changes:
             detail = ", ".join(f"{t} {a}→{b}" for t, _, a, b in changes)
             message = (
-                f"Listo: el chop {chop_id} ahora dura {beats}; para que el loop siga ocupando "
-                f"lo mismo ajusté las repeticiones ({detail})."
+                f"Done: chop {chop_id} now lasts {beats}; to keep the loop filling the same "
+                f"span I adjusted the repeats ({detail})."
             )
             agent_todo = None
         else:
-            message = f"Listo: el chop {chop_id} quedó como elegiste ({beats})."
+            message = f"Done: chop {chop_id} is set as you chose ({beats})."
             agent_todo = None
         outcome = {
             "chop_id": written,

@@ -28,14 +28,14 @@ test("without Web Audio the app still loads and says why it is silent", async ({
   await load(page);
   if (await hasWebAudio(page)) test.skip(true, "this engine has Web Audio");
   await expect(page.getByTestId("play")).toBeVisible();
-  await expect(page.getByText("Este navegador no tiene Web Audio")).toBeVisible();
+  await expect(page.getByText("This browser has no Web Audio")).toBeVisible();
   // everything that does not need audio still works: leave feedback
   await page.getByTestId("tab-feedback").tap().catch(() => undefined);
   const box = page.getByTestId("general-comment");
   if (await box.isVisible()) {
-    await box.fill("sin audio pero comento igual");
+    await box.fill("no audio but I comment anyway");
     await box.press("Enter");
-    await expect(page.getByTestId("feedback-list")).toContainText("sin audio pero comento igual");
+    await expect(page.getByTestId("feedback-list")).toContainText("no audio but I comment anyway");
   }
 });
 

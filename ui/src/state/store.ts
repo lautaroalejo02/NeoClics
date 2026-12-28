@@ -26,7 +26,7 @@ import { computePeaks, peaksFromPayload } from "../audio/signal";
 import * as fb from "../feedback/events";
 import { BEATS_PER_BAR, defaultLoopAt, secondsToBeats, stepSeek, type Timing } from "../music/time";
 import { loudnessOffsets, sortVersions, versionNumber } from "./derive";
-import { friendlyError, signed } from "../text/es";
+import { friendlyError, signed } from "../text/en";
 
 /** The engine surface the store uses (AudioEngine implements it; tests fake it). */
 export type PlaybackEngine = Pick<
@@ -87,7 +87,7 @@ export interface ChopOutcome {
   chopId: string;
   adjust: ChopAdjust | null;
   status: "ok" | "error" | "recorded" | "commented";
-  /** Spanish, primary */
+  /** plain words, primary */
   message: string;
   advice: string | null;
   /** the backend's raw text, secondary */
@@ -122,7 +122,7 @@ export interface AppState {
   /** versions.diff(parent, v) musical description, fetched when a row opens. */
   diffs: Record<VersionId, { changes: string[]; metrics: string[] } | "loading" | "error">;
   analyses: Record<string, Analysis>;
-  /** source.preview_grid click previews per source (Chops → Escuchar la grilla). */
+  /** source.preview_grid click previews per source (Chops → Listen to the grid). */
   gridPreviews: Record<string, GridPreviewIndex>;
   jobs: Record<string, Job>;
   ws: "connecting" | "open" | "closed";
@@ -138,7 +138,7 @@ export interface AppState {
   mixer: MixerState;
   theme: Theme;
   newVersionPolicy: NewVersionPolicy;
-  /** "v004 está lista" banner */
+  /** "v004 ready" banner */
   offer: VersionId | null;
   draft: CommentDraft | null;
   toasts: Toast[];
@@ -336,7 +336,7 @@ export class Store {
       if (listed == null) {
         // versions.list unavailable (e.g. still a stub): fall back to the
         // render dirs project.open reports.
-        if (!project) throw listedRes instanceof Error ? listedRes : new Error("Sin respuesta de la API");
+        if (!project) throw listedRes instanceof Error ? listedRes : new Error("No response from the API");
         versions = (project.versions ?? []).map((v) => ({ version: v }));
       } else {
         versions = listed;
@@ -422,7 +422,7 @@ export class Store {
       this.feedbackKeys = new Set([...keys, ...pending.map(fb.eventKey)]);
       this.set({ feedback: [...res.events, ...pending] });
     } catch (e) {
-      this.toast(`No pude leer el feedback: ${errMsg(e)}`, "warn");
+      this.toast(`Could not read the feedback: ${errMsg(e)}`, "warn");
     }
   }
 
@@ -529,7 +529,7 @@ export class Store {
         break;
       }
       case "candidates.created":
-        void this.loadChops().then(() => this.toast("El agente propuso candidatos de chop nuevos", "info"));
+        void this.loadChops().then(() => this.toast("The agent proposed new chop candidates", "info"));
         break;
       case "draft.created": {
         // an upsert keyed by id
@@ -561,7 +561,7 @@ export class Store {
     await this.loadChops(summary?.analyses);
   }
 
-  /** The musical diff of a version vs its parent (Spanish sentences). */
+  /** The musical diff of a version vs its parent (plain sentences). */
   async loadDiff(version: VersionId): Promise<void> {
     const parent = this.state.metas[version]?.parent;
     if (!parent || (this.state.diffs[version] && this.state.diffs[version] !== "error")) return;
@@ -632,7 +632,7 @@ export class Store {
     const canAutoplay = this.engine.getSnapshot().audio === "running";
     if (this.state.newVersionPolicy === "play" && canAutoplay && !this.state.blind) {
       await this.compareNew(version, true);
-      this.toast(`${version} sonando · B = ${this.state.b ?? "—"}`, "ok");
+      this.toast(`${version} playing · B = ${this.state.b ?? "—"}`, "ok");
     } else {
       this.set({ offer: version });
     }
@@ -674,7 +674,7 @@ export class Store {
     try {
       await this.engine.select(v);
     } catch (e) {
-      this.toast(`No pude cargar ${v}: ${errMsg(e)}`, "error");
+      this.toast(`Could not load ${v}: ${errMsg(e)}`, "error");
     }
     const s = this.state;
     this.engine.setPartner(s.active === s.a ? s.b : s.a);
@@ -700,7 +700,7 @@ export class Store {
   async flip(): Promise<void> {
     const { a, b, active } = this.state;
     if (!a || !b) {
-      this.toast("Elegí una versión B para comparar (botón «B» en la lista)", "info");
+      this.toast("Pick a version B to compare (the “B” button in the list)", "info");
       return;
     }
     await this.listen(active === a ? b : a);
@@ -715,7 +715,7 @@ export class Store {
   startBlind(rand: () => number = Math.random): void {
     const { a, b } = this.state;
     if (!a || !b) {
-      this.toast("Para el modo ciego elegí dos versiones (A y B)", "warn");
+      this.toast("For blind mode pick two versions (A and B)", "warn");
       return;
     }
     const x = rand() < 0.5 ? a : b;
@@ -749,7 +749,7 @@ export class Store {
     if (blind) {
       this.set({ blind: { ...blind, picked: winner === blind.x ? "x" : "y" } });
     } else {
-      this.toast(`Anotado: preferís ${winner}`, "ok");
+      this.toast(`Noted: you prefer ${winner}`, "ok");
     }
   }
 
@@ -883,7 +883,7 @@ export class Store {
       return true;
     } catch (e) {
       this.set({ sendStatus: { ...this.state.sendStatus, [k]: "error" } });
-      this.toast(`No se guardó: ${errMsg(e)}`, "error", { label: "Reintentar", run: () => void this.append(event) }, 8000);
+      this.toast(`Not saved: ${errMsg(e)}`, "error", { label: "Retry", run: () => void this.append(event) }, 8000);
       return false;
     }
   }
@@ -942,7 +942,7 @@ export class Store {
       await Promise.all([this.loadChops(), this.loadFeedback()]);
       return true;
     } catch (e) {
-      const fe = friendlyError(e, "No se pudo confirmar el chop");
+      const fe = friendlyError(e, "The chop could not be confirmed");
       // the backend may still have written the human's choice to feedback.jsonl
       await this.loadFeedback();
       const recorded = this.state.feedback.some(
@@ -952,7 +952,7 @@ export class Store {
         this.setOutcome({
           ...base,
           status: "recorded",
-          message: `No pude aplicarlo en la canción, pero tu elección de ${candLabel(gid)} quedó anotada para el agente.`,
+          message: `I could not apply it to the song, but your choice of ${candLabel(gid)} was noted for the agent.`,
           advice: fe.advice ?? fe.message,
           detail: fe.detail,
           notes: [],
@@ -961,7 +961,7 @@ export class Store {
       } else {
         this.setOutcome({ ...base, status: "error", message: fe.message, advice: fe.advice, detail: fe.detail, notes: [], canComment: true });
       }
-      this.toast(`No se pudo confirmar el chop: ${fe.message}`, "error", undefined, 8000);
+      this.toast(`The chop could not be confirmed: ${fe.message}`, "error", undefined, 8000);
       return false;
     }
   }
@@ -975,11 +975,11 @@ export class Store {
   async chopChoiceAsComment(setId: string): Promise<boolean> {
     const o = this.state.chopOutcome[setId];
     if (!o) return false;
-    const adj = o.adjust && (o.adjust.start_beats || o.adjust.length_beats) ? `, con ajuste de inicio ${signed(o.adjust.start_beats)} y de largo ${signed(o.adjust.length_beats)} beats` : "";
-    const text = `Elijo el candidato ${candLabel(o.candidateId)} del set ${setId} (${o.candidateId}) como chop «${o.chopId}»${adj}. No pude aplicarlo desde la app${o.detail ? ` (${o.detail})` : ""}; usalo en la próxima versión.`;
+    const adj = o.adjust && (o.adjust.start_beats || o.adjust.length_beats) ? `, with the start adjusted by ${signed(o.adjust.start_beats)} and the length by ${signed(o.adjust.length_beats)} beats` : "";
+    const text = `I pick ${candLabel(o.candidateId)} of set ${setId} (${o.candidateId}) as chop “${o.chopId}”${adj}. I could not apply it from the app${o.detail ? ` (${o.detail})` : ""}; use it in the next version.`;
     const ok = await this.append(fb.comment({ text, version: null }));
     if (ok) {
-      this.setOutcome({ ...o, status: "commented", message: "Listo: le dejé tu elección al agente como comentario.", advice: null, canComment: false });
+      this.setOutcome({ ...o, status: "commented", message: "Done: I left your choice to the agent as a comment.", advice: null, canComment: false });
     }
     return ok;
   }
@@ -1023,25 +1023,25 @@ export class Store {
   }
 }
 
-/** "cs001/cand2" → "candidato 2" */
+/** "cs001/cand2" → "candidate 2" */
 export function candLabel(gid: string): string {
   const m = /cand(\d+)$/.exec(gid);
-  return m ? `candidato ${m[1]}` : gid;
+  return m ? `candidate ${m[1]}` : gid;
 }
 
-/** Spanish sentence + secondary notes for a successful chops.choose. Tolerates
+/** Plain sentence + secondary notes for a successful chops.choose. Tolerates
  *  both the current result and the WP14 one (see ChopsChooseResult). */
 export function describeChopResult(res: ChopsChooseResult, gid: string, requestedChopId: string): { message: string; notes: string[] } {
   const wrote = res.chop_id ?? (typeof res.chop?.id === "string" ? res.chop.id : requestedChopId);
-  let message = `Elegiste el ${candLabel(gid)}; el agente lo va a usar en la próxima versión.`;
+  let message = `You picked ${candLabel(gid)}; the agent will use it in the next version.`;
   if (wrote && wrote !== requestedChopId) {
-    message += ` Quedó guardado como chop «${wrote}» (no pisé «${requestedChopId}»).`;
+    message += ` It was saved as chop “${wrote}” (“${requestedChopId}” was not overwritten).`;
   }
   const notes: string[] = [];
   const r = res.rescaled;
   if (r) {
-    const span = typeof r === "object" && r.repeat_from != null && r.repeat_to != null ? ` (repetición ${r.repeat_from} → ${r.repeat_to})` : "";
-    notes.push(`Ajusté la repetición del clip${span} para que siga ocupando lo mismo en la canción.`);
+    const span = typeof r === "object" && r.repeat_from != null && r.repeat_to != null ? ` (repeat ${r.repeat_from} → ${r.repeat_to})` : "";
+    notes.push(`I adjusted the clip's repeats${span} so it still takes up the same space in the song.`);
   }
   for (const n of [res.message, ...(res.notes ?? []), ...(res.warnings ?? [])]) if (n && typeof n === "string") notes.push(n);
   return { message, notes };

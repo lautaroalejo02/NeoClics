@@ -181,8 +181,8 @@ def same_value(a: Any, b: Any) -> bool:
 def _conflict(path: str, expected: Any, actual: Any) -> MuestraError:
     return MuestraError.one(
         "edit_conflict",
-        f"La canción cambió mientras editabas: «{path}» ya no es lo que el editor tenía "
-        "(lo cambió otra persona o el agente). Recargué; repetí la edición.",
+        f"The song changed while you were editing: '{path}' is no longer what the editor had "
+        "(someone else or the agent changed it). Reloaded; repeat the edit.",
         path=path,
         value={"expected": to_plain(expected), "actual": to_plain(actual)},
         hint="Reload the song (song.state) and rebuild the op from the current values.",
@@ -203,7 +203,7 @@ def _list_at(doc, path: str, create: bool) -> MutableSequence:
         if not create:
             raise MuestraError.one(
                 "invalid_path",
-                f"«{path}» no es una lista de la canción.",
+                f"'{path}' is not a list in the song.",
                 path=path,
                 hint="Insert into a list path like tracks.sample.clips.",
             )
@@ -214,7 +214,7 @@ def _list_at(doc, path: str, create: bool) -> MutableSequence:
     if not isinstance(node, MutableSequence):
         raise MuestraError.one(
             "invalid_path",
-            f"«{path}» no es una lista.",
+            f"'{path}' is not a list.",
             path=path,
             hint="insert/remove/move work on lists (clips, notes, hits, fx, tracks, points).",
         )
@@ -232,7 +232,7 @@ def _apply_primitive(doc, op) -> list:
         if isinstance(container, MutableSequence):
             if not 0 <= key < len(container):
                 raise MuestraError.one(
-                    "invalid_path", f"«{op.path}»: no hay elemento {key}.", path=op.path
+                    "invalid_path", f"'{op.path}': there is no element {key}.", path=op.path
                 )
             exists, old = True, container[key]
         else:
@@ -251,7 +251,7 @@ def _apply_primitive(doc, op) -> list:
         container, key = resolve(doc, op.path)
         if isinstance(container, MutableSequence):
             raise MuestraError.one(
-                "invalid_path", f"«{op.path}» es un elemento de lista: usá remove.", path=op.path
+                "invalid_path", f"'{op.path}' is a list element: use remove.", path=op.path
             )
         exists = key in container
         _check_expect(op, container.get(key), exists, op.path)
@@ -270,7 +270,7 @@ def _apply_primitive(doc, op) -> list:
         if isinstance(container, MutableSequence):
             if not 0 <= key < len(container):
                 raise MuestraError.one(
-                    "invalid_path", f"«{op.path}»: no hay elemento {key}.", path=op.path
+                    "invalid_path", f"'{op.path}': there is no element {key}.", path=op.path
                 )
             _check_expect(op, container[key], True, op.path)
             old = to_plain(container[key])
@@ -282,7 +282,7 @@ def _apply_primitive(doc, op) -> list:
         exists = key in container
         _check_expect(op, container.get(key), exists, op.path)
         if not exists:
-            raise MuestraError.one("invalid_path", f"«{op.path}» no existe.", path=op.path)
+            raise MuestraError.one("invalid_path", f"'{op.path}' does not exist.", path=op.path)
         old = to_plain(container[key])
         del container[key]
         return [SetOp(path=op.path, value=old)]
@@ -290,7 +290,7 @@ def _apply_primitive(doc, op) -> list:
         container, key = resolve(doc, op.path)
         if not isinstance(container, MutableSequence):
             raise MuestraError.one(
-                "invalid_path", f"«{op.path}» no es un elemento de lista.", path=op.path
+                "invalid_path", f"'{op.path}' is not a list element.", path=op.path
             )
         to = min(op.to, len(container) - 1)
         item = container.pop(key)
@@ -355,7 +355,7 @@ def _track(song: Song, tid: str):
     if t is None:
         raise MuestraError.one(
             "ref_not_found",
-            f"No hay un track «{tid}».",
+            f"There is no track '{tid}'.",
             path=f"tracks.{tid}",
             hint="Use an existing track id (song.state).",
         )
@@ -367,7 +367,7 @@ def _pattern_track(song: Song, tid: str):
     if t.pattern is None:
         raise MuestraError.one(
             "track_kind",
-            f"El track «{tid}» no es de batería (no tiene patrón).",
+            f"Track '{tid}' is not a drum track (it has no pattern).",
             path=f"tracks.{tid}.pattern",
             hint="Drum hits go on pattern tracks.",
         )
@@ -386,15 +386,15 @@ def _compile(op, doc) -> list:
         if lane is None:
             raise MuestraError.one(
                 "ref_not_found",
-                f"La batería «{op.track}» no tiene el carril «{op.lane}».",
+                f"Drum track '{op.track}' has no lane '{op.lane}'.",
                 path=f"tracks.{op.track}.pattern.lanes.{op.lane}",
                 hint="Add the lane first (set tracks.<id>.pattern.lanes.<lane>).",
             )
         if op.step >= pattern.steps_per_bar:
             raise MuestraError.one(
                 "out_of_range",
-                f"El paso {op.step} no existe: el compás tiene {pattern.steps_per_bar} pasos "
-                f"(0 a {pattern.steps_per_bar - 1}).",
+                f"Step {op.step} does not exist: the bar has {pattern.steps_per_bar} steps "
+                f"(0 to {pattern.steps_per_bar - 1}).",
                 path=f"tracks.{op.track}.pattern",
                 hint="step is 0-based inside the bar.",
             )
@@ -402,8 +402,8 @@ def _compile(op, doc) -> list:
         if not track.at_bar <= op.bar < until:
             raise MuestraError.one(
                 "out_of_range",
-                f"El compás {op.bar} está fuera de la batería «{op.track}» "
-                f"(compases {track.at_bar} a {until - 1}).",
+                f"Bar {op.bar} is outside drum track '{op.track}' "
+                f"(bars {track.at_bar} to {until - 1}).",
                 path=f"tracks.{op.track}.pattern.lanes.{op.lane}.overrides.{op.bar}",
                 hint="Edit a bar inside the track window.",
             )
@@ -459,7 +459,7 @@ def _compile(op, doc) -> list:
         if track.clips is None or not 0 <= op.clip < len(track.clips):
             raise MuestraError.one(
                 "ref_not_found",
-                f"El track «{op.track}» no tiene el clip {op.clip}.",
+                f"Track '{op.track}' has no clip {op.clip}.",
                 path=f"tracks.{op.track}.clips[{op.clip}]",
                 hint="Clip indices are 0-based (song.state).",
             )
@@ -488,7 +488,7 @@ def _compile(op, doc) -> list:
         if not 1e-6 < cut < total - 1e-6:
             raise MuestraError.one(
                 "out_of_range",
-                "Ese punto no está dentro del clip: no hay nada que cortar.",
+                "That point is not inside the clip: there is nothing to cut.",
                 path=f"{path}[{op.clip}]",
                 hint="at_beat must fall strictly inside the clip (1-indexed song beats).",
             )

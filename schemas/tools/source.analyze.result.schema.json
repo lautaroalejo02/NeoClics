@@ -149,7 +149,7 @@
           "type": "integer"
         },
         "label": {
-          "description": "Short Spanish description for the human.",
+          "description": "Short English description for the human.",
           "title": "Label",
           "type": "string"
         },

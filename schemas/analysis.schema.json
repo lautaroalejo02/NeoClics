@@ -25,7 +25,7 @@
           "type": "integer"
         },
         "label": {
-          "description": "Short Spanish description for the human.",
+          "description": "Short English description for the human.",
           "title": "Label",
           "type": "string"
         },
@@ -159,7 +159,7 @@
           "$ref": "#/$defs/RawGrid"
         },
         "reason": {
-          "description": "Spanish: what was read, what was applied and why.",
+          "description": "English: what was read, what was applied and why.",
           "title": "Reason",
           "type": "string"
         },

@@ -1,4 +1,4 @@
-"""The Spanish, producer-phrased description of a diff (pure, no git)."""
+"""The English, producer-phrased description of a diff (pure, no git)."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def four_bar_drums(d, kick_bar4=None):
 
 def test_semitone_up():
     assert say(pitch0, lambda d: (pitch0(d), d["chops"][0]["warp"].update(pitch_semitones=1))) == [
-        "Subí el chop c1 un semitono"
+        "Pitched chop c1 up a semitone"
     ]
 
 
@@ -53,16 +53,15 @@ def test_sample_swap_explains_configured_gain_without_claiming_audible_delta():
         lane.update(sample="library://kits/another/kick.wav", gain_db=5)
 
     text = say(None, swap)
-    sample = next(i for i, s in enumerate(text) if "Cambié el sample" in s)
-    gain = next(i for i, s in enumerate(text) if "ganancia configurada" in s)
+    sample = next(i for i, s in enumerate(text) if "Changed the sample of the kick" in s)
+    gain = next(i for i, s in enumerate(text) if "configured gain" in s)
     assert sample < gain
-    assert "no mide el cambio de nivel audible" in text[gain]
+    assert "does not measure the audible level change" in text[gain]
 
 
 def test_automated_lowpass_added_is_one_sentence():
     assert say(lp_removed, None) == [
-        "Agregué un filtro pasa-bajos automatizado de 800 Hz a 18 kHz "
-        "en los compases 1 a 4 del sample"
+        "Added a low-pass filter automated from 800 Hz to 18 kHz over bars 1 to 4 on the sample"
     ]
 
 
@@ -71,29 +70,29 @@ def test_kick_pattern_changes_described_rhythmically():
         four_bar_drums,
         lambda d: four_bar_drums(d, kick_bar4="x..x..x...x.x..."),
     )
-    assert got == ["El bombo pasa de negras a un patrón con síncopa en el compás 4"]
+    assert got == ["The kick goes from quarter notes to a syncopated pattern in bar 4"]
 
 
 def test_kick_pattern_every_bar_has_no_bar_qualifier():
     def fill(d):
         track(d, "drums")["pattern"]["lanes"]["kick"]["steps"] = "x.x.x.x.x.x.x.x."
 
-    assert say(None, fill) == ["El bombo pasa de negras a corcheas"]
+    assert say(None, fill) == ["The kick goes from quarter notes to eighth notes"]
 
 
 def test_bass_down_2db():
-    assert say(None, lambda d: track(d, "bass").update(gain_db=-2)) == ["Bajé el bajo 2 dB"]
+    assert say(None, lambda d: track(d, "bass").update(gain_db=-2)) == ["Turned the bass down 2 dB"]
 
 
 def test_bass_preset_change():
     assert say(
         None, lambda d: track(d, "bass")["instrument"].update(preset="presets/slap-bass-02.fxp")
-    ) == ["Cambié el preset del bajo de slap-bass-01 a slap-bass-02"]
+    ) == ["Changed the preset of the bass from slap-bass-01 to slap-bass-02"]
 
 
 def test_sidechain_deeper():
     (s,) = say(None, lambda d: track(d, "sample")["fx"][2].update(depth=0.8))
-    assert s.startswith("Sidechain más profundo (0.6 a 0.8)")
+    assert s.startswith("Deeper sidechain (0.6 to 0.8) on the sample")
 
 
 # --------------------------------------------------------------------------
@@ -125,8 +124,8 @@ def test_new_track_with_everything_is_one_sentence():
 
     got = say(None, lead)
     assert len(got) == 1
-    assert got[0].startswith("Agregué el lead (instrumento surge-xt, preset lead, 40 notas)")
-    assert "1 automatización" in got[0]
+    assert got[0].startswith("Added the lead (instrument surge-xt, preset lead, 40 notes)")
+    assert "plus 1 automation" in got[0]
 
 
 def test_removed_track_absorbs_its_automation():
@@ -134,18 +133,20 @@ def test_removed_track_absorbs_its_automation():
         d["tracks"].remove(track(d, "sample"))
         d["automation"].clear()
 
-    assert say(None, gone) == ["Saqué el sample"]
+    assert say(None, gone) == ["Removed the sample"]
 
 
 def test_removed_fx_mentions_its_automation():
-    assert say(None, lp_removed) == ["Saqué el filtro pasa-bajos del sample (y su automatización)"]
+    assert say(None, lp_removed) == [
+        "Removed the low-pass filter from the sample (and its automation)"
+    ]
 
 
 def test_automation_edit_only():
     (s,) = say(None, lambda d: d["automation"][0].update(points=[[1, 800], [9, 18000]]))
     assert s == (
-        "Rehice la automatización del corte del filtro pasa-bajos del sample: "
-        "ahora va de 800 Hz a 18 kHz en los compases 1 a 8"
+        "Redid the automation of the cutoff of the low-pass filter on the sample: "
+        "it now goes from 800 Hz to 18 kHz over bars 1 to 8"
     )
 
 
@@ -154,7 +155,7 @@ def test_automation_on_track_volume():
         d["automation"].append({"target": "tracks.bass.gain_db", "points": [[1, -30], [3, 0]]})
 
     assert say(None, fade) == [
-        "Automaticé el volumen del bajo de -30 dB a 0 dB en los compases 1 y 2"
+        "Automated the volume of the bass from -30 dB to 0 dB over bars 1 and 2"
     ]
 
 
@@ -174,8 +175,8 @@ def test_clip_sentences():
     def moved(d):
         track(d, "sample")["clips"] = [{"chop": "c1", "at_bar": 5, "repeat": 2}]
 
-    assert say(base, added) == ["Agregué un clip del chop c1 en el compás 9 (×2) del sample"]
-    assert say(base, moved) == ["Moví el clip del chop c1 del compás 1 al 5 del sample"]
+    assert say(base, added) == ["Added a clip of chop c1 at bar 9 (×2) on the sample"]
+    assert say(base, moved) == ["Moved the clip of chop c1 from bar 1 to 5 on the sample"]
 
 
 def test_notes_transposed_added_removed():
@@ -203,11 +204,11 @@ def test_notes_transposed_added_removed():
         base(d)
         track(d, "bass")["notes"] = track(d, "bass")["notes"][:2]
 
-    assert say(base, up) == ["Subí el bajo 2 semitonos"]
+    assert say(base, up) == ["Transposed the bass up 2 semitones"]
     (added,) = say(base, more)
-    assert added == "Agregué 2 notas al bajo en el compás 3"
+    assert added == "Added 2 notes to the bass in bar 3"
     (removed,) = say(base, fewer)
-    assert removed == "Saqué 2 notas del bajo del compás 1"
+    assert removed == "Removed 2 notes from the bass in bar 1"
 
 
 def test_delay_time_is_in_note_values():
@@ -215,75 +216,77 @@ def test_delay_time_is_in_note_values():
         track(d, "drums")["fx"].append({"id": "dl", "type": "delay", "time_beats": beats})
 
     assert say(lambda d: delay(d, 1), lambda d: delay(d, 0.5)) == [
-        "El delay de la batería ahora es de corcheas (antes negras)"
+        "The delay on the drums is now set to eighth notes (was quarter notes)"
     ]
 
 
 def test_filters_open_and_close():
     (s,) = say(None, lambda d: track(d, "sample")["fx"][1].update(cutoff_hz=4000))
-    assert s == "Cerré el filtro pasa-bajos del sample de 18 kHz a 4 kHz"
+    assert s == "Closed the low-pass filter on the sample from 18 kHz to 4 kHz"
     (s,) = say(None, lambda d: track(d, "sample")["fx"][0].update(cutoff_hz=300))
-    assert s == "Subí el corte del filtro pasa-altos del sample de 150 Hz a 300 Hz"
+    assert s == "Raised the cutoff of the high-pass filter on the sample from 150 Hz to 300 Hz"
 
 
 def test_mixer_and_master_sentences():
-    assert say(None, lambda d: track(d, "bass").update(mute=True)) == ["Muteé el bajo"]
+    assert say(None, lambda d: track(d, "bass").update(mute=True)) == ["Muted the bass"]
     assert say(None, lambda d: track(d, "bass").update(pan=-0.4)) == [
-        "Paneé el bajo a la izquierda (0 a -0.4)"
+        "Panned the bass to the left (0 to -0.4)"
     ]
     assert say(None, lambda d: track(d, "drums").update(at_bar=5)) == [
-        "La batería ahora entra en el compás 5 (antes en el 1)"
+        "The drums now enter at bar 5 (was bar 1)"
     ]
-    assert say(None, lambda d: d["master"].update(gain_db=1.5)) == ["Subí el master 1.5 dB"]
+    assert say(None, lambda d: d["master"].update(gain_db=1.5)) == ["Turned the master up 1.5 dB"]
     assert say(None, lambda d: d["master"].update(target_lufs=-8)) == [
-        "El loudness objetivo del master ahora es -8 LUFS (antes -10)"
+        "The master's loudness target is now -8 LUFS (was -10)"
     ]
-    assert say(None, lambda d: d["meta"].update(bpm=128)) == ["Subí el tempo de 120 a 128 BPM"]
+    assert say(None, lambda d: d["meta"].update(bpm=128)) == [
+        "Raised the tempo from 120 to 128 BPM"
+    ]
 
 
 def test_chop_sentences():
     assert say(None, lambda d: d["chops"][0].update(length_beats=4)) == [
-        "Acorté el chop c1 de 8 a 4 beats"
+        "Shortened chop c1 from 8 to 4 beats"
     ]
     assert say(None, lambda d: d["chops"][0]["warp"].update(mode="stretch")) == [
-        "Pasé el chop c1 a stretch (conserva el tono)"
+        "Switched chop c1 to stretch (keeps the pitch)"
     ]
     assert say(None, lambda d: d["chops"][0].update(start_offset_beats=0.5)) == [
-        "Atrasé el inicio del chop c1 medio beat"
+        "Moved the start of chop c1 half a beat later"
     ]
 
 
 def test_pattern_sentences():
     assert say(None, lambda d: track(d, "drums")["pattern"].update(swing=0.3)) == [
-        "Le puse swing 0.3 a la batería"
+        "Added swing 0.3 to the drums"
     ]
 
     def drop_hat(d):
         del track(d, "drums")["pattern"]["lanes"]["ohat"]
 
-    assert say(None, drop_hat) == ["Saqué el hi-hat abierto de la batería"]
+    assert say(None, drop_hat) == ["Removed the open hi-hat from the drums"]
 
     def softer(d):
         track(d, "drums")["pattern"]["lanes"]["kick"]["steps"] = "x...x...x...3..."
 
-    assert say(None, softer) == ["En el bombo golpes más suaves en el tiempo 4"]
+    assert say(None, softer) == ["On the kick: softer hits on beat 4"]
 
     def ghost(d):
         track(d, "drums")["pattern"]["lanes"]["clap"]["steps"] = "....x..o....x..."
 
-    assert say(None, ghost) == ["El clap pasa de los tiempos 2 y 4 a un patrón con síncopa"]
+    assert say(None, ghost) == ["The clap goes from beats 2 and 4 to a syncopated pattern"]
 
 
 def test_no_change_has_no_sentences_and_summary_says_so():
     assert say() == []
-    assert musical_summary([]) == "Sin cambios musicales."
+    assert musical_summary([]) == "No musical changes."
 
 
 def test_summary_is_one_paragraph_with_the_metrics_delta():
     s = musical_summary(
-        ["Subí el bajo 2 dB", "Bajé el master 1 dB"], ["el mix quedó 1.2 LU más fuerte"]
+        ["Turned the bass up 2 dB", "Turned the master down 1 dB"], ["the mix is 1.2 LU louder"]
     )
-    assert s == "Subí el bajo 2 dB. Bajé el master 1 dB. El mix quedó 1.2 LU más fuerte."
+    assert s == "Turned the bass up 2 dB. Turned the master down 1 dB. The mix is 1.2 LU louder."
 
 
 # --------------------------------------------------------------------------
@@ -358,8 +361,8 @@ def test_every_fx_type_when_added_and_removed():
 
         added = say(None, with_fx)
         removed = say(with_fx, lambda d: track(d, "bass").update(fx=[]))
-        assert len(added) == 1 and added[0].startswith("Agregué"), (ftype, added)
-        assert len(removed) == 1 and removed[0].startswith("Saqué"), (ftype, removed)
+        assert len(added) == 1 and added[0].startswith("Added"), (ftype, added)
+        assert len(removed) == 1 and removed[0].startswith("Removed"), (ftype, removed)
 
 
 def test_changing_an_fx_type_in_place_and_reordering():
@@ -370,7 +373,7 @@ def test_changing_an_fx_type_in_place_and_reordering():
         track(d, "bass")["fx"] = [{"id": "f", "type": "highpass", "cutoff_hz": 1000}]
 
     (s,) = say(lp, hp)
-    assert "por un filtro pasa-altos" in s
+    assert "with a high-pass filter" in s
 
 
 FAMILIES = [
@@ -448,32 +451,32 @@ def test_every_field_family_gets_a_readable_sentence(name, mut):
     assert sentences, f"{name}: a real change produced no sentence"
     for s in sentences:
         assert s == s.strip() and s[0].isupper(), s
-        assert "None" not in s and "{" not in s and "nada" not in s.split(), s
+        assert "None" not in s and "{" not in s and "nothing" not in s.split(), s
 
 
 def test_unanticipated_fields_get_a_generic_readable_phrase():
     d = _Describer(make_song(), make_song())
     out = d._chop_change("c1", {"id": "c1", "zzz": 1}, {"id": "c1", "zzz": 2})
-    assert out == ["Cambié zzz del chop c1 de 1 a 2"]
+    assert out == ["Changed zzz of chop c1 from 1 to 2"]
     out = d._fx_change(
         None,
-        "el master",
+        "the master",
         {"type": "limiter", "id": "l", "q": 1},
         {"type": "limiter", "id": "l", "q": 5},
         [],
     )
-    assert out and "q" in out[0] and "de 1 a 5" in out[0]
+    assert out and "q" in out[0] and "from 1 to 5" in out[0]
     assert d._meta() == []
 
 
 def test_sentences_are_deduplicated_and_do_not_end_with_a_period():
     got = say(None, lambda d: (track(d, "bass").update(gain_db=-2), d["master"].update(gain_db=-1)))
-    assert got == ["Bajé el bajo 2 dB", "Bajé el master 1 dB"]
+    assert got == ["Turned the bass down 2 dB", "Turned the master down 1 dB"]
     assert not any(s.endswith(".") for s in got)
 
 
 def test_lane_named_like_its_track_is_not_repeated():
-    """WP12 (skill finding 4): 'Bajé el bombo del bombo 2 dB' -> 'Bajé el bombo 2 dB'."""
+    """WP12 (skill finding 4): never 'Turned the kick on the kick down 2 dB'."""
 
     def kick_track(d, gain):
         d["tracks"].append(
@@ -493,5 +496,5 @@ def test_lane_named_like_its_track_is_not_repeated():
         )
 
     out = say(lambda d: kick_track(d, -4), lambda d: kick_track(d, -6))
-    assert out == ["Bajé el bombo 2 dB"]
-    assert not any("del bombo" in s for s in out)
+    assert out == ["Turned the kick down 2 dB"]
+    assert not any("on the kick" in s for s in out)

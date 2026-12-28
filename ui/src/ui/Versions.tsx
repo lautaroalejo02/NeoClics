@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { copyText } from "../hooks/hooks";
-import { regenRequest } from "../text/es";
+import { regenRequest } from "../text/en";
 import type { VersionId } from "../api/types";
 import { useTick } from "../hooks/hooks";
 import { useApp, useEngine, useStore } from "../state/react";
@@ -37,20 +37,20 @@ export function VersionsPanel() {
     <section className="card" aria-labelledby="versions-title" data-testid="versions">
       <div className="card-head">
         <h2 className="card-title" id="versions-title">
-          Versiones
+          Versions
         </h2>
         <span className="card-sub">
           {all.length}
-          {noAudio.length > 0 ? ` · ${noAudio.length} sin audio` : ""}
+          {noAudio.length > 0 ? ` · ${noAudio.length} without audio` : ""}
         </span>
         <span className="header-spacer" />
         <span className="hint hide-narrow">
-          <kbd>1</kbd>…<kbd>9</kbd> para saltar
+          <kbd>1</kbd>…<kbd>9</kbd> to jump
         </span>
       </div>
       {hidden ? (
         <div className="curtain">
-          Modo ciego activo: la lista queda oculta para que no sepas cuál es cuál. Usá <kbd>X</kbd>/<kbd>Y</kbd> y elegí una.
+          Blind mode is on: the list is hidden so you cannot tell which is which. Use <kbd>X</kbd>/<kbd>Y</kbd> and pick one.
         </div>
       ) : (
         <ol className="vlist">
@@ -98,7 +98,7 @@ export function VersionsPanel() {
                       e.stopPropagation();
                       void store.listen(r.version);
                     }}
-                    aria-label={`Escuchar ${r.version}${n <= 9 ? ` (tecla ${n})` : ""}`}
+                    aria-label={`Listen to ${r.version}${n <= 9 ? ` (key ${n})` : ""}`}
                   >
                     {r.version}
                   </button>
@@ -107,24 +107,24 @@ export function VersionsPanel() {
                     <span className="vtime" title={meta?.created_at ?? ""}>
                       {timeAgo(r.createdAt)} · {clockTime(r.createdAt)}
                     </span>
-                    {r.branched && r.parent && <span className="tag">de {r.parent}</span>}
+                    {r.branched && r.parent && <span className="tag">from {r.parent}</span>}
                     {ghost && (
                       <span className="tag" data-testid={`noaudio-tag-${r.version}`}>
-                        sin audio
+                        no audio
                       </span>
                     )}
                     {al.error > 0 && (
-                      <span className="tag err" title="Alarmas graves">
+                      <span className="tag err" title="Serious alarms">
                         <I.Alert size={11} /> {al.error}
                       </span>
                     )}
                     {al.warn > 0 && (
-                      <span className="tag warn" title="Alarmas">
+                      <span className="tag warn" title="Alarms">
                         <I.Alert size={11} /> {al.warn}
                       </span>
                     )}
                     {al.info > 0 && (
-                      <span className="tag info" title="Avisos">
+                      <span className="tag info" title="Notes">
                         <I.Info size={11} /> {al.info}
                       </span>
                     )}
@@ -133,23 +133,23 @@ export function VersionsPanel() {
                   {r.summary && <p className="vsum">{r.summary}</p>}
                   {expanded && r.parent && (() => {
                     const md = diffs[r.version];
-                    if (md === "loading") return <p className="hint">Leyendo los cambios…</p>;
+                    if (md === "loading") return <p className="hint">Reading the changes…</p>;
                     if (md === "error" || !md) return null;
                     return (
                       <div className="musical-diff" data-testid={`musical-diff-${r.version}`}>
                         {md.changes.length > 0 && (
-                          <ul className="changes" aria-label={`Qué cambió respecto de ${r.parent}`}>
+                          <ul className="changes" aria-label={`What changed from ${r.parent}`}>
                             {md.changes.map((c, i) => (
                               <li key={i}>{c}</li>
                             ))}
                           </ul>
                         )}
-                        {md.metrics.length > 0 && <p className="hint">Oídos: {md.metrics.join("; ")}</p>}
+                        {md.metrics.length > 0 && <p className="hint">Ears: {md.metrics.join("; ")}</p>}
                       </div>
                     );
                   })()}
                   {expanded && diff.length > 0 && (
-                    <ul className="diff" aria-label={`Cambios vs ${r.parent ?? "la anterior"}`}>
+                    <ul className="diff" aria-label={`Changes vs ${r.parent ?? "the previous one"}`}>
                       {diff.map((d, i) => {
                         const rd = readableDiff(d);
                         return (
@@ -161,11 +161,11 @@ export function VersionsPanel() {
                             <span className="chg">
                               {rd.kind === "added" ? (
                                 <>
-                                  <span className="tag ok">nuevo</span> <span className="to">{rd.to}</span>
+                                  <span className="tag ok">new</span> <span className="to">{rd.to}</span>
                                 </>
                               ) : rd.kind === "removed" ? (
                                 <>
-                                  <span className="tag err">quitado</span> <span className="from">{rd.from}</span>
+                                  <span className="tag err">removed</span> <span className="from">{rd.from}</span>
                                 </>
                               ) : (
                                 <>
@@ -181,7 +181,7 @@ export function VersionsPanel() {
                   {ghost && (
                     <div className="noaudio" onClick={(e) => e.stopPropagation()} data-testid={`noaudio-${r.version}`}>
                       <p>
-                        <strong>Sin audio:</strong> {rerenderable === false ? "no hay forma de regenerarla sola; pedile al agente que la reconstruya" : "pedile al agente que la regenere"} (render de {r.version}).
+                        <strong>No audio:</strong> {rerenderable === false ? "it cannot be regenerated on its own; ask the agent to rebuild it" : "ask the agent to regenerate it"} (render {r.version}).
                       </p>
                       <button
                         type="button"
@@ -190,29 +190,29 @@ export function VersionsPanel() {
                         onClick={async () => {
                           const ok = await copyText(regenRequest(r.version));
                           setCopied(ok ? r.version : null);
-                          if (ok) store.toast("Copiado: pegáselo al agente", "ok", undefined, 3000);
-                          else store.toast("No pude copiar. Decile: " + regenRequest(r.version), "warn", undefined, 9000);
+                          if (ok) store.toast("Copied: paste it to the agent", "ok", undefined, 3000);
+                          else store.toast("Could not copy. Tell it: " + regenRequest(r.version), "warn", undefined, 9000);
                         }}
                       >
-                        <I.Copy size={13} /> {copied === r.version ? "Copiado" : "Copiar el pedido"}
+                        <I.Copy size={13} /> {copied === r.version ? "Copied" : "Copy the request"}
                       </button>
                     </div>
                   )}
                   <div className="vfoot" onClick={(e) => e.stopPropagation()}>
                     {!ghost && (
-                    <span className="ab-pick" role="group" aria-label={`Usar ${r.version} en A/B`}>
-                      <button type="button" className="a" aria-pressed={a === r.version} onClick={() => store.setA(r.version)} aria-label={`${r.version} como A`}>
+                    <span className="ab-pick" role="group" aria-label={`Use ${r.version} in A/B`}>
+                      <button type="button" className="a" aria-pressed={a === r.version} onClick={() => store.setA(r.version)} aria-label={`${r.version} as A`}>
                         A
                       </button>
-                      <button type="button" className="b" aria-pressed={b === r.version} onClick={() => store.setB(r.version)} aria-label={`${r.version} como B`} data-testid={`set-b-${r.version}`}>
+                      <button type="button" className="b" aria-pressed={b === r.version} onClick={() => store.setB(r.version)} aria-label={`${r.version} as B`} data-testid={`set-b-${r.version}`}>
                         B
                       </button>
                     </span>
                     )}
                     {ghost ? (
                       rating && (
-                        <span className="tag" title="Tu valoración de esa versión">
-                          {rating === "like" ? <I.ThumbUp size={11} /> : <I.ThumbDown size={11} />} {rating === "like" ? "me gustó" : "no me gustó"}
+                        <span className="tag" title="Your rating of that version">
+                          {rating === "like" ? <I.ThumbUp size={11} /> : <I.ThumbDown size={11} />} {rating === "like" ? "liked" : "disliked"}
                         </span>
                       )
                     ) : (
@@ -221,19 +221,19 @@ export function VersionsPanel() {
                         type="button"
                         className="like"
                         aria-pressed={rating === "like"}
-                        aria-label={`Me gusta ${r.version}`}
+                        aria-label={`Like ${r.version}`}
                         onClick={() => void store.rate(r.version, "like")}
                         data-testid={`like-${r.version}`}
                       >
                         <I.ThumbUp size={15} />
                       </button>
-                      <button type="button" className="dislike" aria-pressed={rating === "dislike"} aria-label={`No me gusta ${r.version}`} onClick={() => void store.rate(r.version, "dislike")}>
+                      <button type="button" className="dislike" aria-pressed={rating === "dislike"} aria-label={`Dislike ${r.version}`} onClick={() => void store.rate(r.version, "dislike")}>
                         <I.ThumbDown size={15} />
                       </button>
                     </span>
                     )}
                     {(counts[r.version] ?? 0) > 0 && (
-                      <span className="tag" title="Comentarios">
+                      <span className="tag" title="Comments">
                         <I.Comment size={11} /> {counts[r.version]}
                       </span>
                     )}
@@ -249,7 +249,7 @@ export function VersionsPanel() {
                         aria-expanded={expanded}
                         data-testid={`changes-${r.version}`}
                       >
-                        {expanded ? "ocultar cambios" : diff.length ? `${diff.length} cambio${diff.length === 1 ? "" : "s"}` : "sin cambios"}
+                        {expanded ? "hide changes" : diff.length ? `${diff.length} change${diff.length === 1 ? "" : "s"}` : "no changes"}
                       </button>
                     )}
                   </div>

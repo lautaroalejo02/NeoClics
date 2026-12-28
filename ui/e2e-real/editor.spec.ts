@@ -165,7 +165,7 @@ test("editor: remove one kick, hear it gone, undo/redo, sounds, clips, notes, sa
   // ---------------------------------------------------- move a clip: 4 passes, dragged 2 bars right
   const c = await at(page, "sample", { beat0: 6 });
   await page.mouse.click(c.x, c.y);
-  const reps = page.getByLabel("Repeticiones", { exact: true });
+  const reps = page.getByLabel("Repeats", { exact: true });
   await reps.fill("4");
   await reps.press("Enter");
   await settle(page);
@@ -206,7 +206,7 @@ test("editor: remove one kick, hear it gone, undo/redo, sounds, clips, notes, sa
   await page.mouse.click(k2.x, k2.y);
   await page.keyboard.up("Shift");
   const ask = page.getByTestId("ed-ask");
-  await ask.fill("sacá esto");
+  await ask.fill("remove this");
   await ask.press("Enter");
   await expect
     .poll(() => {
@@ -214,9 +214,9 @@ test("editor: remove one kick, hear it gone, undo/redo, sounds, clips, notes, sa
       if (!lines[lines.length - 1]) return null;
       return JSON.parse(lines[lines.length - 1]) as { text?: string; selection?: { hits?: { bar: number; step: number; lane: string }[]; track?: string } };
     }, { timeout: 15_000 })
-    .toMatchObject({ text: "sacá esto", selection: { track: "drums", hits: [{ lane: "kick", bar: 3, step: 0 }] } });
+    .toMatchObject({ text: "remove this", selection: { track: "drums", hits: [{ lane: "kick", bar: 3, step: 0 }] } });
 
-  // ---------------------------------------------------- save a version with the Spanish summary
+  // ---------------------------------------------------- save a version with the plain-words summary
   const n0 = ((await (await request.get("/project")).json()) as { versions: unknown[] }).versions.length;
   await expect(page.getByTestId("ed-dirty")).toBeVisible({ timeout: 10_000 });
   await page.getByTestId("ed-save").click();
@@ -225,8 +225,8 @@ test("editor: remove one kick, hear it gone, undo/redo, sounds, clips, notes, sa
     .toBe(n0 + 1);
   const newest = ((await (await request.get("/project")).json()) as { versions: { meta: { summary: string; agent: string } }[] }).versions[0].meta;
   console.log(`saved version summary: ${newest.summary}`);
-  expect(newest.summary).toMatch(/^Edición manual: /);
-  expect(newest.summary).toContain("saqué el bombo de la batería del tercer tiempo del compás 7");
+  expect(newest.summary).toMatch(/^Manual edit: /);
+  expect(newest.summary).toContain("removed the kick on the drums from the third beat of bar 7");
   expect(newest.agent).toBe("muestra-editor");
   await expect(page.getByTestId("ed-clean")).toBeVisible({ timeout: 20_000 });
   const t = await page.evaluate(() => (window as unknown as { __muestra: { editor: Ed } }).__muestra.editor.timings);

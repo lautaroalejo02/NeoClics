@@ -74,7 +74,7 @@ class Selection(ContractModel):
     """What the human pointed at in the editor (WP16). Positions are musical:
     start_beat/end_beat are 1-indexed song beats, end exclusive."""
 
-    label: str = Field(min_length=1, description="Spanish description, e.g. 'bombo, compás 7'.")
+    label: str = Field(min_length=1, description="English description, e.g. 'kick, bar 7'.")
     track: IdStr | None = None
     lane: LaneName | None = None
     start_beat: float | None = Field(default=None, ge=1.0)

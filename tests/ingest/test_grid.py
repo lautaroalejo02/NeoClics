@@ -82,7 +82,7 @@ def test_choose_factor_and_confidence():
         meter_consistency=0.99,
     )
     assert halved.ask_human and halved.bar_phase_confidence == 0.5
-    assert "corcheas" in halved.reason
+    assert "eighth notes" in halved.reason
     assert any(a.downbeat_shift_beats == 2 and a.tempo_factor == 0.5 for a in halved.alternatives)
     assert any(a.tempo_factor == 1.0 for a in halved.alternatives)
     ambiguous = g.assess(
@@ -187,7 +187,7 @@ def test_regrid_halves_keeps_same_audio_and_reports(rhythmic_project):
         and change.same_audio
         and change.rate_after == pytest.approx(2 * change.rate_before)
     )
-    assert "mismo audio" in change.note and "x2.00" in change.note
+    assert "same audio" in change.note and "x2.00" in change.note
     assert out.suggested_bpm == pytest.approx(load_song(project).meta.bpm / 2)
     # idempotent: the same absolute call changes nothing
     again = regrid(project, source_id, tempo_factor=0.5)
@@ -206,7 +206,7 @@ def test_regrid_shift_reports_offset_and_update_song_false(rhythmic_project):
     change = out.chops[0]
     assert not change.updated and not change.same_audio
     assert change.moved_ms == pytest.approx(500, abs=1)
-    assert "cambió lo que suena" in change.note
+    assert "what you hear changed" in change.note
     assert load_song(project).chops[0].start_downbeat == 2
     out = regrid(project, source_id, downbeat_shift_beats=-1)
     chop = load_song(project).chops[0]

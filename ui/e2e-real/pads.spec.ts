@@ -292,7 +292,7 @@ test("pads: assign a kit, record a rhythm over the loop, commit it, render it; s
       [rhythm.length, "done"],
       [3, "done"],
     ]);
-    await expect(page.getByTestId("pads-takes")).toContainText("3 golpes");
+    await expect(page.getByTestId("pads-takes")).toContainText("3 hits");
     expect(errors).toEqual([]);
   } finally {
     await page.evaluate(() => { const mu = (window as unknown as { __muestra: M }).__muestra; if (mu?.engine.isPlaying()) mu.engine.pause(); }).catch(() => undefined);

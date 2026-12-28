@@ -106,21 +106,21 @@ def measure_tonal(ctx: RenderContext) -> tuple[TonalReport, list[Alarm]]:
                 if chop_ids:
                     chop = next(ch for ch in ctx.song.chops if ch.id == chop_ids[0])
                     fix = (
-                        f"cambiá `chops.{chop.id}.warp.pitch_semitones` de "
-                        f"{chop.warp.pitch_semitones:g} a {chop.warp.pitch_semitones - k:g}."
+                        f"change `chops.{chop.id}.warp.pitch_semitones` from "
+                        f"{chop.warp.pitch_semitones:g} to {chop.warp.pitch_semitones - k:g}."
                     )
                 elif track.instrument is not None:
-                    fix = f"transponé las notas de `tracks.{tid}` {-k:+d} semitonos."
+                    fix = f"transpose the notes of `tracks.{tid}` by {-k:+d} semitones."
                 else:
-                    fix = f"transponé `{tid}` {-k:+d} semitonos."
+                    fix = f"transpose `{tid}` by {-k:+d} semitones."
                 alarms.append(
                     make_alarm(
                         tl,
                         "track_transposed",
                         "warn",
-                        f"`{tid}` suena {abs(k)} semitono{'s' if abs(k) > 1 else ''} "
-                        f"{'arriba' if k > 0 else 'abajo'} de {ctx.song.meta.key}: choca con la "
-                        "tonalidad del tema.",
+                        f"`{tid}` sounds {abs(k)} semitone{'s' if abs(k) > 1 else ''} "
+                        f"{'above' if k > 0 else 'below'} {ctx.song.meta.key}: it clashes with "
+                        "the song's key.",
                         track=tid,
                         value=k,
                         threshold=0,
@@ -159,12 +159,12 @@ def measure_tonal(ctx: RenderContext) -> tuple[TonalReport, list[Alarm]]:
                         tl,
                         "key_mismatch",
                         "warn" if far else "info",
-                        f"El tema suena en {_key_name(pc, mode)} (confianza {conf:.2f}) y "
-                        f"`meta.key` dice {ctx.song.meta.key}.",
+                        f"The song sounds in {_key_name(pc, mode)} (confidence {conf:.2f}) and "
+                        f"`meta.key` says {ctx.song.meta.key}.",
                         value=conf,
                         threshold=th.key_min_confidence,
-                        fix=f"si el tema está en {_key_name(pc, mode)}, poné `meta.key: "
-                        f"{_key_name(pc, mode)}`; si no, revisá `pitch_semitones` de los chops.",
+                        fix=f"if the song is in {_key_name(pc, mode)}, set `meta.key: "
+                        f"{_key_name(pc, mode)}`; otherwise check the chops' `pitch_semitones`.",
                     )
                 )
 
@@ -194,12 +194,12 @@ def _soften_transpositions(report: TonalReport, alarms: list[Alarm]) -> None:
         if abs(k) in (5, 7) or fits:
             alarm.severity = "info"
             reason = (
-                "el bajo y el sample encajan entre sí"
+                "the bass and the sample fit each other"
                 if fits
-                else "una cuarta/quinta suele ser un pedal de dominante, no un error"
+                else "a fourth/fifth is usually a dominant pedal, not a mistake"
             )
-            head = alarm.message.split(": ", 1)[0]  # "`bass` suena 5 semitonos abajo de C"
-            alarm.message = f"{head}: probablemente a propósito ({reason}); confirmar de oído."
+            head = alarm.message.split(": ", 1)[0]  # "`bass` sounds 5 semitones below C"
+            alarm.message = f"{head}: probably on purpose ({reason}); confirm by ear."
             alarm.fix = None
 
 
@@ -276,7 +276,7 @@ def _detune(ctx: RenderContext, tunings, alarms: list[Alarm]) -> list[DetuneChec
                 )
             )
             heard = rel if rel is not None else exp_cents
-            basis = "medido" if rel is not None else "previsto por el resample (sin medir)"
+            basis = "measured" if rel is not None else "predicted from the resample (not measured)"
             if (
                 rel is None
                 and weak_rel is not None
@@ -284,7 +284,7 @@ def _detune(ctx: RenderContext, tunings, alarms: list[Alarm]) -> list[DetuneChec
                 and abs(heard) > th.detune_warn_cents
             ):
                 heard = weak_rel  # what was actually rendered beats the A440 assumption
-                basis = "medido, señal débil"
+                basis = "measured, weak signal"
             if heard is None or abs(heard) <= th.detune_warn_cents:
                 continue
             sev = "error" if abs(heard) > th.detune_error_cents and rel is not None else "warn"
@@ -292,7 +292,7 @@ def _detune(ctx: RenderContext, tunings, alarms: list[Alarm]) -> list[DetuneChec
             if uncertain:
                 sev = "info"
             new_ps = round(ps - heard / 100.0, 2)
-            fix = f"poné `chops.{cid}.warp.pitch_semitones: {new_ps:g}` (hoy {ps:g})"
+            fix = f"set `chops.{cid}.warp.pitch_semitones: {new_ps:g}` (now {ps:g})"
             if (
                 chop.warp.mode == "resample"
                 and local_bpm is not None
@@ -301,14 +301,14 @@ def _detune(ctx: RenderContext, tunings, alarms: list[Alarm]) -> list[DetuneChec
             ):
                 good_bpm = local_bpm * 2.0 ** ((round(shift) - ps) / 12.0)
                 fix += (
-                    f" o llevá `meta.bpm` a {good_bpm:.2f} para que el resample caiga en un "
-                    "semitono entero"
+                    f" or bring `meta.bpm` to {good_bpm:.2f} so the resample lands on a "
+                    "whole semitone"
                 )
             expl = ""
             if exp_cents is not None and shift is not None:
                 expl = (
-                    f" (el resample de {local_bpm:.1f} a {tl.bpm:g} BPM lo corre "
-                    f"{shift:+.2f} semitonos)"
+                    f" (the resample from {local_bpm:.1f} to {tl.bpm:g} BPM shifts it by "
+                    f"{shift:+.2f} semitones)"
                 )
             alarms.append(
                 make_alarm(
@@ -316,12 +316,12 @@ def _detune(ctx: RenderContext, tunings, alarms: list[Alarm]) -> list[DetuneChec
                     "sample_detuned",
                     sev,
                     (
-                        f"`{track.id}`: indicio de {heard:+.0f} cents ({basis}, confianza baja); "
-                        "confirmar de oído, no corregir automáticamente."
+                        f"`{track.id}`: hint of {heard:+.0f} cents ({basis}, low confidence); "
+                        "confirm by ear, do not fix automatically."
                         if uncertain
-                        else f"`{track.id}` está desafinado {heard:+.0f} cents "
-                        f"respecto del resto ({basis})"
-                        f"{expl}: el bajo y el sample van a batir."
+                        else f"`{track.id}` is out of tune by {heard:+.0f} cents "
+                        f"relative to the rest ({basis})"
+                        f"{expl}: the bass and the sample will beat."
                     ),
                     track=track.id,
                     chop=cid,
@@ -389,14 +389,14 @@ def _bass_vs_sample(ctx: RenderContext, chromas, alarms: list[Alarm]) -> list[Ba
                     if chop_ids:
                         ch = next(x for x in ctx.song.chops if x.id == chop_ids[0])
                         alt = (
-                            f" o el sample {-k:+d} (`chops.{ch.id}.warp.pitch_semitones: "
+                            f" or the sample by {-k:+d} (`chops.{ch.id}.warp.pitch_semitones: "
                             f"{ch.warp.pitch_semitones - k:g}`)"
                         )
-                    fix = f"transponé las notas de `tracks.{b.id}` {k:+d} semitonos{alt}."
+                    fix = f"transpose the notes of `tracks.{b.id}` by {k:+d} semitones{alt}."
                 else:
                     fix = (
-                        f"revisá las notas de `tracks.{b.id}` que caen a un semitono de las "
-                        "notas fuertes del sample ("
+                        f"check the notes of `tracks.{b.id}` that fall a semitone away from "
+                        "the sample's strong notes ("
                         + ", ".join(PITCH_CLASS_NAMES[p] for p in sorted(strong))
                         + ")."
                     )
@@ -405,11 +405,11 @@ def _bass_vs_sample(ctx: RenderContext, chromas, alarms: list[Alarm]) -> list[Ba
                         tl,
                         "bass_sample_clash",
                         "warn",
-                        f"El bajo (`{b.id}`) choca con las notas del sample (`{s.id}`)"
+                        f"The bass (`{b.id}`) clashes with the notes of the sample (`{s.id}`)"
                         + (
-                            f": encajaría {k:+d} semitonos"
+                            f": it would fit shifted by {k:+d} semitones"
                             if shifted
-                            else f" ({clash:.0%} del tiempo a un semitono)"
+                            else f" ({clash:.0%} of the time a semitone away)"
                         )
                         + ".",
                         track=b.id,

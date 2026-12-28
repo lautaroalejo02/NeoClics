@@ -1,4 +1,4 @@
-// User intents -> song.edit ops (+ a Spanish label for undo/toasts). Pure.
+// User intents -> song.edit ops (+ a short label for undo/toasts). Pure.
 
 import { hitOps, placeOps, placed, round6, splitClipOps, tidyClip, type Op } from "./ops";
 import type { HitSel, NoteSel, Selection } from "./selection";
@@ -35,7 +35,7 @@ export function moveClip(song: SongJson, track: string, ci: number, dBeats: numb
   const ops = placeOps(clipPath(track, ci), clip, to);
   if (!ops.length) return null;
   const bar = Math.floor(to / BEATS_PER_BAR) + 1;
-  return { ops, label: `mover el clip al compás ${bar}`, track };
+  return { ops, label: `move the clip to bar ${bar}`, track };
 }
 
 /** Right edge: whole passes when the clip repeats, else the pass length (trim). */
@@ -56,16 +56,16 @@ export function resizeClipRight(song: SongJson, track: string, ci: number, dBeat
       { op: "set", path: `${p}.stretch`, value: round6(stretch), expect: clip.stretch ?? null },
       { op: "set", path: `${p}.length_beats`, value: round6(len * (stretch / (clip.stretch ?? 1))), expect: clip.length_beats ?? null },
     ];
-    return { ops, label: `estirar el clip ×${round6(stretch)}`, track };
+    return { ops, label: `stretch the clip ×${round6(stretch)}`, track };
   }
   if (repeat > 1) {
     const n = Math.max(1, Math.round((len * repeat + dBeats) / len));
     if (n === repeat) return null;
-    return { ops: [{ op: "set", path: `${p}.repeat`, value: n, expect: clip.repeat ?? null }], label: `repetir el clip ${n} veces`, track };
+    return { ops: [{ op: "set", path: `${p}.repeat`, value: n, expect: clip.repeat ?? null }], label: `repeat the clip ${n} ${n === 1 ? "time" : "times"}`, track };
   }
   const newLen = Math.max(snapStep || 0.25, len + dBeats);
   if (Math.abs(newLen - len) < 1e-9) return null;
-  return { ops: [{ op: "set", path: `${p}.length_beats`, value: round6(newLen), expect: clip.length_beats ?? null }], label: newLen < len ? "recortar el final del clip" : "alargar el clip", track };
+  return { ops: [{ op: "set", path: `${p}.length_beats`, value: round6(newLen), expect: clip.length_beats ?? null }], label: newLen < len ? "trim the end of the clip" : "lengthen the clip", track };
 }
 
 /** Left edge: trim the start (keeps the content where it was) or remove passes. */
@@ -82,7 +82,7 @@ export function resizeClipLeft(song: SongJson, track: string, ci: number, dBeats
     const n = Math.max(1, Math.min(repeat + Math.max(0, -k), repeat - k));
     if (n === repeat) return null;
     const moved = start + (repeat - n) * len;
-    return { ops: [...placeOps(p, clip, Math.max(0, moved)), { op: "set", path: `${p}.repeat`, value: n, expect: clip.repeat ?? null }], label: `repetir el clip ${n} veces`, track };
+    return { ops: [...placeOps(p, clip, Math.max(0, moved)), { op: "set", path: `${p}.repeat`, value: n, expect: clip.repeat ?? null }], label: `repeat the clip ${n} ${n === 1 ? "time" : "times"}`, track };
   }
   const d = Math.min(len - (snapStep || 0.25), dBeats);
   if (Math.abs(d) < 1e-9 || start + d < 0) return null;
@@ -92,13 +92,13 @@ export function resizeClipLeft(song: SongJson, track: string, ci: number, dBeats
     { op: "set", path: `${p}.trim_start_beats`, value: round6((clip.trim_start_beats ?? 0) + d / stretch), expect: clip.trim_start_beats ?? null },
     { op: "set", path: `${p}.length_beats`, value: round6(len - d), expect: clip.length_beats ?? null },
   ];
-  return { ops, label: d > 0 ? "recortar el inicio del clip" : "abrir el inicio del clip", track };
+  return { ops, label: d > 0 ? "trim the start of the clip" : "extend the start of the clip", track };
 }
 
 export function splitAt(song: SongJson, track: string, ci: number, beat0: number): Edit | null {
   const ops = splitClipOps(song, track, ci, beat0);
   if (!ops) return null;
-  return { ops, label: "cortar el clip", track };
+  return { ops, label: "split the clip", track };
 }
 
 export function duplicateClips(song: SongJson, track: string, cis: number[]): Edit | null {
@@ -114,7 +114,7 @@ export function duplicateClips(song: SongJson, track: string, cis: number[]): Ed
     if (to + len > end + 1e-9) continue;
     ops.push({ op: "insert", path: `tracks.${track}.clips`, value: tidyClip(placed(c, to)) });
   }
-  return ops.length ? { ops, label: cis.length > 1 ? "duplicar los clips" : "duplicar el clip", track } : null;
+  return ops.length ? { ops, label: cis.length > 1 ? "duplicate the clips" : "duplicate the clip", track } : null;
 }
 
 export function deleteClips(song: SongJson, track: string, items: { clip: number; instance: number | null }[]): Edit | null {
@@ -130,7 +130,7 @@ export function deleteClips(song: SongJson, track: string, items: { clip: number
   }
   for (const ci of whole) ops.push({ op: "remove", path: clipPath(track, ci), expect: t.clips[ci] });
   if (!ops.length) return null;
-  const label = whole.length && !passes.length ? (whole.length > 1 ? "borrar los clips" : "borrar el clip") : passes.length === 1 ? `silenciar la repetición ${passes[0].instance}` : "silenciar repeticiones";
+  const label = whole.length && !passes.length ? (whole.length > 1 ? "delete the clips" : "delete the clip") : passes.length === 1 ? `mute repeat ${passes[0].instance}` : "mute repeats";
   return { ops, label, track, select: { kind: "none" } };
 }
 
@@ -154,7 +154,7 @@ export function togglePassMute(song: SongJson, track: string, items: { clip: num
       else ops.push({ op: "set", path, value: next, expect: cur });
     }
   }
-  return ops.length ? { ops, label: muting ? "silenciar" : "volver a hacer sonar", track } : null;
+  return ops.length ? { ops, label: muting ? "mute" : "unmute", track } : null;
 }
 
 export function setPass(song: SongJson, track: string, ci: number, instance: number, patch: Record<string, unknown>, label: string): Edit | null {
@@ -187,11 +187,11 @@ export function hitSel(h: { lane: string; bar: number; step: number | null; inde
 export function addHit(song: SongJson, track: string, lane: string, beat0: number, grid: { bar: number; step: number } | null, velocity = 1): Edit | null {
   if (grid) {
     const ops = hitOps(song, track, lane, grid.bar, grid.step, velocity);
-    return ops.length ? { ops, label: `agregar un golpe de ${laneName(lane)}`, track } : null;
+    return ops.length ? { ops, label: `add a ${laneName(lane)} hit`, track } : null;
   }
   return {
     ops: [{ op: "insert", path: `tracks.${track}.pattern.hits`, value: { beat: round6(beat0 + 1), lane, ...(velocity !== 1 ? { velocity } : {}) } }],
-    label: `agregar un golpe suelto de ${laneName(lane)}`,
+    label: `add a free ${laneName(lane)} hit`,
     track,
   };
 }
@@ -228,8 +228,8 @@ export function deleteHits(song: SongJson, track: string, items: HitSel[]): Edit
   const sorted = [...items].sort((a, b) => (b.index ?? -1) - (a.index ?? -1));
   const ops = chain(song, sorted.map((h) => (cur: SongJson) => removeHitOps(track, h, cur)));
   if (!ops.length) return null;
-  const lanes = [...new Set(items.map((h) => laneName(h.lane)))].join(" y ");
-  return { ops, label: items.length === 1 ? `sacar un golpe de ${lanes}` : `sacar ${items.length} golpes de ${lanes}`, track, select: { kind: "none" } };
+  const lanes = [...new Set(items.map((h) => laneName(h.lane)))].join(" and ");
+  return { ops, label: items.length === 1 ? `remove a ${lanes} hit` : `remove ${items.length} ${lanes} hits`, track, select: { kind: "none" } };
 }
 
 export function setHitVelocity(song: SongJson, track: string, items: HitSel[], velocity: number): Edit | null {
@@ -245,7 +245,7 @@ export function setHitVelocity(song: SongJson, track: string, items: HitSel[], v
       return hitOps(cur, track, h.lane, h.bar, h.step ?? 0, v >= 0.995 ? 1 : v);
     }),
   );
-  return ops.length ? { ops, label: "cambiar la fuerza del golpe", track } : null;
+  return ops.length ? { ops, label: "change the hit velocity", track } : null;
 }
 
 /** Move hits by dBeats (grid hits stay on the grid; free hits move freely). */
@@ -283,7 +283,7 @@ export function moveHits(song: SongJson, track: string, items: HitSel[], dBeats:
     }
   }
   const ops = chain(song, builders);
-  return ops.length ? { ops, label: items.length > 1 ? "mover los golpes" : "mover el golpe", track, select: next.length === items.length ? { kind: "hits", track, items: next } : { kind: "none" } } : null;
+  return ops.length ? { ops, label: items.length > 1 ? "move the hits" : "move the hit", track, select: next.length === items.length ? { kind: "hits", track, items: next } : { kind: "none" } } : null;
 }
 
 export function toggleHitMute(song: SongJson, track: string, items: HitSel[]): Edit | null {
@@ -297,7 +297,7 @@ export function addNote(song: SongJson, track: string, beat0: number, pitch: num
   const t = trackById(song, track);
   if (!t || t.midi) return null;
   const value: NoteJson = { beat: round6(beat0 + 1), pitch, length_beats: round6(length) };
-  return { ops: [{ op: "insert", path: `tracks.${track}.notes`, value }], label: `agregar un ${noteName(pitch)}`, track };
+  return { ops: [{ op: "insert", path: `tracks.${track}.notes`, value }], label: `add note ${noteName(pitch)}`, track };
 }
 
 function notePath(track: string, n: NoteSel): string {
@@ -327,8 +327,8 @@ export function changeNotes(song: SongJson, track: string, items: NoteSel[], d: 
     ops.push({ op: "set", path, value: next, expect: cur });
   }
   if (!ops.length) return null;
-  const what = d.pitch ? "transponer" : d.length ? "cambiar el largo de" : d.velocity != null ? "cambiar la fuerza de" : "mover";
-  return { ops, label: `${what} ${items.length > 1 ? "las notas" : "la nota"}`, track };
+  const what = d.pitch ? "transpose" : d.length ? "change the length of" : d.velocity != null ? "change the velocity of" : "move";
+  return { ops, label: `${what} ${items.length > 1 ? "the notes" : "the note"}`, track };
 }
 
 export function deleteNotes(song: SongJson, track: string, items: NoteSel[]): Edit | null {
@@ -345,7 +345,7 @@ export function deleteNotes(song: SongJson, track: string, items: NoteSel[]): Ed
       ops.push({ op: "remove", path: `${list}[${i}]`, expect: cur });
     }
   }
-  return ops.length ? { ops, label: items.length > 1 ? `borrar ${items.length} notas` : "borrar la nota", track, select: { kind: "none" } } : null;
+  return ops.length ? { ops, label: items.length > 1 ? `delete ${items.length} notes` : "delete the note", track, select: { kind: "none" } } : null;
 }
 
 export function noteSelOf(n: { index: number | null; phrase: string | null; phraseIndex: number | null; beat: number; pitch: number }): NoteSel {
@@ -366,10 +366,10 @@ export function notesIn(song: SongJson, track: string, b0: number, b1: number, p
 export function addPoint(song: SongJson, target: string, bar: number, value: number): Edit {
   const a = song.automation?.find((x) => x.target === target);
   if (!a) {
-    return { ops: [{ op: "insert", path: "automation", value: { target, curve: "lin", points: [[round6(bar), value], [round6(bar), value]] } }], label: "agregar automatización" };
+    return { ops: [{ op: "insert", path: "automation", value: { target, curve: "lin", points: [[round6(bar), value], [round6(bar), value]] } }], label: "add automation" };
   }
   const index = a.points.filter((p) => p[0] <= bar).length;
-  return { ops: [{ op: "insert", path: `automation.${target}.points`, index, value: [round6(bar), round6(value)] }], label: "agregar un punto de automatización" };
+  return { ops: [{ op: "insert", path: `automation.${target}.points`, index, value: [round6(bar), round6(value)] }], label: "add an automation point" };
 }
 
 export function movePoint(song: SongJson, target: string, index: number, bar: number, value: number): Edit | null {
@@ -379,17 +379,17 @@ export function movePoint(song: SongJson, target: string, index: number, bar: nu
   const lo = index > 0 ? a.points[index - 1][0] : 1;
   const hi = index < a.points.length - 1 ? a.points[index + 1][0] : song.meta.length_bars + 1;
   const b = Math.min(hi, Math.max(lo, bar));
-  return { ops: [{ op: "set", path: `automation.${target}.points[${index}]`, value: [round6(b), round6(value)], expect: cur }], label: "mover un punto de automatización" };
+  return { ops: [{ op: "set", path: `automation.${target}.points[${index}]`, value: [round6(b), round6(value)], expect: cur }], label: "move an automation point" };
 }
 
 export function deletePoints(song: SongJson, target: string, items: number[]): Edit | null {
   const a = song.automation?.find((x) => x.target === target);
   if (!a) return null;
   if (a.points.length - items.length < 2) {
-    return { ops: [{ op: "remove", path: `automation.${target}`, expect: a }], label: "sacar la automatización", select: { kind: "none" } };
+    return { ops: [{ op: "remove", path: `automation.${target}`, expect: a }], label: "remove the automation", select: { kind: "none" } };
   }
   const ops: Op[] = [...items].sort((x, y) => y - x).map((i) => ({ op: "remove", path: `automation.${target}.points[${i}]`, expect: a.points[i] }) as Op);
-  return { ops, label: items.length > 1 ? "borrar puntos de automatización" : "borrar un punto de automatización", select: { kind: "none" } };
+  return { ops, label: items.length > 1 ? "delete automation points" : "delete an automation point", select: { kind: "none" } };
 }
 
 // ------------------------------------------------------------------ clipboard
@@ -422,7 +422,7 @@ export function paste(song: SongJson, clip: Clipboard, track: string, at: number
   if (!t) return null;
   if (clip.kind === "clips" && t.clips) {
     const ops: Op[] = clip.clips.map((c) => ({ op: "insert", path: `tracks.${t.id}.clips`, value: tidyClip(placed(c, Math.max(0, at + clipStart0(c) - clip.origin))) }) as Op);
-    return { ops, label: "pegar", track: t.id };
+    return { ops, label: "paste", track: t.id };
   }
   if (clip.kind === "hits" && t.pattern) {
     const spb = t.pattern.steps_per_bar ?? 16;
@@ -441,11 +441,11 @@ export function paste(song: SongJson, clip: Clipboard, track: string, at: number
           return hitOps(cur, t.id, h.lane, bar, Math.round((g - (bar - 1) * BEATS_PER_BAR) / stepB), h.velocity);
         }),
     );
-    return ops.length ? { ops, label: "pegar los golpes", track: t.id } : null;
+    return ops.length ? { ops, label: "paste the hits", track: t.id } : null;
   }
   if (clip.kind === "notes" && t.instrument && !t.midi) {
     const ops: Op[] = clip.notes.map((n) => ({ op: "insert", path: `tracks.${t.id}.notes`, value: { ...n, beat: round6(at + (n.beat - 1 - clip.origin) + 1) } }) as Op);
-    return { ops, label: "pegar las notas", track: t.id };
+    return { ops, label: "paste the notes", track: t.id };
   }
   return null;
 }

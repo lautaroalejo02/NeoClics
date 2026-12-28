@@ -96,11 +96,11 @@ export const GRID_BEATS: Record<QuantizeGrid, number | null> = {
 };
 
 export const GRID_LABEL: Record<QuantizeGrid, string> = {
-  off: "libre (sin cuantizar)",
+  off: "free (not quantized)",
   "1/16": "1/16",
   "1/8": "1/8",
-  "1/8t": "1/8 tresillo",
-  "1/16t": "1/16 tresillo",
+  "1/8t": "1/8 triplet",
+  "1/16t": "1/16 triplet",
 };
 
 /** Half-up rounding (= Python's _round in muestra.pads.process). */
@@ -256,18 +256,18 @@ export function calibrate(tapsCtx: number[], clicksCtx: number[], maxDevS = 0.3)
 
 export type LatencyLevel = "ok" | "warn" | "bad";
 
-/** Honest verdict for the indicator (Spanish). */
+/** Honest verdict for the indicator . */
 export function latencyVerdict(outputS: number, calibratedS: number | null): { level: LatencyLevel; text: string } {
   const total = Math.max(outputS, calibratedS ?? 0);
   const ms = Math.round(total * 1000);
   if (total >= 0.08) {
     return {
       level: "bad",
-      text: `La salida de audio tiene mucha demora (≈${ms} ms): parecen auriculares Bluetooth o una salida inalámbrica. Para tocar a tiempo necesitás auriculares con cable o los parlantes de la compu. Lo que grabes igual queda donde lo tocaste si calibrás.`,
+      text: `The audio output has a lot of delay (≈${ms} ms): it looks like Bluetooth headphones or a wireless output. To play in time you need wired headphones or the computer speakers. What you record still lands where you played it if you calibrate.`,
     };
   }
-  if (total >= 0.035) return { level: "warn", text: `Demora de la salida ≈${ms} ms: se puede tocar, pero se nota. Calibrá para que la grabación caiga donde tocaste.` };
-  return { level: "ok", text: `Demora de la salida ≈${ms} ms: bien para tocar.` };
+  if (total >= 0.035) return { level: "warn", text: `Output delay ≈${ms} ms: playable, but noticeable. Calibrate so the recording lands where you played.` };
+  return { level: "ok", text: `Output delay ≈${ms} ms: fine for playing.` };
 }
 
 /** Per-device key for the stored calibration: the output device + its latency class. */
@@ -299,7 +299,7 @@ export function mergePass(take: TakeJson, events: TakeEventJson[]): TakeJson {
   return { ...take, events: all };
 }
 
-/** "Deshacer la última pasada": drop the events of the highest cycle. */
+/** "Undo last pass": drop the events of the highest cycle. */
 export function undoLastPass(take: TakeJson): { take: TakeJson; removed: number; cycle: number | null } {
   if (!take.events.length) return { take, removed: 0, cycle: null };
   const last = Math.max(...take.events.map((e) => e.cycle));

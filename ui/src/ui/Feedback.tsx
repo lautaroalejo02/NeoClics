@@ -44,11 +44,11 @@ export function FeedbackPanel() {
     <section className="card" aria-labelledby="fb-title" data-testid="feedback">
       <div className="card-head">
         <h2 className="card-title" id="fb-title">
-          Feedback para el agente
+          Feedback for the agent
         </h2>
         {pendingCount > 0 && (
-          <span className="tag pending" title="El agente todavía no lo leyó: lo lee antes de la próxima versión" data-testid="pending-count">
-            {pendingCount} pendiente{pendingCount === 1 ? "" : "s"}
+          <span className="tag pending" title="The agent has not read it yet: it reads it before the next version" data-testid="pending-count">
+            {pendingCount} pending
           </span>
         )}
       </div>
@@ -61,7 +61,7 @@ export function FeedbackPanel() {
           }}
         >
           <label className="sr-only" htmlFor="general-comment">
-            Comentario general
+            General comment
           </label>
           <textarea
             id="general-comment"
@@ -73,7 +73,7 @@ export function FeedbackPanel() {
                 void send();
               }
             }}
-            placeholder="Comentario general: qué te gusta, qué cambiarías…"
+            placeholder="General comment: what you like, what you would change…"
             maxLength={4000}
             data-testid="general-comment"
           />
@@ -81,33 +81,33 @@ export function FeedbackPanel() {
             {active && !hidden ? (
               <label className="toggle">
                 <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
-                sobre {active}
+                about {active}
               </label>
             ) : (
               <span />
             )}
             <button type="submit" className="btn primary small" disabled={!text.trim()}>
-              Enviar
+              Send
             </button>
           </div>
         </form>
         <div className="fb-compose-row" style={{ marginTop: 14 }}>
-          <div className="seg" role="group" aria-label="Filtrar">
+          <div className="seg" role="group" aria-label="Filter">
             <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>
-              Todo
+              All
             </button>
             <button type="button" aria-pressed={scope === "this"} onClick={() => setScope("this")} disabled={hidden}>
-              Esta versión
+              This version
             </button>
           </div>
           <span className="hint">
-            <kbd>M</kbd> comenta en el punto que suena
+            <kbd>M</kbd> comments at the point that is playing
           </span>
         </div>
         {hidden ? (
-          <p className="empty-small">Oculto mientras comparás a ciegas.</p>
+          <p className="empty-small">Hidden while you compare blind.</p>
         ) : items.length === 0 ? (
-          <p className="empty-small">Todavía no dejaste feedback{scope === "this" ? " en esta versión" : ""}. Apretá M mientras escuchás para marcar un momento.</p>
+          <p className="empty-small">You have not left any feedback{scope === "this" ? " on this version" : ""} yet. Press M while listening to mark a moment.</p>
         ) : (
           <ul className="fb-list" data-testid="feedback-list">
             {items.map((e) => {
@@ -123,21 +123,21 @@ export function FeedbackPanel() {
                     <div className="fb-meta">
                       {headline(e, metas, (v) => store.listen(v), jump)}
                       <span>{timeAgo(e.ts)}</span>
-                      {st === "sending" && <span className="tag">enviando…</span>}
+                      {st === "sending" && <span className="tag">sending…</span>}
                       {st === "error" && (
                         <>
-                          <span className="tag err">no se guardó</span>
+                          <span className="tag err">not saved</span>
                           <button type="button" className="linkish" onClick={() => void store.append(e)}>
-                            reintentar
+                            retry
                           </button>
                           <button type="button" className="linkish" onClick={() => store.discard(e)}>
-                            descartar
+                            discard
                           </button>
                         </>
                       )}
                       {!st && pending && (
-                        <span className="tag pending" title="El agente lo lee antes de la próxima versión">
-                          pendiente de leer por el agente
+                        <span className="tag pending" title="The agent reads it before the next version">
+                          not read by the agent yet
                         </span>
                       )}
                     </div>
@@ -149,7 +149,7 @@ export function FeedbackPanel() {
           </ul>
         )}
         <p className="legend-pending">
-          <I.Info size={13} /> “Pendiente” = todavía no hay una versión más nueva que este feedback: el agente lo va a leer en la próxima iteración.
+          <I.Info size={13} /> “Pending” = there is no version newer than this feedback yet: the agent will read it in the next iteration.
         </p>
       </div>
     </section>
@@ -182,7 +182,7 @@ function headline(
 ) {
   const vtag = (v: VersionId | null | undefined) =>
     v ? (
-      <button type="button" className="tag" style={{ border: 0 }} onClick={() => listen(v)} title={`Escuchar ${v}`}>
+      <button type="button" className="tag" style={{ border: 0 }} onClick={() => listen(v)} title={`Listen to ${v}`}>
         {v}
       </button>
     ) : null;
@@ -192,7 +192,7 @@ function headline(
       <>
         {vtag(e.version) ?? <span className="tag">general</span>}
         {e.at_s != null && (
-          <button type="button" className="fb-at" onClick={() => jump(e)} title="Ir a este punto">
+          <button type="button" className="fb-at" onClick={() => jump(e)} title="Go to this point">
             {t ? `${formatBarBeat(e.at_s, t)} · ` : ""}
             {formatClock(e.at_s)}
           </button>
@@ -216,19 +216,19 @@ function body(e: FeedbackEvent) {
     case "comment":
       return <p className="fb-text">{e.text}</p>;
     case "rating":
-      return <p className="fb-text">{e.value === "like" ? "Me gusta" : "No me gusta"}</p>;
+      return <p className="fb-text">{e.value === "like" ? "Like" : "Dislike"}</p>;
     case "ab_choice":
       return (
         <p className="fb-text">
-          En la comparación ganó <strong className="mono">{e.winner}</strong>
+          <strong className="mono">{e.winner}</strong> won the comparison
         </p>
       );
     case "chop_choice":
       return (
         <p className="fb-text">
-          Elegiste el chop <span className="mono">{e.candidate_id}</span>
+          You picked chop <span className="mono">{e.candidate_id}</span>
           {e.adjust && (e.adjust.start_beats || e.adjust.length_beats)
-            ? ` (inicio ${signed(e.adjust.start_beats)}, largo ${signed(e.adjust.length_beats)} beats)`
+            ? ` (start ${signed(e.adjust.start_beats)}, length ${signed(e.adjust.length_beats)} beats)`
             : ""}
         </p>
       );

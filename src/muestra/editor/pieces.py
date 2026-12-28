@@ -55,11 +55,11 @@ KEEP_FILES = 400
 KEEP_BYTES = 2_500_000_000
 
 APPROXIMATIONS = [
-    "La vista previa del editor no pasa por la cadena del master (compresor, limitador, "
-    "loudness): para eso está el render final.",
-    "Un track recién editado suena «en seco» unos segundos (sin sus efectos salvo filtros, "
-    "ganancia y sidechain aproximados) hasta que llega su versión con efectos.",
-    "Los cambios de altura, «estirar» y recortes fuera del chop esperan su pieza renderizada.",
+    "The editor preview does not go through the master chain (compressor, limiter, "
+    "loudness): that is what the final render is for.",
+    "A track you just edited sounds dry for a few seconds (without its effects, except "
+    "approximate filters, gain and sidechain) until its version with effects arrives.",
+    "Pitch changes, stretching and trims outside the chop wait for their rendered piece.",
 ]
 
 
@@ -162,7 +162,7 @@ class TrackPieces(ContractModel):
     wet: str | None = None
     wet_render_s: float | None = None
     error: str | None = Field(
-        default=None, description="Why this track's audio could not be prepared (Spanish)."
+        default=None, description="Why this track's audio could not be prepared (English)."
     )
 
 
@@ -315,7 +315,7 @@ def song_pieces(p: SongPiecesParams) -> SongPiecesResult:
     if p.revision and p.revision != revision:
         raise MuestraError.one(
             "stale_revision",
-            "La canción cambió desde que el editor la leyó.",
+            "The song changed since the editor read it.",
             value={"expected": p.revision, "current": revision},
             hint="Reload song.state and ask again with its revision.",
         )
@@ -499,7 +499,7 @@ def song_pieces(p: SongPiecesParams) -> SongPiecesResult:
         if ref is None:
             raise MuestraError.one(
                 "ref_not_found",
-                f"La fuente {p.source} no tiene el stem {p.stem}.",
+                f"Source {p.source} has no {p.stem} stem.",
                 path="stem",
                 value=p.stem,
                 hint="Use stem: mix, or separate the source first (source.separate).",
@@ -579,7 +579,7 @@ def song_pieces(p: SongPiecesParams) -> SongPiecesResult:
                 entry.wet_render_s = round(time.perf_counter() - t0, 3)
 
         except MuestraError as exc:
-            entry.error = "No pude preparar el audio de este track: " + "; ".join(
+            entry.error = "Could not prepare this track's audio: " + "; ".join(
                 i.message for i in exc.issues[:2]
             )
         out_tracks.append(entry)

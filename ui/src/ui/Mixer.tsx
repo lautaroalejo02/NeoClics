@@ -1,9 +1,9 @@
 import { isMixerDefault, laneCtl, trackCtl, trackGain } from "../audio/mixer";
 import { useApp, useEngine, useStore } from "../state/react";
-import { fmtDb } from "../text/es";
+import { fmtDb } from "../text/en";
 import * as I from "./icons";
 
-const KIND: Record<string, string> = { clips: "clips", pattern: "patrón", instrument: "instrumento" };
+const KIND: Record<string, string> = { clips: "clips", pattern: "pattern", instrument: "instrument" };
 
 export function MixerPanel() {
   const store = useStore();
@@ -14,25 +14,25 @@ export function MixerPanel() {
   const meta = active ? metas[active] : undefined;
   const isDefault = isMixerDefault(mixer);
 
-  if (!meta) return <p className="empty-small">Elegí una versión para ver sus pistas.</p>;
-  if (meta.tracks.length === 0) return <p className="empty-small">Este render no trae stems por pista.</p>;
+  if (!meta) return <p className="empty-small">Pick a version to see its tracks.</p>;
+  if (meta.tracks.length === 0) return <p className="empty-small">This render has no per-track stems.</p>;
 
   return (
     <div data-testid="mixer">
       <div className="fb-compose-row" style={{ marginBottom: 8 }}>
-        <span className="hint">Mute/solo sobre los stems del render, sin re-renderizar. Vale para A y B.</span>
+        <span className="hint">Mute/solo on the render's stems, without re-rendering. Applies to A and B.</span>
         <span className="mixer-status" role="status">
           {isDefault ? (
-            <span className="tag ok">mix final con master</span>
+            <span className="tag ok">final mix with master</span>
           ) : eng.listening === "stems" ? (
             <span className="tag warn" data-testid="mixer-stems-status">
-              stems sin master (nivel igualado)
+              stems without master (level matched)
             </span>
           ) : (
-            <span className="tag">cargando stems…</span>
+            <span className="tag">loading stems…</span>
           )}
           <button type="button" className="btn ghost small" onClick={() => store.resetMixer()} disabled={isDefault}>
-            Resetear
+            Reset
           </button>
         </span>
       </div>
@@ -62,22 +62,22 @@ export function MixerPanel() {
                 value={c.gainDb}
                 onChange={(e) => store.setTrack(t.id, { gainDb: Number(e.target.value) })}
                 onDoubleClick={() => store.setTrack(t.id, { gainDb: 0 })}
-                aria-label={`Volumen de ${t.id} en dB`}
+                aria-label={`Volume of ${t.id} in dB`}
                 aria-valuetext={`${c.gainDb} dB`}
               />
               <span className="db">{fmtDb(c.gainDb, { sign: true })}</span>
               {t.lanes.length > 0 && (
-                <div className="lanes" role="group" aria-label={`Carriles de ${t.id}`}>
+                <div className="lanes" role="group" aria-label={`Lanes of ${t.id}`}>
                   {t.lanes.map((l) => {
                     const lc = laneCtl(mixer, t.id, l.id);
                     return (
                       <span key={l.id} className="lane">
                         {l.id}
                         <span className="ms">
-                          <button type="button" className="m" aria-pressed={lc.mute} onClick={() => store.setLane(t.id, l.id, { mute: !lc.mute })} aria-label={`Mute carril ${l.id} de ${t.id}`}>
+                          <button type="button" className="m" aria-pressed={lc.mute} onClick={() => store.setLane(t.id, l.id, { mute: !lc.mute })} aria-label={`Mute lane ${l.id} of ${t.id}`}>
                             M
                           </button>
-                          <button type="button" className="s" aria-pressed={lc.solo} onClick={() => store.setLane(t.id, l.id, { solo: !lc.solo })} aria-label={`Solo carril ${l.id} de ${t.id}`}>
+                          <button type="button" className="s" aria-pressed={lc.solo} onClick={() => store.setLane(t.id, l.id, { solo: !lc.solo })} aria-label={`Solo lane ${l.id} of ${t.id}`}>
                             S
                           </button>
                         </span>
@@ -92,7 +92,7 @@ export function MixerPanel() {
       </div>
       {!isDefault && (
         <p className="hint" style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 10 }}>
-          <I.Info size={14} /> Los stems vienen antes del master: igualo su nivel al del mix para que no salte el volumen, pero sin el compresor ni el limitador final.
+          <I.Info size={14} /> The stems come before the master: I match their level to the mix so the volume does not jump, but without the final compressor or limiter.
         </p>
       )}
     </div>

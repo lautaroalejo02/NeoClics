@@ -488,7 +488,7 @@
           "type": "array"
         },
         "label": {
-          "description": "Spanish description, e.g. 'bombo, comp\u00e1s 7'.",
+          "description": "English description, e.g. 'kick, bar 7'.",
           "minLength": 1,
           "title": "Label",
           "type": "string"

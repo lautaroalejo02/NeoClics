@@ -202,7 +202,7 @@ export function Waveform(p: Props) {
         setDrag(null);
       }}
       role="group"
-      aria-label={`${p.label}. Clic para ir a un punto, arrastrá para marcar un loop por compases.`}
+      aria-label={`${p.label}. Click to go to a point, drag to mark a loop by bars.`}
       data-testid="waveform"
     >
       {!peaks && <div className="wave-skel" aria-hidden="true" />}
@@ -215,11 +215,11 @@ export function Waveform(p: Props) {
           className={`loop-region${p.loopOn || drag ? "" : " off"}`}
           style={{ left: xOfS(beatsToSeconds(shown.startBeat, timing.bpm)), width: xOfS(beatsToSeconds(shown.endBeat - shown.startBeat, timing.bpm)) }}
           onPointerDown={(e) => onDown(e, "move")}
-          aria-label={`Loop compases ${timing.firstBar + shown.startBeat / BEATS_PER_BAR} a ${timing.firstBar + shown.endBeat / BEATS_PER_BAR - 1}`}
+          aria-label={`Loop bars ${timing.firstBar + shown.startBeat / BEATS_PER_BAR} to ${timing.firstBar + shown.endBeat / BEATS_PER_BAR - 1}`}
           data-testid="loop-region"
         >
-          <button type="button" className="loop-handle start" aria-label="Mover inicio del loop" onPointerDown={(e) => onDown(e, "start")} tabIndex={-1} />
-          <button type="button" className="loop-handle end" aria-label="Mover fin del loop" onPointerDown={(e) => onDown(e, "end")} tabIndex={-1} />
+          <button type="button" className="loop-handle start" aria-label="Move loop start" onPointerDown={(e) => onDown(e, "start")} tabIndex={-1} />
+          <button type="button" className="loop-handle end" aria-label="Move loop end" onPointerDown={(e) => onDown(e, "end")} tabIndex={-1} />
         </div>
       )}
       {timing &&
@@ -239,7 +239,7 @@ export function Waveform(p: Props) {
             onMouseLeave={() => setTip(null)}
             onFocus={() => setTip({ x: xOfS(m.atS), text: m.label })}
             onBlur={() => setTip(null)}
-            aria-label={`${m.kind === "comment" ? "Comentario" : "Alarma"} en ${formatBarBeat(m.atS, timing)} (${formatClock(m.atS)}): ${m.label}`}
+            aria-label={`${m.kind === "comment" ? "Comment" : "Alarm"} at ${formatBarBeat(m.atS, timing)} (${formatClock(m.atS)}): ${m.label}`}
           >
             {m.kind === "comment" ? (
               <span className="pin" />

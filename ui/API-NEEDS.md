@@ -37,14 +37,14 @@ same shapes.
 | `song.get` | fallback; normally the song comes in `/project` | `song.meta.title`, `song.chops` |
 | `feedback.read` / `feedback.append` | ratings, timestamped comments, A/B choices (`ts` sent, aware UTC) | `events` |
 | `chops.list` / `chops.choose` | candidate sets, manual override (the tool logs `chop_choice` itself) | `sets[]`; candidate ids are global `csNNN/candN` everywhere (model, schema, fixture, ingest, API, UI) |
-| `versions.diff` | **the versions panel** shows its Spanish musical description (`changes`, `musical_summary`) and the ears delta (`metrics_delta`) when a row is expanded | `changes`, `musical_summary`, `metrics_delta` |
+| `versions.diff` | **the versions panel** shows its musical description (`changes`, `musical_summary`) and the ears delta (`metrics_delta`) when a row is expanded | `changes`, `musical_summary`, `metrics_delta` |
 
 ## Live events (`WS /events`)
 
 | Event | Real behaviour |
 |---|---|
 | `job.updated` → `Job` | **Resolved:** a websocket that connects is first sent the state of every queued/running job, so a page opened mid-separation shows it |
-| `version.created` → `{version, meta, metrics}` | **Resolved:** emitted when `meta.json` is valid and **re-emitted (upsert) when `metrics.json` lands** or a version is re-rendered; the UI updates meta/metrics of a known version in place (the Oídos panel refreshes without a reload) |
+| `version.created` → `{version, meta, metrics}` | **Resolved:** emitted when `meta.json` is valid and **re-emitted (upsert) when `metrics.json` lands** or a version is re-rendered; the UI updates meta/metrics of a known version in place (the Ears panel refreshes without a reload) |
 | `feedback.appended` → the event | real; de-duplicated against optimistic writes |
 | `candidates.created` → `{set_id, source_id}` | real; the UI re-reads `chops.list` |
 | `song.changed` → `{}` | real |
@@ -56,13 +56,13 @@ triggered by a CLI or MCP process in another terminal appear live
 ## Metrics (`metrics.json`, WP6 ears)
 
 Alarm `message`, `fix` and `metrics.summary` are written by ears in
-Spanish. Alarms with `at_s` are drawn on the waveform and are clickable.
+English. Alarms with `at_s` are drawn on the waveform and are clickable.
 
 ## Not needed from the API
 
 - Mute/solo/volume, loudness matching, A/B and blind mode are client side
   (stems play directly). Nothing is re-rendered.
-- The "pendiente de leer por el agente" badge is derived: an event is
+- The "not read by the agent yet" badge is derived: an event is
   pending until a version with a later `created_at` exists.
 
 ---
@@ -83,20 +83,21 @@ The UI reads, **all optional** (`ChopsChooseResult` in `types.ts`):
 
 | field | meaning | UI |
 |---|---|---|
-| `chop.id` or `chop_id` | chop id actually written | if it differs from the requested one: "Quedó guardado como chop «c1_2» (no pisé «c1»)" |
+| `chop.id` or `chop_id` | chop id actually written | if it differs from the requested one: "It was saved as chop “c1_2” (“c1” was not overwritten)" |
 | `requested_chop_id` | what was asked | informational |
-| `rescaled` (`true` or `{clip, repeat_from, repeat_to}`) | a clip's `repeat` was rescaled to keep its span | "Ajusté la repetición del clip (repetición 8 → 5)…" |
+| `rescaled` (`true` or `{clip, repeat_from, repeat_to}`) | a clip's `repeat` was rescaled to keep its span | "I adjusted the clip's repeats (repeat 8 → 5)…" |
 | `recorded` | the `chop_choice` event is on disk | informational |
 | `message`, `notes[]`, `warnings[]` | backend text, any language | shown as secondary lines |
 
-Errors: `ApiError.issues[].code` is mapped to Spanish in `text/es.ts`
+Errors: `ApiError.issues[].code` is mapped to plain copy in `text/en.ts`
 (`clip_overrun`, `clip_position`, `chop_overrun`, `stale_candidates`,
 `ref_not_found`, `grid_mismatch`, `invalid_value`, `out_of_range`,
 `duplicate_id`, `file_not_found`, `invalid_audio`, `project_locked`,
-`not_implemented`, `internal_error`, …). The backend's English text is kept
-as "Detalle técnico". If the call fails the UI reloads `feedback.read`; if a
+`not_implemented`, `internal_error`, …). For those codes the backend's own text is kept
+as "Technical detail"; an issue with any other code shows the backend's
+`message` (and `hint`) as it is. If the call fails the UI reloads `feedback.read`; if a
 `chop_choice` for that candidate appeared it says the choice is not lost,
-else it offers one click "Dejárselo al agente como comentario" (a normal
+else it offers one click "Leave it to the agent as a comment" (a normal
 `comment` event through `feedback.append`).
 
 ## 2. Versions without audio (finding 3)
@@ -105,7 +106,7 @@ Uses `versions.list` (already real, WP5) in addition to `GET /project`:
 `rendered`, `rerenderable`, `request`, `summary`, `parent`, `created_at`,
 `liked`. A version is playable iff it is in `/project` (has `meta.json`) and
 `rendered !== false`; every other listed version is shown greyed out with
-"Sin audio: pedile al agente que la regenere (render de vNNN)" and a copy
+"No audio: ask the agent to regenerate it (render vNNN)" and a copy
 button. If `versions.list` fails the UI behaves as before.
 
 ## 3. Drafts and previews (finding 4) — real WP15 shape
@@ -141,7 +142,7 @@ A/B. The area is hidden when the server exposes nothing.
   wants one).
 * **WebSocket**: `/events?token=<token>` (browsers cannot set headers on a
   WebSocket).
-* **401 or 403** from any request → a Spanish screen: open the link that
+* **401 or 403** from any request → a plain screen: open the link that
   `muestra serve` prints. A stale stored token is forgotten.
 * No token in the URL and none stored → nothing is sent and nothing changes
   (loopback keeps working as before). The static UI (`/`, assets) should be
@@ -153,10 +154,10 @@ A/B. The area is hidden when the server exposes nothing.
 
 ## 5. Alarm codes (finding 5)
 
-Spanish titles + explanations exist for every code in `src/muestra/ears/*.py`
-(list in `ui/test/es.test.ts`, `EARS_CODES`). A new ears code shows the generic
-"Aviso de los oídos del agente" + the backend's own `message` until a row is
-added to `ALARMS` in `ui/src/text/es.ts`. The backend's `message` (Spanish)
+Plain titles + explanations exist for every code in `src/muestra/ears/*.py`
+(list in `ui/test/en.test.ts`, `EARS_CODES`). A new ears code shows the generic
+"Notice from the agent's ears" + the backend's own `message` until a row is
+added to `ALARMS` in `ui/src/text/en.ts`. The backend's `message`
 is always shown first.
 
 ## 6. Stem mode (finding 1) — nothing needed from the API
@@ -170,12 +171,12 @@ over HTTPS (or `localhost`) gives the better limiter.
 
 | Tool / event | Used for |
 |---|---|
-| `song.state` | boot of the Arreglo view (`song`, `revision`), the "N cambios sin guardar (vs vNNN)" badge (`dirty`, `changes`) and the version summary (`summary`) |
+| `song.state` | boot of the Arrangement view (`song`, `revision`), the "N unsaved changes (vs vNNN)" badge (`dirty`, `changes`) and the version summary (`summary`) |
 | `song.edit {ops, base_revision}` | every manual edit, undo, redo and "Descartar" (`revert_to`); reads `revision`, `song`, `rebased`, `applied`, `inverse`; `edit_conflict` → reload |
 | `song.pieces {revision, dry, wet, instruments, tracks?, samples?, source?, stem?}` | chop materials, one-shots, wet stems per track, sound-browser audition (`samples`), source view audio (`source`) |
-| `render {summary, request, agent: "muestra-editor"}` (job) | "Guardar versión"; `render {draft: true}` for `F` |
+| `render {summary, request, agent: "muestra-editor"}` (job) | "Save version"; `render {draft: true}` for `F` |
 | `library.search` | "Cambiar sonido" |
-| `feedback.append` with `comment.selection` + `song_revision` | "Pedile al agente" |
+| `feedback.append` with `comment.selection` + `song_revision` | "Ask the agent" |
 | WS `song.changed` | reload when the agent (or anyone) changed song.yaml; our own writes are recognised by revision |
 | WS `draft.created`, `version.created`, `job.updated` | render final / saved version |
 

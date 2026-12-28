@@ -1,4 +1,4 @@
-// "Borradores y previews": playable audio that is NOT a version — partial or
+// "Drafts and previews": playable audio that is NOT a version — partial or
 // experimental renders the agent did not version, and the previews it makes
 // (source grid check, chop candidates). Shown only when the server exposes
 // any (`drafts` / `previews` in GET /project, `draft.created` events).
@@ -11,9 +11,9 @@ import { timeAgo } from "../state/derive";
 import * as I from "./icons";
 
 const KIND_LABEL: Record<NonNullable<DraftInfo["kind"]>, string> = {
-  draft: "borrador",
-  grid: "chequeo de la grilla",
-  chop: "preview de chop",
+  draft: "draft",
+  grid: "grid check",
+  chop: "chop preview",
   preview: "preview",
 };
 
@@ -24,10 +24,10 @@ export function DraftsArea() {
     <section className="drafts" aria-labelledby="drafts-title" data-testid="drafts" style={{ padding: "0 14px 14px" }}>
       <details open={drafts.length <= 4}>
         <summary id="drafts-title" style={{ cursor: "pointer", fontWeight: 600, fontSize: 13 }}>
-          Borradores y previews <span className="tag">{drafts.length}</span>
+          Drafts and previews <span className="tag">{drafts.length}</span>
         </summary>
         <p className="hint" style={{ margin: "6px 0 10px" }}>
-          Audio que el agente generó sin guardarlo como versión: no aparece en la lista de versiones ni se compara en A/B.
+          Audio the agent generated without saving it as a version: it is not in the version list and cannot be compared in A/B.
         </p>
         <ul className="drafts-list">
           {drafts.map((d) => (
@@ -53,15 +53,15 @@ function DraftRow({ d }: { d: DraftInfo }) {
   const name = d.label || d.path.split("/").pop() || d.id;
   return (
     <li data-testid={`draft-${d.id}`}>
-      <button type="button" className="btn small" aria-pressed={playing} onClick={() => void store.playDraft(d)} data-testid={`play-draft-${d.id}`} aria-label={`${playing ? "Parar" : "Escuchar"} ${name}`}>
+      <button type="button" className="btn small" aria-pressed={playing} onClick={() => void store.playDraft(d)} data-testid={`play-draft-${d.id}`} aria-label={`${playing ? "Stop" : "Listen to"} ${name}`}>
         {playing ? <I.Stop size={13} /> : <I.Play size={14} />}
       </button>
       <div className="grow">
         <div>
-          <strong>{name}</strong> <span className="tag">{KIND_LABEL[kind]}</span> <span className="tag warn">no es una versión</span>
+          <strong>{name}</strong> <span className="tag">{KIND_LABEL[kind]}</span> <span className="tag warn">not a version</span>
         </div>
         <div className="hint">
-          {d.range_bars ? `compases ${d.range_bars[0]}–${d.range_bars[1] - 1}` : null}
+          {d.range_bars ? `bars ${d.range_bars[0]}–${d.range_bars[1] - 1}` : null}
           {d.range_bars && d.duration_s ? " · " : null}
           {d.duration_s ? formatClock(d.duration_s) : null}
           {d.created_at ? `${d.range_bars || d.duration_s ? " · " : ""}${timeAgo(d.created_at)}` : null}

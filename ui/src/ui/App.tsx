@@ -71,12 +71,12 @@ export function App() {
   }, [store, help, settings, editorOn]);
 
   const tabs: { id: TabId; label: string; count?: number }[] = [
-    { id: "mixer", label: "Mezcla" },
-    { id: "ears", label: "Oídos" },
+    { id: "mixer", label: "Mix" },
+    { id: "ears", label: "Ears" },
     { id: "chops", label: "Chops", count: chopCount || undefined },
   ];
   if (layout !== "wide") tabs.splice(1, 0, { id: "feedback", label: "Feedback" });
-  if (layout === "narrow") tabs.unshift({ id: "versions", label: "Versiones" });
+  if (layout === "narrow") tabs.unshift({ id: "versions", label: "Versions" });
   const current = tabs.some((t) => t.id === tab) ? tab : "mixer";
 
   let main: ReactNode;
@@ -106,7 +106,7 @@ export function App() {
         <Jobs />
         <OfferBanner />
         <Player />
-        <section className="card" aria-label="Paneles">
+        <section className="card" aria-label="Panels">
           <div className="tabs" role="tablist">
             {tabs.map((t) => (
               <button key={t.id} type="button" role="tab" className="tab" aria-selected={current === t.id} aria-controls={`panel-${t.id}`} id={`tab-${t.id}`} onClick={() => setTab(t.id)} data-testid={`tab-${t.id}`}>
@@ -130,17 +130,17 @@ export function App() {
   return (
     <>
       <a href="#main" className="sr-only">
-        Saltar al reproductor
+        Skip to the player
       </a>
       <Header onHelp={() => setHelp(true)} onSettings={() => setSettings(true)} />
       {edStatus !== "unsupported" && (boot === "ready" || boot === "empty") && (
-        <nav className="viewbar" aria-label="Vista">
+        <nav className="viewbar" aria-label="View">
           <div className="seg" role="tablist">
             <button type="button" role="tab" aria-selected={view === "arreglo"} className={`seg-btn ${view === "arreglo" ? "on" : ""}`} onClick={() => go("arreglo")} data-testid="view-arreglo">
-              Arreglo
+              Arrangement
             </button>
             <button type="button" role="tab" aria-selected={view !== "arreglo"} className={`seg-btn ${view !== "arreglo" ? "on" : ""}`} onClick={() => go("escuchar")} data-testid="view-escuchar">
-              Escuchar versiones
+              Listen to versions
             </button>
           </div>
         </nav>
@@ -152,7 +152,7 @@ export function App() {
       ) : (
       <div className={`layout ${layout}`}>
         {ready && layout !== "narrow" && (
-          <aside className="col side" aria-label="Historial">
+          <aside className="col side" aria-label="History">
             <VersionsPanel />
           </aside>
         )}

@@ -70,7 +70,7 @@ def _write_json(path: Path, data: dict) -> None:
 def default_banks() -> PadsFile:
     return PadsFile(
         active_bank="a",
-        banks=[PadBank(id=b, name=f"Banco {b.upper()}") for b in ("a", "b", "c", "d")],
+        banks=[PadBank(id=b, name=f"Bank {b.upper()}") for b in ("a", "b", "c", "d")],
     )
 
 
@@ -120,7 +120,7 @@ def load_take(project: Project, take_id: str) -> Take:
     if not path.is_file():
         raise MuestraError.one(
             "ref_not_found",
-            f"No existe la toma {take_id}.",
+            f"Take {take_id} does not exist.",
             path="take_id",
             value=take_id,
             hint="List the takes with pads.get.",
@@ -146,7 +146,7 @@ def delete_take(project: Project, take_id: str) -> str:
     path = _take_path(project, take_id)
     if not path.is_file():
         raise MuestraError.one(
-            "ref_not_found", f"No existe la toma {take_id}.", path="take_id", value=take_id
+            "ref_not_found", f"Take {take_id} does not exist.", path="take_id", value=take_id
         )
     with pads_lock(project):
         dest_dir = project.root / DELETED_DIR

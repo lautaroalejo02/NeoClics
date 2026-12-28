@@ -1,8 +1,8 @@
-"""Metrics delta between two versions, in Spanish (WP5).
+"""Metrics delta between two versions, in English (WP5).
 
 Uses the ears package's structured comparison (``MetricsDelta``: loudness,
 brightness, low end, per-track levels, alarms fixed/introduced) and its
-Spanish notes; the local description is only a fallback for metrics files
+English notes; the local description is only a fallback for metrics files
 ears cannot compare.
 """
 
@@ -41,58 +41,58 @@ def _n(v: float) -> str:
 
 
 def describe_metrics_delta(a: Metrics, b: Metrics) -> list[str]:
-    """Spanish phrases (lower-case, no final period) for what moved between
+    """English phrases (lower-case, no final period) for what moved between
     two metrics files; empty when nothing moved noticeably."""
     out: list[str] = []
     d = b.loudness.integrated_lufs - a.loudness.integrated_lufs
     if abs(d) >= 0.5:
-        out.append(f"el mix quedó {_n(abs(d))} LU más {'fuerte' if d > 0 else 'suave'}")
+        out.append(f"the mix is {_n(abs(d))} LU {'louder' if d > 0 else 'quieter'}")
     tp = b.loudness.true_peak_dbtp - a.loudness.true_peak_dbtp
     if abs(tp) >= 1.0:
-        out.append(f"el pico real {'subió' if tp > 0 else 'bajó'} {_n(abs(tp))} dB")
+        out.append(f"the true peak {'rose' if tp > 0 else 'dropped'} {_n(abs(tp))} dB")
     if b.loudness.clipping and not a.loudness.clipping:
-        out.append("ahora hay clipping")
+        out.append("it now clips")
     elif a.loudness.clipping and not b.loudness.clipping:
-        out.append("ya no hay clipping")
+        out.append("it no longer clips")
     more: list[str] = []
     less: list[str] = []
-    for key, word in (("low_db", "graves"), ("mid_db", "medios"), ("high_db", "agudos")):
+    for key, word in (("low_db", "lows"), ("mid_db", "mids"), ("high_db", "highs")):
         delta = getattr(b.spectral.mix, key) - getattr(a.spectral.mix, key)
         if delta >= 1.0:
             more.append(word)
         elif delta <= -1.0:
             less.append(word)
     if more:
-        out.append("más energía en " + _join(more))
+        out.append("more energy in the " + _join(more))
     if less:
-        out.append("menos energía en " + _join(less))
+        out.append("less energy in the " + _join(less))
     dom_a, dom_b = a.low_end_masking.dominant_track, b.low_end_masking.dominant_track
     if dom_b and dom_a != dom_b:
-        out.append(f"el que manda en el rango de graves ahora es '{dom_b}'")
+        out.append(f"'{dom_b}' now dominates the low end")
     if b.clicks.count > a.clicks.count:
         n = b.clicks.count - a.clicks.count
-        out.append(f"aparecieron {n} {'click' if n == 1 else 'clicks'}")
+        out.append(f"{n} new {'click' if n == 1 else 'clicks'}")
     elif b.clicks.count < a.clicks.count:
         n = a.clicks.count - b.clicks.count
-        out.append(f"{n} {'click' if n == 1 else 'clicks'} menos")
+        out.append(f"{n} fewer {'click' if n == 1 else 'clicks'}")
     off = b.alignment.max_abs_offset_ms - a.alignment.max_abs_offset_ms
     if abs(off) >= 5.0:
         out.append(
-            f"el desfase máximo con la grilla {'creció' if off > 0 else 'bajó'} a "
+            f"the maximum offset from the grid {'grew' if off > 0 else 'dropped'} to "
             f"{_n(b.alignment.max_abs_offset_ms)} ms"
         )
     if a.tonal.in_key is False and b.tonal.in_key is True:
-        out.append("el mix volvió a la tonalidad")
+        out.append("the mix is back in key")
     elif a.tonal.in_key is True and b.tonal.in_key is False:
-        out.append("el mix se salió de la tonalidad")
+        out.append("the mix went out of key")
     new_alarms = {x.code for x in b.alarms} - {x.code for x in a.alarms}
     if new_alarms:
-        out.append("alarmas nuevas: " + ", ".join(sorted(new_alarms)))
+        out.append("new alarms: " + ", ".join(sorted(new_alarms)))
     return out
 
 
 def _join(items: list[str]) -> str:
-    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + f" y {items[-1]}"
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + f" and {items[-1]}"
 
 
 def ears_delta(a: Metrics | None, b: Metrics | None) -> MetricsDelta | None:

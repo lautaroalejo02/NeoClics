@@ -195,7 +195,7 @@ def assess(
     history: list[GridStep] | None = None,
     note: str = "",
 ) -> GridCorrection:
-    """Build the GridCorrection record: confidence, alternatives, Spanish reason."""
+    """Build the GridCorrection record: confidence, alternatives, English reason."""
     lo, hi = tempo_range
     raw_bpm = raw.bpm_global
     bpm = raw_bpm * tempo_factor
@@ -228,8 +228,8 @@ def assess(
         if f == tempo_factor:
             continue
         b = raw_bpm * f
-        what = {0.5: "mitad", 1.0: "como lo leyó el tracker", 2.0: "doble"}[f]
-        out_of_range = "" if _in(b, lo, hi) else " (fuera del rango plausible)"
+        what = {0.5: "half", 1.0: "as the tracker read it", 2.0: "double"}[f]
+        out_of_range = "" if _in(b, lo, hi) else " (outside the plausible range)"
         alternatives.append(
             GridAlternative(
                 tempo_factor=f,
@@ -252,7 +252,7 @@ def assess(
                 beat_phase=beat_phase,
                 downbeat_shift_beats=downbeat_shift_beats + 2,
                 bpm=round(bpm, 3),
-                label="mismo tempo, el uno dos tiempos más tarde (en el otro downbeat del tracker)",
+                label="same tempo, the downbeat two beats later (on the tracker's other downbeat)",
             ),
         )
         alternatives.append(
@@ -261,8 +261,8 @@ def assess(
                 beat_phase=1 - beat_phase,
                 downbeat_shift_beats=downbeat_shift_beats,
                 bpm=round(bpm, 3),
-                label="mismo tempo, pero los beats en los contratiempos (si los clicks "
-                "caen entre los golpes)",
+                label="same tempo, but the beats on the offbeats (if the clicks "
+                "fall between the hits)",
             ),
         )
     for delta in (1, -1):
@@ -272,42 +272,42 @@ def assess(
                 beat_phase=beat_phase,
                 downbeat_shift_beats=downbeat_shift_beats + delta,
                 bpm=round(bpm, 3),
-                label=f"mismo tempo, el uno un tiempo {'más tarde' if delta > 0 else 'antes'}",
+                label=f"same tempo, the downbeat one beat {'later' if delta > 0 else 'earlier'}",
             )
         )
 
     raw_text = _bpm_text(raw_bpm)
     if origin == "tracker":
-        reason = f"El tracker leyó {raw_text} BPM; se usa tal cual."
+        reason = f"The tracker read {raw_text} BPM; used as is."
     elif tempo_factor == 1.0:
-        reason = f"El tracker leyó {raw_text} BPM, dentro del rango {lo:g}-{hi:g}: sin cambio."
+        reason = f"The tracker read {raw_text} BPM, within the {lo:g}-{hi:g} range: no change."
     elif tempo_factor == 0.5:
         reason = (
-            f"El tracker leyó {raw_text} BPM (contó corcheas); "
-            f"{'se tomó' if origin == 'auto' else 'tomé'} un beat de cada dos: "
+            f"The tracker read {raw_text} BPM (it counted eighth notes); "
+            f"{'every other beat was kept' if origin == 'auto' else 'I kept every other beat'}: "
             f"{_bpm_text(bpm)} BPM."
         )
     else:
         reason = (
-            f"El tracker leyó {raw_text} BPM (medio tiempo); "
-            f"{'se agregó' if origin == 'auto' else 'agregué'} un beat entre cada par: "
+            f"The tracker read {raw_text} BPM (half time); "
+            f"{'a beat was added' if origin == 'auto' else 'I added a beat'} between each pair: "
             f"{_bpm_text(bpm)} BPM."
         )
     if origin == "auto" and tempo_factor not in in_range:
-        reason += f" Ninguna lectura (mitad, tal cual, doble) cae en {lo:g}-{hi:g} BPM."
+        reason += f" No reading (half, as is, double) falls within {lo:g}-{hi:g} BPM."
     if downbeat_shift_beats:
         reason += (
-            f" El uno se corrió {downbeat_shift_beats:+d} "
-            f"{'tiempo' if abs(downbeat_shift_beats) == 1 else 'tiempos'} desde donde lo puso "
-            "el tracker."
+            f" The downbeat moved {downbeat_shift_beats:+d} "
+            f"{'beat' if abs(downbeat_shift_beats) == 1 else 'beats'} from where the tracker "
+            "put it."
         )
     if beats_per_bar != 4:
-        reason += f" Compases de {beats_per_bar} tiempos."
+        reason += f" Bars of {beats_per_bar} beats."
     if note:
         reason += " " + note
     ask = min(tempo_conf, bar_conf) < 0.6 or bool(note)
     if ask:
-        reason += " Confirmalo de oído con source.preview_grid antes de armar el tema."
+        reason += " Confirm it by ear with source.preview_grid before building the song."
     return GridCorrection(
         origin=origin,
         tempo_factor=tempo_factor,
@@ -404,17 +404,15 @@ def auto_correct(
         )
     note = ""
     if acoustic_phase:
-        note = (
-            "La paridad de beats tiene respaldo de ataques espectrales; el uno sigue sin verificar."
-        )
+        note = "Spectral onsets support the beat parity; the downbeat is still unverified."
     suggested = choose_factor(raw.bpm_global, tempo_range)
     if not apply and suggested != 1.0:
         lo, hi = tempo_range
         note = (
-            f"Está fuera de {lo:g}-{hi:g} BPM: probablemente "
-            f"{_bpm_text(raw.bpm_global * suggested)}. Este análisis es anterior a la "
-            "corrección automática y no se cambió para no mover los chops del tema: "
-            f"corré source.regrid tempo_factor={suggested:g}."
+            f"It is outside {lo:g}-{hi:g} BPM: probably "
+            f"{_bpm_text(raw.bpm_global * suggested)}. This analysis predates automatic "
+            "correction and was left unchanged so the song's chops do not move: "
+            f"run source.regrid tempo_factor={suggested:g}."
         )
     correction = assess(
         raw,

@@ -123,7 +123,7 @@ def test_validation_errors_are_actionable():
         )
 
 
-def test_diff_paths_and_spanish_descriptions():
+def test_diff_paths_and_english_descriptions():
     a = song()
     phrases = [dict(BASE["phrases"][0])]
     phrases[0]["notes"] = [dict(n) for n in phrases[0]["notes"]]
@@ -134,8 +134,8 @@ def test_diff_paths_and_spanish_descriptions():
     assert "phrases.bassline.notes[1].pitch" in paths
     assert "tracks.bass.phrases[0].transpose_semitones" in paths
     text = describe_song(a, b)
-    assert any("frase bassline" in s and "Subí" in s for s in text), text
-    assert any("dos semitonos arriba" in s or "2 semitonos arriba" in s for s in text), text
+    assert any("phrase bassline" in s and "Transposed" in s and " up " in s for s in text), text
+    assert any("2 semitones up" in s for s in text), text
 
 
 def test_rewriting_notes_as_a_phrase_says_it_sounds_the_same():
@@ -157,11 +157,11 @@ def test_rewriting_notes_as_a_phrase_says_it_sounds_the_same():
     )
     text = describe_song(flat, s)
     assert len(text) == 2, text  # wrote the phrase + rewrote the track (no 18 note edits)
-    assert "Escribí la frase bassline (2 compases, 3 notas)" in text
-    assert "repite la frase bassline de 2 compases desde el compás 5" in text[1]
-    assert text[1].endswith("(suena igual)")
+    assert "Wrote phrase bassline (2 bars, 3 notes)" in text
+    assert "repeats phrase bassline (2 bars) from bar 5" in text[1]
+    assert text[1].endswith("(sounds the same)")
     added = describe_song(song(tracks=[]), s)
-    assert any("repite la frase bassline" in x for x in added), added
+    assert any("repeats phrase bassline" in x for x in added), added
 
 
 def test_renderer_and_ears_read_the_expanded_notes():

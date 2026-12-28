@@ -56,7 +56,7 @@ def slice_region(
     if (chop is None) == (source is None):
         raise MuestraError.one(
             "invalid_value",
-            "Elegí un chop o una fuente para cortar.",
+            "Pick a chop or a source to slice.",
             path="chop",
             hint="Pass chop=<id> or source=<id> + start_downbeat.",
         )
@@ -64,7 +64,7 @@ def slice_region(
         base = next((c for c in song.chops if c.id == chop), None)
         if base is None:
             raise MuestraError.one(
-                "ref_not_found", f"No existe el chop «{chop}».", path="chop", value=chop
+                "ref_not_found", f"Chop '{chop}' does not exist.", path="chop", value=chop
             )
         length = length_beats if length_beats is not None else base.length_beats - start_beats
         src_id, src_stem, downbeat = base.source, base.stem, base.start_downbeat
@@ -73,25 +73,25 @@ def slice_region(
         if start_downbeat is None:
             raise MuestraError.one(
                 "missing_field",
-                "Para cortar una fuente hace falta el compás de inicio (start_downbeat).",
+                "Slicing a source needs its starting bar (start_downbeat).",
                 path="start_downbeat",
             )
         if length_beats is None:
             raise MuestraError.one(
-                "missing_field", "Falta el largo (length_beats).", path="length_beats"
+                "missing_field", "The length is missing (length_beats).", path="length_beats"
             )
         length = length_beats
         src_id, src_stem, downbeat = source, stem, start_downbeat
         offset0 = start_beats
     if length <= 0:
         raise MuestraError.one(
-            "out_of_range", "La región no tiene largo.", path="length_beats", value=length
+            "out_of_range", "The region has no length.", path="length_beats", value=length
         )
     analysis = load_analysis(project, src_id)
     if chop_times(analysis, downbeat, length, offset0) is None:
         raise MuestraError.one(
             "chop_overrun",
-            "Esa región se sale de la grilla analizada de la fuente.",
+            "That region runs past the source's analysed grid.",
             path="length_beats",
             value=length,
             hint="Use a shorter region or an earlier start.",
@@ -109,7 +109,7 @@ def slice_region(
         if ref is None:
             raise MuestraError.one(
                 "ref_not_found",
-                f"La fuente no tiene el stem {src_stem}.",
+                f"The source has no {src_stem} stem.",
                 path="stem",
                 value=src_stem,
             )

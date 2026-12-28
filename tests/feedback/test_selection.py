@@ -11,7 +11,7 @@ REQUEST = {
     "text": "sacá esto",
     "song_revision": "0123456789abcdef",
     "selection": {
-        "label": "bombo · compás 7, tiempo 3",
+        "label": "kick · bar 7, beat 3",
         "track": "drums",
         "lane": "kick",
         "start_beat": 27,
@@ -37,7 +37,7 @@ def test_selection_request_round_trips_with_a_digest(tmp_path):
         "index": None,
     }
     line = r.data["digest"][0]
-    assert "PEDIDO SOBRE UNA SELECCIÓN" in line and "bombo · compás 7, tiempo 3" in line
+    assert "REQUEST ABOUT A SELECTION [kick · bar 7, beat 3]" in line
     assert '{"op":"hit","track":"drums","lane":"kick","bar":7,"step":8,"velocity":null}' in line
     text = compact_result(r)
     assert text.splitlines()[1].startswith("feedback: 1 events")

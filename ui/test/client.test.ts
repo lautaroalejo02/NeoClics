@@ -80,7 +80,7 @@ describe("MuestraClient", () => {
   });
 
   it("boots from the real GET /project shape and maps it to the summary", async () => {
-    const meta = { version: "v002", parent: "v001", created_at: "2026-11-17T09:00:00Z", summary: "más filtro" };
+    const meta = { version: "v002", parent: "v001", created_at: "2026-11-17T09:00:00Z", summary: "more filter" };
     const { f } = fakeFetch({
       "/project": () =>
         json({
@@ -94,7 +94,7 @@ describe("MuestraClient", () => {
     const c = new MuestraClient({ fetchImpl: f });
     const s = await c.getSummary();
     expect(s?.title).toBe("demo");
-    expect(s?.versions).toEqual([{ version: "v002", parent: "v001", created_at: meta.created_at, summary: "más filtro" }]);
+    expect(s?.versions).toEqual([{ version: "v002", parent: "v001", created_at: meta.created_at, summary: "more filter" }]);
     expect(s?.metas?.v002.parent).toBe("v001");
     expect(s?.metrics?.v002).toEqual({ version: "v002" });
     expect((await c.getAnalysis("src1"))?.source_id).toBe("src1");
@@ -159,7 +159,7 @@ describe("drafts / previews (WP14 finding 4): tolerated when absent", () => {
   it("reads the proposed shape and keeps only usable entries", () => {
     const d = normalizeDrafts(
       [
-        { id: "d001", path: "renders/_drafts/d001.wav", created_at: "2026-11-17T10:00:00Z", label: "bajo", range_bars: [5, 9], duration_s: 7.5 },
+        { id: "d001", path: "renders/_drafts/d001.wav", created_at: "2026-11-17T10:00:00Z", label: "bass", range_bars: [5, 9], duration_s: 7.5 },
         { path: "cache/previews/src1/grid.wav", kind: "grid", source_id: "src1" },
         { id: "bad" }, // no path
         null,
@@ -169,7 +169,7 @@ describe("drafts / previews (WP14 finding 4): tolerated when absent", () => {
       "draft",
     );
     expect(d.map((x) => x.id)).toEqual(["d001", "cache/previews/src1/grid.wav", "d9"]);
-    expect(d[0]).toMatchObject({ label: "bajo", range_bars: [5, 9], duration_s: 7.5, kind: "draft" });
+    expect(d[0]).toMatchObject({ label: "bass", range_bars: [5, 9], duration_s: 7.5, kind: "draft" });
     expect(d[1]).toMatchObject({ kind: "grid", source_id: "src1" });
     expect(d[2]).toMatchObject({ range_bars: null, duration_s: null });
     expect(normalizeDrafts("nope", "draft")).toEqual([]);

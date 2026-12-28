@@ -3,20 +3,20 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Job } from "../api/types";
 import { copyText } from "../hooks/hooks";
-import { regenRequest } from "../text/es";
+import { regenRequest } from "../text/en";
 import { useApp, useStore } from "../state/react";
 import * as I from "./icons";
 import { SHORTCUTS } from "./keys";
 
 const TOOL_LABEL: Record<string, string> = {
-  "source.separate": "Separando stems",
-  "source.analyze": "Analizando la fuente",
-  "source.find_chops": "Buscando candidatos de chop",
-  "source.import": "Importando audio",
-  render: "Renderizando versión",
-  preview: "Renderizando preview",
-  "ears.analyze": "Calculando métricas",
-  "library.index": "Indexando la librería",
+  "source.separate": "Separating stems",
+  "source.analyze": "Analyzing the source",
+  "source.find_chops": "Looking for chop candidates",
+  "source.import": "Importing audio",
+  render: "Rendering version",
+  preview: "Rendering preview",
+  "ears.analyze": "Computing metrics",
+  "library.index": "Indexing the library",
 };
 
 export function Header({ onHelp, onSettings }: { onHelp: () => void; onSettings: () => void }) {
@@ -32,23 +32,23 @@ export function Header({ onHelp, onSettings }: { onHelp: () => void; onSettings:
       </div>
       <span className="header-spacer" />
       {ws === "open" ? (
-        <span className="pill" title="Conectado: las versiones nuevas aparecen solas" data-testid="ws-status">
+        <span className="pill" title="Connected: new versions show up on their own" data-testid="ws-status">
           <span className="dot ok" />
-          <span className="hide-narrow">en vivo</span>
+          <span className="hide-narrow">live</span>
         </span>
       ) : (
-        <button type="button" className="pill" onClick={() => store.reconnect()} title="Sin conexión en vivo con la API. Reintento solo; tocá para reintentar ya." data-testid="ws-status">
+        <button type="button" className="pill" onClick={() => store.reconnect()} title="No live connection to the API. It retries on its own; tap to retry now." data-testid="ws-status">
           <span className={`dot ${ws === "connecting" ? "warn" : "err"}`} />
-          {ws === "connecting" ? "conectando…" : "sin conexión · reintentar"}
+          {ws === "connecting" ? "connecting…" : "offline · retry"}
         </button>
       )}
-      <button type="button" className="icon-btn" onClick={() => store.setTheme(theme === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Tema claro" : "Tema oscuro"} title="Cambiar tema">
+      <button type="button" className="icon-btn" onClick={() => store.setTheme(theme === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Light theme" : "Dark theme"} title="Switch theme">
         {theme === "dark" ? <I.Sun /> : <I.Moon />}
       </button>
-      <button type="button" className="icon-btn hide-narrow" onClick={onHelp} aria-label="Atajos de teclado (?)" title="Atajos (?)">
+      <button type="button" className="icon-btn hide-narrow" onClick={onHelp} aria-label="Keyboard shortcuts (?)" title="Shortcuts (?)">
         <I.Keyboard />
       </button>
-      <button type="button" className="icon-btn" onClick={onSettings} aria-label="Preferencias" title="Preferencias">
+      <button type="button" className="icon-btn" onClick={onSettings} aria-label="Settings" title="Settings">
         <I.Settings />
       </button>
     </header>
@@ -79,11 +79,11 @@ function JobRow({ job, onDismiss }: { job: Job; onDismiss: () => void }) {
       <div>
         <strong>{label}</strong>
         {job.message && <span className="muted"> · {job.message}</span>}
-        {job.status === "queued" && <span className="muted"> · en cola</span>}
+        {job.status === "queued" && <span className="muted"> · queued</span>}
       </div>
       <span className="mono muted" style={{ fontSize: 12 }}>
         {job.status === "failed" ? (
-          <button type="button" className="icon-btn" onClick={onDismiss} aria-label="Cerrar">
+          <button type="button" className="icon-btn" onClick={onDismiss} aria-label="Close">
             <I.X />
           </button>
         ) : p != null ? (
@@ -97,7 +97,7 @@ function JobRow({ job, onDismiss }: { job: Job; onDismiss: () => void }) {
           <i style={{ width: `${Math.round((p ?? 0) * 100)}%` }} />
         </div>
       )}
-      {job.status === "failed" && <div className="hint" style={{ gridColumn: "2 / 4", color: "var(--err)" }}>{job.result?.errors?.[0]?.message ?? "Falló. Mirá la terminal del agente."}</div>}
+      {job.status === "failed" && <div className="hint" style={{ gridColumn: "2 / 4", color: "var(--err)" }}>{job.result?.errors?.[0]?.message ?? "It failed. Look at the agent's terminal."}</div>}
     </div>
   );
 }
@@ -111,16 +111,16 @@ export function OfferBanner() {
   const m = metas[offer];
   return (
     <div className="banner" role="status" data-testid="offer">
-      <span className="tag a">nueva</span>
+      <span className="tag a">new</span>
       <div className="grow">
-        <strong className="mono">{offer}</strong> lista{m?.request ? <> · <em>«{m.request}»</em></> : null}
+        <strong className="mono">{offer}</strong> ready{m?.request ? <> · <em>“{m.request}”</em></> : null}
         {m?.summary && <div className="hint">{m.summary}</div>}
       </div>
       <button type="button" className="btn primary small" onClick={() => void store.compareNew(offer, true)} data-testid="offer-compare">
-        Comparar con {active ?? "la actual"}
+        Compare with {active ?? "the current one"}
       </button>
       <button type="button" className="btn ghost small" onClick={() => store.dismissOffer()}>
-        Después
+        Later
       </button>
     </div>
   );
@@ -147,7 +147,7 @@ export function Toasts() {
               {t.action.label}
             </button>
           )}
-          <button type="button" className="icon-btn" style={{ width: 26, height: 26 }} onClick={() => store.dismissToast(t.id)} aria-label="Cerrar aviso">
+          <button type="button" className="icon-btn" style={{ width: 26, height: 26 }} onClick={() => store.dismissToast(t.id)} aria-label="Dismiss notice">
             <I.X size={14} />
           </button>
         </div>
@@ -175,7 +175,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
       <div className="dialog" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
         <div style={{ display: "flex", alignItems: "center" }}>
           <h2 style={{ flex: 1 }}>{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
             <I.X />
           </button>
         </div>
@@ -187,7 +187,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 
 export function HelpDialog({ onClose }: { onClose: () => void }) {
   return (
-    <Dialog title="Atajos de teclado" onClose={onClose}>
+    <Dialog title="Keyboard shortcuts" onClose={onClose}>
       <dl className="keys">
         {SHORTCUTS.map(([keys, what]) => (
           <div key={what} style={{ display: "contents" }}>
@@ -210,34 +210,34 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const theme = useApp((s) => s.theme);
   const lm = useApp((s) => s.loudnessMatch);
   return (
-    <Dialog title="Preferencias" onClose={onClose}>
+    <Dialog title="Settings" onClose={onClose}>
       <div className="settings">
         <div className="settings row">
-          <strong>Cuando el agente renderiza una versión nueva</strong>
-          <div className="seg" role="group" aria-label="Versión nueva">
+          <strong>When the agent renders a new version</strong>
+          <div className="seg" role="group" aria-label="New version">
             <button type="button" aria-pressed={policy === "offer"} onClick={() => store.setNewVersionPolicy("offer")}>
-              Ofrecerla como B
+              Offer it as B
             </button>
             <button type="button" aria-pressed={policy === "play"} onClick={() => store.setNewVersionPolicy("play")}>
-              Reproducirla sola
+              Play it right away
             </button>
           </div>
-          <span className="hint">“Reproducirla sola” la pone como A contra la que estabas escuchando (si el audio ya está activado).</span>
+          <span className="hint">“Play it right away” puts it on A against the one you were listening to (if audio is already enabled).</span>
         </div>
         <div className="settings row">
-          <strong>Tema</strong>
-          <div className="seg" role="group" aria-label="Tema">
+          <strong>Theme</strong>
+          <div className="seg" role="group" aria-label="Theme">
             <button type="button" aria-pressed={theme === "dark"} onClick={() => store.setTheme("dark")}>
-              Oscuro
+              Dark
             </button>
             <button type="button" aria-pressed={theme === "light"} onClick={() => store.setTheme("light")}>
-              Claro
+              Light
             </button>
           </div>
         </div>
         <label className="toggle">
           <input type="checkbox" checked={lm} onChange={(e) => store.setLoudnessMatch(e.target.checked)} />
-          Igualar volumen al comparar A/B (recomendado: lo más fuerte siempre parece mejor)
+          Match loudness when comparing A/B (recommended: louder always seems better)
         </label>
       </div>
     </Dialog>
@@ -245,9 +245,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 }
 
 const SAY = [
-  "Importá nos-siguen-pegando-abajo.wav",
-  "Armame un loop future funk de 16 compases con el riff del inicio",
-  "Más filtrado en la intro, el bajo más gordo y el sample medio tono más arriba",
+  "Import nos-siguen-pegando-abajo.wav",
+  "Make me a 16-bar future funk loop with the riff from the intro",
+  "More filtering in the intro, a fatter bass and the sample a semitone up",
 ];
 
 /** Versions exist (the project knows them) but none has audio: renders/ is
@@ -260,13 +260,13 @@ export function NoAudioCard() {
   const text = regenRequest(newest.version);
   return (
     <section className="card empty" data-testid="no-audio">
-      <h2>Las versiones no tienen audio</h2>
+      <h2>The versions have no audio</h2>
       <p>
-        Conozco {noAudio.length} versi{noAudio.length === 1 ? "ón" : "ones"} de este proyecto, pero no hay audio para escuchar (la carpeta <code>renders/</code> se borró o
-        todavía no se renderizó). Se regenera sin perder nada: la canción está guardada.
+        I know {noAudio.length} version{noAudio.length === 1 ? "" : "s"} of this project, but there is no audio to listen to (the <code>renders/</code> folder was deleted or
+        nothing was rendered yet). It can be regenerated without losing anything: the song is saved.
       </p>
       <p>
-        <strong>Pedile al agente que la regenere</strong> (render de {newest.version}):
+        <strong>Ask the agent to regenerate it</strong> (render {newest.version}):
       </p>
       <div className="say">
         <button
@@ -274,14 +274,14 @@ export function NoAudioCard() {
           data-testid="copy-regen-newest"
           onClick={async () => {
             const ok = await copyText(text);
-            store.toast(ok ? "Copiado: pegáselo al agente" : "No pude copiar. Decile: " + text, ok ? "ok" : "warn", undefined, ok ? 3000 : 9000);
+            store.toast(ok ? "Copied: paste it to the agent" : "Could not copy. Tell it: " + text, ok ? "ok" : "warn", undefined, ok ? 3000 : 9000);
           }}
         >
           <span style={{ flex: 1 }}>{text}</span>
-          <span className="hint">copiar</span>
+          <span className="hint">copy</span>
         </button>
       </div>
-      <p className="hint">Cuando termine de renderizar, la versión aparece sola acá, sin recargar.</p>
+      <p className="hint">When it finishes rendering, the version shows up here on its own, no reload needed.</p>
     </section>
   );
 }
@@ -294,24 +294,24 @@ export function EmptyState() {
   };
   return (
     <section className="card empty" data-testid="empty">
-      <h2>Todavía no hay ninguna versión</h2>
+      <h2>There are no versions yet</h2>
       <p>
-        Acá vas a escuchar, comparar y comentar lo que arma el agente. Hablale en la terminal (Claude Code, Codex…) y cuando renderice la primera versión aparece
-        sola, sin recargar.
+        This is where you listen to, compare and comment on what the agent makes. Talk to it in the terminal (Claude Code, Codex…) and when it renders the first version it shows up
+        here on its own, no reload needed.
       </p>
       <p>
-        <strong>Probá decirle:</strong>
+        <strong>Try telling it:</strong>
       </p>
       <div className="say">
         {SAY.map((t) => (
-          <button key={t} type="button" onClick={() => copy(t)} title="Copiar">
+          <button key={t} type="button" onClick={() => copy(t)} title="Copy">
             <span style={{ flex: 1 }}>{t}</span>
-            <span className="hint">{copied === t ? "copiado" : "copiar"}</span>
+            <span className="hint">{copied === t ? "copied" : "copy"}</span>
           </button>
         ))}
       </div>
       <button type="button" className="btn ghost small" onClick={() => void store.init()}>
-        <I.Retry /> Volver a buscar versiones
+        <I.Retry /> Look for versions again
       </button>
     </section>
   );
@@ -321,12 +321,12 @@ export function ErrorState({ message }: { message: string | null }) {
   const store = useStore();
   return (
     <section className="card empty" role="alert" data-testid="boot-error">
-      <h2>No encuentro la API de muestra</h2>
-      <p>La interfaz habla con el servidor local del proyecto. Levantalo en una terminal y volvé a probar:</p>
-      <div className="code">muestra serve --project ruta/a/tu-proyecto</div>
-      {message && <p className="hint">Detalle: {message}</p>}
+      <h2>I cannot find the muestra API</h2>
+      <p>The interface talks to the project's local server. Start it in a terminal and try again:</p>
+      <div className="code">muestra serve --project path/to/your-project</div>
+      {message && <p className="hint">Detail: {message}</p>}
       <button type="button" className="btn primary" onClick={() => void store.init()}>
-        <I.Retry /> Reintentar
+        <I.Retry /> Retry
       </button>
     </section>
   );
@@ -336,13 +336,13 @@ export function ErrorState({ message }: { message: string | null }) {
 export function UnauthorizedState() {
   return (
     <section className="card empty" role="alert" data-testid="unauthorized">
-      <h2>Este link no tiene permiso</h2>
+      <h2>This link has no access</h2>
       <p>
-        El servidor de muestra pide un código de acceso cuando lo abrís desde otro dispositivo (por ejemplo el celu en el mismo Wi-Fi), y a este link le falta o está vencido.
+        The muestra server asks for an access code when you open it from another device (for example your phone on the same Wi-Fi), and this link is missing it or it has expired.
       </p>
       <p>
-        <strong>Abrí el link que muestra <code>muestra serve</code> en la terminal</strong>: termina en <code>?token=…</code>. Si reiniciaste el servidor, el código cambia: usá el link
-        nuevo.
+        <strong>Open the link <code>muestra serve</code> shows in the terminal</strong>: it ends in <code>?token=…</code>. If you restarted the server, the code changes: use the new
+        link.
       </p>
     </section>
   );
@@ -350,7 +350,7 @@ export function UnauthorizedState() {
 
 export function BootSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Cargando" style={{ display: "grid", gap: 16 }}>
+    <div aria-busy="true" aria-label="Loading" style={{ display: "grid", gap: 16 }}>
       <div className="skel" style={{ height: 320 }} />
       <div className="skel" style={{ height: 220 }} />
     </div>

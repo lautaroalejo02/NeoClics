@@ -48,29 +48,21 @@ from .context import RenderContext
 
 __all__ = ["measure_balance"]
 
-#: role -> short Spanish name for the readout line
+#: role -> short name for the readout line
 ROLE_NAME = {
-    "kick": "bombo",
-    "drums": "resto de batería",
-    "bass": "bajo",
+    "kick": "kick",
+    "drums": "rest of drums",
+    "bass": "bass",
     "sample": "sample",
-    "other": "otros",
+    "other": "others",
 }
-#: role -> Spanish name with article, for messages
+#: role -> name with article, for messages
 _ROLE = {
-    "kick": "el bombo",
-    "drums": "el resto de la batería",
-    "bass": "el bajo",
-    "sample": "el sample",
-    "other": "los otros instrumentos",
-}
-#: role -> "debajo/encima <role>" phrasing (del/de la/de los)
-_BENEATH = {
-    "kick": "del bombo",
-    "drums": "del resto de la batería",
-    "bass": "del bajo",
-    "sample": "del sample",
-    "other": "de los otros instrumentos",
+    "kick": "the kick",
+    "drums": "the rest of the drums",
+    "bass": "the bass",
+    "sample": "the sample",
+    "other": "the other instruments",
 }
 #: roles that carry the genre (can be "buried" or "too far back")
 _RHYTHM = ("kick", "drums", "bass")
@@ -158,13 +150,13 @@ def _active_power(ctx: RenderContext, key: str, gate_db: float) -> float | None:
 
 
 def _track_gain_fix(ctx: RenderContext, tid: str, delta_db: float) -> str:
-    """'`gain_db` de X a ~Y' fix for a track, honouring automation."""
+    """'`gain_db` from X to ~Y' fix for a track, honouring automation."""
     tr = ctx.track(tid)
     cur = tr.gain_db if tr else 0.0
     if is_automated(ctx.song, f"tracks.{tid}.gain_db"):
-        return f"`tracks.{tid}.gain_db` está automatizado: bajá los puntos ~{abs(delta_db):.0f} dB"
-    verb = "subí" if delta_db > 0 else "bajá"
-    return f"{verb} `tracks.{tid}.gain_db` de {cur:g} a ~{round(cur + delta_db):g}"
+        return f"`tracks.{tid}.gain_db` is automated: lower its points by ~{abs(delta_db):.0f} dB"
+    verb = "raise" if delta_db > 0 else "lower"
+    return f"{verb} `tracks.{tid}.gain_db` from {cur:g} to ~{round(cur + delta_db):g}"
 
 
 def _role_fix(ctx: RenderContext, role: str, members: list[str], delta_db: float) -> str:
@@ -172,7 +164,7 @@ def _role_fix(ctx: RenderContext, role: str, members: list[str], delta_db: float
     tid = members[0] if members else role
     base = _track_gain_fix(ctx, tid, delta_db)
     if role == "drums":
-        base += f" (o los `gain_db` de los lanes en `tracks.{tid}.pattern.lanes`)"
+        base += f" (or the lanes' `gain_db` in `tracks.{tid}.pattern.lanes`)"
     elif role == "kick":
         tr = ctx.track(tid)
         names = [
@@ -181,7 +173,7 @@ def _role_fix(ctx: RenderContext, role: str, members: list[str], delta_db: float
             if ln.lower() in _KICK_NAMES or ln.lower().startswith("kick")
         ]
         if names:
-            base += f" (o `tracks.{tid}.pattern.lanes.{names[0]}.gain_db`)"
+            base += f" (or `tracks.{tid}.pattern.lanes.{names[0]}.gain_db`)"
     return base
 
 
@@ -293,18 +285,18 @@ def measure_balance(ctx: RenderContext) -> tuple[BalanceReport | None, list[Alar
         tr = reps[role][0]
         fix = (
             _role_fix(ctx, role, reps[role], math.ceil(gap * 0.6))
-            + " o "
+            + " or "
             + _role_fix(ctx, loudest, reps[loudest], -math.ceil(gap * 0.6))
-            + "; el master nivela hacia `master.target_lufs`: lo que cambia el "
-            "balance es la relación, no subir todo"
+            + "; the master levels toward `master.target_lufs`: what changes the "
+            "balance is the ratio between tracks, not raising everything"
         )
         alarms.append(
             make_alarm(
                 tl,
                 "balance_buried",
                 "error",
-                f"{_ROLE[role].capitalize()} queda {gap:.0f} dB por debajo "
-                f"{_BENEATH[loudest]}: no se va a escuchar.",
+                f"{_ROLE[role].capitalize()} sits {gap:.0f} dB below "
+                f"{_ROLE[loudest]}: it won't be heard.",
                 track=tr,
                 value=-gap,
                 threshold=-th.balance_buried_db,
@@ -315,9 +307,9 @@ def measure_balance(ctx: RenderContext) -> tuple[BalanceReport | None, list[Alar
 
     # --- too far back: rhythm section under the melodic body ----------
     _BACK_MSG = {
-        "kick": "el groove pierde la pegada",
-        "drums": "la batería no empuja",
-        "bass": "en el mix casi no se nota",
+        "kick": "the groove loses its punch",
+        "drums": "the drums don't drive",
+        "bass": "it barely registers in the mix",
     }
     if melodic_level is not None:
         for role in _RHYTHM:
@@ -329,7 +321,7 @@ def measure_balance(ctx: RenderContext) -> tuple[BalanceReport | None, list[Alar
             tr = reps[role][0]
             fix = (
                 _role_fix(ctx, role, reps[role], math.ceil(gap * 0.5))
-                + " o "
+                + " or "
                 + _role_fix(ctx, melodic_role, reps[melodic_role], -math.ceil(gap * 0.5))
             )
             alarms.append(
@@ -337,8 +329,8 @@ def measure_balance(ctx: RenderContext) -> tuple[BalanceReport | None, list[Alar
                     tl,
                     f"balance_{role}_back",
                     "warn",
-                    f"{_ROLE[role].capitalize()} queda {gap:.0f} dB por debajo "
-                    f"{_BENEATH[melodic_role]}: {_BACK_MSG[role]}.",
+                    f"{_ROLE[role].capitalize()} sits {gap:.0f} dB below "
+                    f"{_ROLE[melodic_role]}: {_BACK_MSG[role]}.",
                     track=tr,
                     value=-gap,
                     threshold=-th.balance_back_db,
@@ -354,7 +346,7 @@ def measure_balance(ctx: RenderContext) -> tuple[BalanceReport | None, list[Alar
             tr = reps["sample"][0]
             fix = (
                 _role_fix(ctx, "sample", reps["sample"], math.ceil(gap * 0.5))
-                + " o "
+                + " or "
                 + _role_fix(ctx, "kick", reps["kick"], -math.ceil(gap * 0.5))
             )
             alarms.append(
@@ -362,7 +354,7 @@ def measure_balance(ctx: RenderContext) -> tuple[BalanceReport | None, list[Alar
                     tl,
                     "balance_sample_back",
                     "warn",
-                    f"El sample queda {gap:.0f} dB por debajo del bombo: se pierde el tema.",
+                    f"The sample sits {gap:.0f} dB below the kick: the tune gets lost.",
                     track=tr,
                     value=-gap,
                     threshold=-th.balance_sample_back_db,
@@ -380,14 +372,14 @@ def measure_balance(ctx: RenderContext) -> tuple[BalanceReport | None, list[Alar
                     tl,
                     "balance_bass_front",
                     "warn",
-                    f"El bajo queda {over:.0f} dB por encima del bombo: el "
-                    "groove lo tiene que llevar el bombo.",
+                    f"The bass sits {over:.0f} dB above the kick: the kick "
+                    "has to carry the groove.",
                     track=reps["bass"][0],
                     value=over,
                     threshold=th.balance_front_db,
                     unit="dB",
                     fix=_role_fix(ctx, "bass", reps["bass"], -math.ceil(over * 0.5))
-                    + f" o {_role_fix(ctx, 'kick', reps['kick'], math.ceil(over * 0.5))}.",
+                    + f" or {_role_fix(ctx, 'kick', reps['kick'], math.ceil(over * 0.5))}.",
                 )
             )
     if "drums" in levels and "sample" in levels and "drums" not in buried_roles:
@@ -398,8 +390,8 @@ def measure_balance(ctx: RenderContext) -> tuple[BalanceReport | None, list[Alar
                     tl,
                     "balance_drums_front",
                     "warn",
-                    f"El resto de la batería queda {over:.0f} dB por encima "
-                    "del sample: tapa el tema.",
+                    f"The rest of the drums sits {over:.0f} dB above "
+                    "the sample: it covers the tune.",
                     track=reps["drums"][0],
                     value=over,
                     threshold=th.balance_drums_front_db,
@@ -416,16 +408,16 @@ def measure_balance(ctx: RenderContext) -> tuple[BalanceReport | None, list[Alar
                 tl,
                 "balance_dominant",
                 "warn",
-                f"{_ROLE[loudest].capitalize()} manda {margin:.0f} dB sobre lo "
-                f"segundo ({_ROLE[runner_up]}): subir `tracks.{tr}.gain_db` ya "
-                "no lo hace sonar más — el master nivela y el limitador "
-                "trabaja por ese track.",
+                f"{_ROLE[loudest].capitalize()} leads the next loudest "
+                f"({_ROLE[runner_up]}) by {margin:.0f} dB: raising `tracks.{tr}.gain_db` "
+                "no longer makes it louder — the master levels and the limiter "
+                "works for that track.",
                 track=tr,
                 value=margin,
                 threshold=th.balance_dominant_db,
                 unit="dB",
-                fix=f"para mezclar, {_role_fix(ctx, loudest, reps[loudest], -6)} "
-                "o subí el resto; nunca subas todo (la normalización lo anula).",
+                fix=f"to mix, {_role_fix(ctx, loudest, reps[loudest], -6)} "
+                "or raise the rest; never raise everything (normalisation cancels it).",
             )
         )
 

@@ -156,23 +156,23 @@ def _events_basis(
         late = med > 0
         sev = "error" if abs(med) > th.timing_error_ms and not is_instrument else "warn"
         if lane:
-            when = "tarde" if late else "antes"
-            what = f"El carril `{lane}` de `{tid}` suena {abs(med):.0f} ms {when} de la grilla"
+            when = "late" if late else "early"
+            what = f"Lane `{lane}` of `{tid}` sounds {abs(med):.0f} ms {when} against the grid"
             if late:
-                what += " (¿el sample tiene silencio al principio?)"
+                what += " (does the sample have silence at the start?)"
                 fix = (
-                    f"cambiá `tracks.{tid}.pattern.lanes.{lane}.sample` por uno sin silencio "
-                    "inicial."
+                    f"replace `tracks.{tid}.pattern.lanes.{lane}.sample` with one without "
+                    "leading silence."
                 )
             else:
-                fix = f"revisá `tracks.{tid}.pattern.swing` y el sample del carril `{lane}`."
+                fix = f"check `tracks.{tid}.pattern.swing` and the sample of lane `{lane}`."
         else:
-            what = f"Las notas de `{tid}` arrancan {abs(med):.0f} ms {'tarde' if late else 'antes'}"
+            what = f"The notes of `{tid}` start {abs(med):.0f} ms {'late' if late else 'early'}"
             if late:
-                what += " (ataque lento del preset)"
+                what += " (slow preset attack)"
             fix = (
-                f"usá un preset con ataque más corto en `tracks.{tid}.instrument` o adelantá "
-                "las notas."
+                f"use a preset with a shorter attack in `tracks.{tid}.instrument` or move "
+                "the notes earlier."
             )
         alarms.append(
             make_alarm(
@@ -206,7 +206,7 @@ def _beats_basis(ctx: RenderContext, tid: str, alarms: list[Alarm]) -> TrackAlig
     # dense sampled material: the flux-peak time is the consistent one (see dsp.onsets)
     on = dsp.onsets(ctx.mono(tid), ctx.sr, refine=False).strongest(0.15)
     if len(on) == 0:
-        ctx.skipped.append(f"alignment de '{tid}': sin transitorios detectables")
+        ctx.skipped.append(f"alignment of '{tid}': no detectable transients")
         return None
     spb = tl.spb
     pos = on.times / spb  # render-relative beats (render starts on a bar line)
@@ -230,7 +230,7 @@ def _beats_basis(ctx: RenderContext, tid: str, alarms: list[Alarm]) -> TrackAlig
     t_sel = on.times[sel]
     own_sel = [o for o, k in zip(owners, sel, strict=True) if k]
     if off.size == 0:
-        ctx.skipped.append(f"alignment de '{tid}': ningún transitorio cerca de los tiempos")
+        ctx.skipped.append(f"alignment of '{tid}': no transient near the beats")
         return None
     # pulse: share of quarter notes (inside clip instances) that carry an onset
     quarters = set()
@@ -299,8 +299,8 @@ def _beats_basis(ctx: RenderContext, tid: str, alarms: list[Alarm]) -> TrackAlig
     trusted = off.size >= th.timing_min_onsets and pulse >= th.timing_min_pulse_share
     if not trusted:
         ctx.skipped.append(
-            f"alignment de '{tid}': pulso poco claro ({off.size} transitorios en tiempo, "
-            f"{pulse:.0%} de los tiempos): no se evalúa"
+            f"alignment of '{tid}': unclear pulse ({off.size} transients on the beat, "
+            f"{pulse:.0%} of the beats): not evaluated"
         )
         return res
     # Honesty check (WP12). On dense live material (an onset on most 16ths, swing,
@@ -350,36 +350,38 @@ def _beats_basis(ctx: RenderContext, tid: str, alarms: list[Alarm]) -> TrackAlig
 
     def unverified(reasons: list[str]) -> None:
         res.verified = False
-        why = (f"hay {per_beat:.1f} ataques por tiempo y " if dense else "") + " y ".join(reasons)
+        why = (f"there are {per_beat:.1f} attacks per beat and " if dense else "") + " and ".join(
+            reasons
+        )
         chops = sorted({c.chop for c in inst if c.chop})
         alarms.append(
             make_alarm(
                 tl,
                 "grid_unverified",
                 "info",
-                f"No pude verificar si `{tid}` cae en la grilla: {why}. No es una alarma: "
-                f"es un límite de la medición (confianza {confidence:.2f}).",
+                f"Could not verify whether `{tid}` sits on the grid: {why}. This is not an "
+                f"alarm: it is a limit of the measurement (confidence {confidence:.2f}).",
                 track=tid,
                 chop=chops[0] if len(chops) == 1 else None,
                 value=spread if np.isfinite(spread) else None,
                 threshold=th.timing_max_window_spread_ms,
                 unit="ms",
-                fix="pedile al humano que escuche el loop contra el bombo; si se siente "
-                "corrido, corregí la grilla de la fuente (`source.regrid`) o "
-                "`start_offset_beats` del chop.",
+                fix="ask the human to listen to the loop against the kick; if it feels "
+                "shifted, fix the source's grid (`source.regrid`) or the chop's "
+                "`start_offset_beats`.",
             )
         )
 
     if not verified:
         reasons = []
         if not np.isfinite(spread):
-            reasons.append(f"con un corrimiento de {probe:.0f} ms los ataques salen de la ventana")
+            reasons.append(f"with a {probe:.0f} ms shift the attacks leave the window")
         elif not stable:
             reasons.append(
-                f"un corrimiento de {probe:.0f} ms se mediría con {spread:.0f} ms de error"
+                f"a {probe:.0f} ms shift would be measured with {spread:.0f} ms of error"
             )
         if mad > th.timing_max_mad_ms:
-            reasons.append(f"los ataques cerca de cada tiempo varían ±{mad:.0f} ms")
+            reasons.append(f"the attacks near each beat vary by ±{mad:.0f} ms")
         unverified(reasons)
         return res
     before = len(alarms)
@@ -388,7 +390,7 @@ def _beats_basis(ctx: RenderContext, tid: str, alarms: list[Alarm]) -> TrackAlig
     if mad > th.timing_max_mad_ms and not explained:
         # Too scattered for grid_offset and no drift / single clip explains it:
         # say that the timing was not verified instead of staying silent.
-        unverified([f"los ataques cerca de cada tiempo varían ±{mad:.0f} ms"])
+        unverified([f"the attacks near each beat vary by ±{mad:.0f} ms"])
         return res
     # swing: the sample's off-beat 16ths vs the drums' swing
     if offbeat_med is not None and mad <= th.timing_max_mad_ms:
@@ -404,13 +406,13 @@ def _beats_basis(ctx: RenderContext, tid: str, alarms: list[Alarm]) -> TrackAlig
                         tl,
                         "swing_mismatch",
                         "info",
-                        f"`{tid}` tiene swing (~{sample_swing_ms:.0f} ms en los contratiempos) y "
-                        f"`{drum.id}` va con {drum_swing_ms:.0f} ms: el groove puede chocar.",
+                        f"`{tid}` has swing (~{sample_swing_ms:.0f} ms on the off-beats) and "
+                        f"`{drum.id}` runs at {drum_swing_ms:.0f} ms: the groove may clash.",
                         track=tid,
                         value=sample_swing_ms,
                         threshold=th.swing_info_ms,
                         unit="ms",
-                        fix=f"probá `tracks.{drum.id}.pattern.swing: {target:.2f}`.",
+                        fix=f"try `tracks.{drum.id}.pattern.swing: {target:.2f}`.",
                     )
                 )
     return res
@@ -439,23 +441,21 @@ def _clip_track_alarms(ctx, tid, inst, off, t_sel, own_sel, rel, clip_offs, alar
             modes = {c.warp.mode for c in ctx.song.chops if c.id in chops}
             if "resample" in modes:
                 fix = (
-                    "poné `warp.mode: stretch` en "
+                    "set `warp.mode: stretch` on "
                     + ", ".join(f"`chops.{c}`" for c in chops)
-                    + " (alinea cada beat de la fuente a la grilla) o revisá `beats_s` del "
-                    "análisis."
+                    + " (aligns each source beat to the grid) or check `beats_s` in the "
+                    "analysis."
                 )
             else:
-                fix = (
-                    "revisá `beats_s` del análisis de la fuente (el beat tracking puede estar mal)."
-                )
+                fix = "check `beats_s` in the source's analysis (the beat tracking may be wrong)."
             alarms.append(
                 make_alarm(
                     tl,
                     "grid_drift",
                     "warn" if abs(drift) < 2 * th.timing_error_ms else "error",
-                    f"`{tid}` se va corriendo dentro de cada chop ({float(icpt):+.0f} ms al "
-                    f"empezar, {float(icpt) + drift:+.0f} ms al terminar): el tempo del loop no "
-                    "coincide con la grilla.",
+                    f"`{tid}` drifts inside each chop ({float(icpt):+.0f} ms at the "
+                    f"start, {float(icpt) + drift:+.0f} ms at the end): the loop's tempo does not "
+                    "match the grid.",
                     track=tid,
                     chop=chops[0] if len(chops) == 1 else None,
                     value=drift,
@@ -482,23 +482,20 @@ def _clip_track_alarms(ctx, tid, inst, off, t_sel, own_sel, rel, clip_offs, alar
                 beats = co.offset_ms * tl.bpm / 60000.0
                 if clip.repeat == 1:
                     fix = (
-                        f"cambiá `{co.clip}.offset_beats` de {clip.offset_beats:g} a "
+                        f"change `{co.clip}.offset_beats` from {clip.offset_beats:g} to "
                         f"{clip.offset_beats - beats:.3f}."
                     )
                 else:
-                    fix = (
-                        f"revisá `{co.clip}` (sólo la repetición {co.repeat_index + 1} está "
-                        "corrida)."
-                    )
+                    fix = f"check `{co.clip}` (only repeat {co.repeat_index + 1} is shifted)."
                 late = co.offset_ms > 0
                 alarms.append(
                     make_alarm(
                         tl,
                         "clip_offset",
                         "error" if abs(co.offset_ms) > th.timing_error_ms else "warn",
-                        f"`{co.clip}` (compás {co.bar}) cae {abs(co.offset_ms):.0f} ms "
-                        f"{'tarde' if late else 'antes'} de la grilla, el resto del loop no: "
-                        "ese chop se siente desfasado.",
+                        f"`{co.clip}` (bar {co.bar}) lands {abs(co.offset_ms):.0f} ms "
+                        f"{'late' if late else 'early'} against the grid while the rest of the "
+                        "loop does not: that chop feels out of time.",
                         at_s=co.at_s,
                         track=tid,
                         clip=co.clip,
@@ -526,13 +523,13 @@ def _clip_track_alarms(ctx, tid, inst, off, t_sel, own_sel, rel, clip_offs, alar
     if len(chops) == 1 and chop_obj is not None:
         new = chop_obj.start_offset_beats + (beats_fix if late else -beats_fix)
         fix = (
-            f"cambiá `chops.{chop_obj.id}.start_offset_beats` de "
-            f"{chop_obj.start_offset_beats:g} a {new:.3f} "
-            f"({'arranca el chop más tarde' if late else 'más temprano'} en la fuente)."
+            f"change `chops.{chop_obj.id}.start_offset_beats` from "
+            f"{chop_obj.start_offset_beats:g} to {new:.3f} "
+            f"(starts the chop {'later' if late else 'earlier'} in the source)."
         )
     else:
         fix = (
-            f"corré `start_offset_beats` de los chops de `{tid}` "
+            f"shift `start_offset_beats` of the chops of `{tid}` by "
             f"{'+' if late else '-'}{beats_fix:.3f} beats."
         )
     t_keep = t_sel[keep]
@@ -541,9 +538,9 @@ def _clip_track_alarms(ctx, tid, inst, off, t_sel, own_sel, rel, clip_offs, alar
             tl,
             "grid_offset",
             "error" if abs(med) > th.timing_error_ms else "warn",
-            f"`{tid}` cae {abs(med):.0f} ms {'tarde' if late else 'antes'} respecto de la "
-            f"grilla en todo el loop: se siente {'arrastrado' if late else 'apurado'} contra "
-            "la batería.",
+            f"`{tid}` lands {abs(med):.0f} ms {'late' if late else 'early'} against the "
+            f"grid across the whole loop: it feels {'dragged' if late else 'rushed'} against "
+            "the drums.",
             at_s=float(t_keep[0]),
             where=[float(t) for t in t_keep],
             track=tid,

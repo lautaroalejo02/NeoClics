@@ -195,10 +195,10 @@ describe("timeline + selection", () => {
     expect(plain.rows[1].lanes.map((l) => l.name)).toEqual(["kick", "clap"]);
   });
 
-  it("describes a selection in Spanish and with song.edit paths", () => {
+  it("describes a selection in plain words and with song.edit paths", () => {
     const s = song();
     const sel = { kind: "hits" as const, track: "drums", items: [{ lane: "kick", bar: 7, step: 8, index: null, beat0: 26 }] };
-    expect(selectionLabel(s, sel)).toBe("bombo · compás 7, tercer tiempo");
+    expect(selectionLabel(s, sel)).toBe("kick · bar 7, beat 3");
     const p = selectionPayload(s, sel)!;
     expect(p).toMatchObject({ track: "drums", lane: "kick", start_beat: 27, paths: ["tracks.drums.pattern.lanes.kick.overrides.7"] });
     expect((p.hits as unknown[])[0]).toEqual({ lane: "kick", bar: 7, step: 8, beat: 27, index: null });
