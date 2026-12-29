@@ -293,7 +293,10 @@ stated; `tests/ears/test_detection.py` asserts them. Thresholds live in
 - **Bar by bar (`chords`, `bass_heard`, `bass_vs_chords`).** The chord of
   every bar of each sample track (`muestra.harmony`, see `docs/harmony.md`),
   read from the rendered stem only, never from the song's bass, so the two are
-  independent evidence. The bass as it sounds: a pitch tracker (YIN) on the
+  independent evidence. A track cut only from `drums`, `vocals` or `bass`
+  stems is skipped (no chord to read there), and a bass cut from the same
+  record as the chords is not judged against them (it is that record's own
+  line). The bass as it sounds: a pitch tracker (YIN) on the
   bass stem. For an instrument bass every written note is compared with what
   sounds: `bass_pitch_off` warn when >= 60 % of the measured notes sit the same
   number of semitones away (a transposed preset; octaves are reported, not

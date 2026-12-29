@@ -71,12 +71,39 @@ def _wrong_for(chord, pitch_class: int) -> bool:
     return interval == (4 if minor else 3)
 
 
+#: stems of a record that carry its chords; a drums, vocals or bass stem does not
+_HARMONIC_STEMS = ("other", "mix")
+
+
+def _carries_chords(ctx: RenderContext, track) -> bool:
+    """False for a track whose chops are all drums, vocals or bass stems: there is no
+    chord to read in a lone voice or a drum kit, only noise that looks like one."""
+    stems = {c.id: c.stem for c in ctx.song.chops}
+    cut = [stems[clip.chop] for clip in track.clips if clip.chop in stems]
+    return not cut or any(stem in _HARMONIC_STEMS for stem in cut)
+
+
+def _sources(ctx: RenderContext, track_id: str) -> set[str]:
+    track = ctx.track(track_id)
+    chops = {c.id: c.source for c in ctx.song.chops}
+    return (
+        {chops[clip.chop] for clip in (track.clips or []) if clip.chop in chops} if track else set()
+    )
+
+
+def _same_record(ctx: RenderContext, bass_id: str, sample_id: str) -> bool:
+    """A bass cut from the same record as the chords is that record's own bass line:
+    its passing and ghost notes are the player's, not an arrangement mistake."""
+    bass = _sources(ctx, bass_id)
+    return bool(bass) and bass <= _sources(ctx, sample_id)
+
+
 def _sample_chords(ctx: RenderContext, bars) -> dict[str, Harmony]:
     out: dict[str, Harmony] = {}
     for track in ctx.song.tracks:
         if track.clips is None or track.mute or track.id not in ctx.stems:
             continue
-        if track.id in bass_tracks(ctx):
+        if track.id in bass_tracks(ctx) or not _carries_chords(ctx, track):
             continue
         y = ctx.mono(track.id)
         if float(np.max(np.abs(y))) < 1e-4:
@@ -165,6 +192,8 @@ def measure_heard(ctx: RenderContext, report: TonalReport, alarms: list[Alarm]) 
                 )
     for bass_id, notes in bass_notes.items():
         for sample_id, harmony in harmonies.items():
+            if _same_record(ctx, bass_id, sample_id):
+                continue
             total = 0.0
             wrong = 0.0
             where: list[float] = []

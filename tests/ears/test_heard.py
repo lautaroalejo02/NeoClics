@@ -78,3 +78,48 @@ def test_wrong_bass_notes_in_two_bars_only(render, tmp_path):
     assert "F over E (bar 3)" in alarm.message
     # a quarter of the notes differ from the sound: not a transposed instrument
     assert "bass_pitch_off" not in codes(m)
+
+
+def _ctx(chops, tracks):
+    from types import SimpleNamespace as NS
+
+    song = NS(
+        chops=[NS(id=cid, stem=stem, source=source) for cid, stem, source in chops],
+        tracks=[NS(id=tid, clips=[NS(chop=c) for c in cut]) for tid, cut in tracks.items()],
+    )
+    return NS(song=song, track=lambda tid: next((t for t in song.tracks if t.id == tid), None))
+
+
+def test_chords_are_not_read_from_drum_or_vocal_stems():
+    from muestra.ears.heard import _carries_chords
+
+    ctx = _ctx(
+        [("d", "drums", "rec"), ("v", "vocals", "rec"), ("o", "other", "rec"), ("m", "mix", "rec")],
+        {
+            "recdrums": ["d"],
+            "voice": ["v", "v"],
+            "band": ["o"],
+            "both": ["v", "m"],
+            "oneshots": [None],
+        },
+    )
+    carries = {t.id: _carries_chords(ctx, t) for t in ctx.song.tracks}
+    assert carries == {
+        "recdrums": False,
+        "voice": False,
+        "band": True,
+        "both": True,
+        "oneshots": True,
+    }
+
+
+def test_a_records_own_bass_is_not_checked_against_its_own_chords():
+    from muestra.ears.heard import _same_record
+
+    ctx = _ctx(
+        [("b", "bass", "rec"), ("o", "other", "rec"), ("x", "other", "other-rec")],
+        {"bass": ["b"], "band": ["o"], "loop": ["x"], "synth-bass": []},
+    )
+    assert _same_record(ctx, "bass", "band")
+    assert not _same_record(ctx, "bass", "loop")
+    assert not _same_record(ctx, "synth-bass", "band")  # a written bass is always checked
