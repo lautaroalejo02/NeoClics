@@ -68,6 +68,10 @@ texto el plan del loop.
    `source.find_chops(source_id, section?, stem?, length_beats?, n=3)`. Sin `length_beats`
    compara 1/2/4/8 compases. Para future funk empezá con `stem: other` (sin batería ni bajo
    del disco) y `length_beats` de 2 o 4 compases (8 o 16 beats de la fuente).
+   Antes de escribir un bajo o acordes sobre un chop: `source.harmony(chop="c1")` devuelve
+   el acorde de cada compás y las notas del bajo del disco, nombrados como suenan en el tema
+   (o `source_id` + `start_downbeat` + `bars` para explorar el disco). Confianza baja o `N`:
+   pedile al humano que escuche.
 3. Devuelve candidatos `csNNN/candN` (start_downbeat, local_bpm, score con razones en
    castellano, preview) y un `pick` con justificación. La UI muestra los previews.
 4. Elegí con `chops.choose(candidate_id, chop_id="c1", mode="auto")` y explicale al humano

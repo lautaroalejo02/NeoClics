@@ -290,9 +290,33 @@ stated; `tests/ears/test_detection.py` asserts them. Thresholds live in
   warn when a transposition fits clearly better (fix: transpose the bass
   or the sample by that amount) or when >= 30 % of the bass time sits a
   semitone away from the sample's strongest notes.
+- **Bar by bar (`chords`, `bass_heard`, `bass_vs_chords`).** The chord of
+  every bar of each sample track (`muestra.harmony`, see `docs/harmony.md`),
+  read from the rendered stem only, never from the song's bass, so the two are
+  independent evidence. The bass as it sounds: a pitch tracker (YIN) on the
+  bass stem. For an instrument bass every written note is compared with what
+  sounds: `bass_pitch_off` warn when >= 60 % of the measured notes sit the same
+  number of semitones away (a transposed preset; octaves are reported, not
+  alarmed), `bass_detuned` warn beyond 20 cents. An audio bass gets its notes
+  from the tracker. Then each bass note is checked against the chord under it:
+  a minor second, tritone, minor sixth or major seventh above the root, or the
+  wrong third, counts as wrong; bars with a chord confidence under 0.5 are not
+  judged. `bass_chord_clash` warn when >= 20 % of the judged bass time is
+  wrong, with the bars and examples ("F over E (bar 3)"), unless
+  `bass_sample_clash` already reported the whole-song transposition (whose
+  message now ends with what each one plays).
+  Measured on the corpus (24 kHz, 8 bars): the four chord roots are right on
+  the clean render and with the sample transposed, detuned 30 cents, dark,
+  sustained or cut from the full mix; the written bass matches the sound on
+  32/32 notes within 0.2 cents; no new alarm on the clean render. Cost: about
+  0.15 s per 30 s render.
 - **Limits.** Key estimation on real separated stems is harder than on
-  synthetic chords (expect more `info`, rare `warn`). Chroma is
-  loop-averaged: a chord that clashes for one beat is invisible.
+  synthetic chords (expect more `info`, rare `warn`). The key and
+  `bass_vs_sample` chroma are loop averages; a clash that lasts a bar is caught
+  by the bar-by-bar check, one that lasts a beat is not. Chord QUALITY is the
+  weak part: a loud melody note turns D into Dmaj7 or Bm7, and a bass much
+  louder than the chords can flip minor to major (its fifth harmonic is the
+  major third); the confidence drops when that happens.
   Non-12-TET or heavily inharmonic material (bells, detuned chorus)
   confuses tuning; `tuning_min_strength` gates it.
 

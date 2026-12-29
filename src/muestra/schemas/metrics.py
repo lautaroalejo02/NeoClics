@@ -41,7 +41,12 @@ __all__ = [
     "TonalReport",
     "TrackTonal",
     "DetuneCheck",
+    "BarChords",
+    "BassChordClash",
+    "BassHeard",
     "BassVsSample",
+    "ChordAt",
+    "TrackChords",
     "ClickEvent",
     "ClickReport",
     "TrackLevel",
@@ -404,6 +409,65 @@ class BassVsSample(ContractModel):
     )
 
 
+class ChordAt(ContractModel):
+    beat: float = Field(description="1-based beat inside the bar where the chord starts.")
+    chord: str = Field(description="Chord name (`Dm7`, `G7`, `A`); `N` = none recognised.")
+    confidence: float = Field(ge=0.0, le=1.0)
+
+
+class BarChords(ContractModel):
+    bar: int = Field(description="Song bar (1-based).")
+    chords: list[ChordAt]
+
+
+class TrackChords(ContractModel):
+    """Chords heard in a sample track, bar by bar (triads and sevenths from templates)."""
+
+    track: IdStr
+    progression: str = Field(
+        description="The shortest pattern that repeats, one cell per bar: `| A | E |`."
+    )
+    repeats_every_bars: int | None = Field(
+        default=None, description="Length of that pattern in bars; null = it never repeats."
+    )
+    bars: list[BarChords] = Field(default_factory=list)
+
+
+class BassHeard(ContractModel):
+    """The bass as it sounds, measured with a pitch tracker on its stem."""
+
+    track: IdStr
+    source: Literal["written", "heard"] = Field(
+        description="`written` = an instrument whose notes are in the song, checked against "
+        "what sounds; `heard` = an audio bass, its notes come from the pitch tracker."
+    )
+    notes: list[str] = Field(
+        default_factory=list, description="Distinct note names in order of appearance."
+    )
+    notes_checked: int = 0
+    semitone_offset: int | None = Field(
+        default=None,
+        description="`written` only: semitones (-6..+6, octaves ignored) the sound sits from "
+        "the written notes; 0 = it plays what is written.",
+    )
+    octave_offset: int | None = Field(
+        default=None, description="`written` only: whole octaves between sound and writing."
+    )
+    cents: float | None = Field(
+        default=None, description="Median deviation of the notes from equal temperament."
+    )
+
+
+class BassChordClash(ContractModel):
+    """Bass notes that are wrong for the chord sounding at that moment."""
+
+    bass_track: IdStr
+    sample_track: IdStr
+    bars: list[int] = Field(description="Song bars where it happens.")
+    share: float = Field(ge=0.0, le=1.0, description="Share of the bass time that clashes.")
+    examples: list[str] = Field(default_factory=list, description="`Eb over A (bar 5)`, at most 4.")
+
+
 class TonalReport(ContractModel):
     estimated: KeyEstimate | None = None
     target_key: KeyStr | None = Field(
@@ -427,6 +491,9 @@ class TonalReport(ContractModel):
     tracks: dict[IdStr, TrackTonal] = Field(default_factory=dict)
     detune: list[DetuneCheck] = Field(default_factory=list)
     bass_vs_sample: list[BassVsSample] = Field(default_factory=list)
+    chords: list[TrackChords] = Field(default_factory=list)
+    bass_heard: list[BassHeard] = Field(default_factory=list)
+    bass_vs_chords: list[BassChordClash] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------

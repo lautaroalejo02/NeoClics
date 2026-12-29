@@ -379,6 +379,157 @@
       "title": "BalanceReport",
       "type": "object"
     },
+    "BarChords": {
+      "additionalProperties": false,
+      "properties": {
+        "bar": {
+          "description": "Song bar (1-based).",
+          "title": "Bar",
+          "type": "integer"
+        },
+        "chords": {
+          "items": {
+            "$ref": "#/$defs/ChordAt"
+          },
+          "title": "Chords",
+          "type": "array"
+        }
+      },
+      "required": [
+        "bar",
+        "chords"
+      ],
+      "title": "BarChords",
+      "type": "object"
+    },
+    "BassChordClash": {
+      "additionalProperties": false,
+      "description": "Bass notes that are wrong for the chord sounding at that moment.",
+      "properties": {
+        "bars": {
+          "description": "Song bars where it happens.",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Bars",
+          "type": "array"
+        },
+        "bass_track": {
+          "description": "Lowercase slug: ^[a-z][a-z0-9_-]{0,63}$",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Bass Track",
+          "type": "string"
+        },
+        "examples": {
+          "description": "`Eb over A (bar 5)`, at most 4.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Examples",
+          "type": "array"
+        },
+        "sample_track": {
+          "description": "Lowercase slug: ^[a-z][a-z0-9_-]{0,63}$",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Sample Track",
+          "type": "string"
+        },
+        "share": {
+          "description": "Share of the bass time that clashes.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Share",
+          "type": "number"
+        }
+      },
+      "required": [
+        "bass_track",
+        "sample_track",
+        "bars",
+        "share"
+      ],
+      "title": "BassChordClash",
+      "type": "object"
+    },
+    "BassHeard": {
+      "additionalProperties": false,
+      "description": "The bass as it sounds, measured with a pitch tracker on its stem.",
+      "properties": {
+        "cents": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Median deviation of the notes from equal temperament.",
+          "title": "Cents"
+        },
+        "notes": {
+          "description": "Distinct note names in order of appearance.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "notes_checked": {
+          "default": 0,
+          "title": "Notes Checked",
+          "type": "integer"
+        },
+        "octave_offset": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`written` only: whole octaves between sound and writing.",
+          "title": "Octave Offset"
+        },
+        "semitone_offset": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`written` only: semitones (-6..+6, octaves ignored) the sound sits from the written notes; 0 = it plays what is written.",
+          "title": "Semitone Offset"
+        },
+        "source": {
+          "description": "`written` = an instrument whose notes are in the song, checked against what sounds; `heard` = an audio bass, its notes come from the pitch tracker.",
+          "enum": [
+            "written",
+            "heard"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "track": {
+          "description": "Lowercase slug: ^[a-z][a-z0-9_-]{0,63}$",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Track",
+          "type": "string"
+        }
+      },
+      "required": [
+        "track",
+        "source"
+      ],
+      "title": "BassHeard",
+      "type": "object"
+    },
     "BassVsSample": {
       "additionalProperties": false,
       "description": "Bass notes (from the song) against the sample's measured pitch content.",
@@ -426,6 +577,34 @@
         "clash_share"
       ],
       "title": "BassVsSample",
+      "type": "object"
+    },
+    "ChordAt": {
+      "additionalProperties": false,
+      "properties": {
+        "beat": {
+          "description": "1-based beat inside the bar where the chord starts.",
+          "title": "Beat",
+          "type": "number"
+        },
+        "chord": {
+          "description": "Chord name (`Dm7`, `G7`, `A`); `N` = none recognised.",
+          "title": "Chord",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "beat",
+        "chord",
+        "confidence"
+      ],
+      "title": "ChordAt",
       "type": "object"
     },
     "ClickEvent": {
@@ -1651,11 +1830,32 @@
     "TonalReport": {
       "additionalProperties": false,
       "properties": {
+        "bass_heard": {
+          "items": {
+            "$ref": "#/$defs/BassHeard"
+          },
+          "title": "Bass Heard",
+          "type": "array"
+        },
+        "bass_vs_chords": {
+          "items": {
+            "$ref": "#/$defs/BassChordClash"
+          },
+          "title": "Bass Vs Chords",
+          "type": "array"
+        },
         "bass_vs_sample": {
           "items": {
             "$ref": "#/$defs/BassVsSample"
           },
           "title": "Bass Vs Sample",
+          "type": "array"
+        },
+        "chords": {
+          "items": {
+            "$ref": "#/$defs/TrackChords"
+          },
+          "title": "Chords",
           "type": "array"
         },
         "compatible": {
@@ -1938,6 +2138,49 @@
         "n_transients"
       ],
       "title": "TrackAlignment",
+      "type": "object"
+    },
+    "TrackChords": {
+      "additionalProperties": false,
+      "description": "Chords heard in a sample track, bar by bar (triads and sevenths from templates).",
+      "properties": {
+        "bars": {
+          "items": {
+            "$ref": "#/$defs/BarChords"
+          },
+          "title": "Bars",
+          "type": "array"
+        },
+        "progression": {
+          "description": "The shortest pattern that repeats, one cell per bar: `| A | E |`.",
+          "title": "Progression",
+          "type": "string"
+        },
+        "repeats_every_bars": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Length of that pattern in bars; null = it never repeats.",
+          "title": "Repeats Every Bars"
+        },
+        "track": {
+          "description": "Lowercase slug: ^[a-z][a-z0-9_-]{0,63}$",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Track",
+          "type": "string"
+        }
+      },
+      "required": [
+        "track",
+        "progression"
+      ],
+      "title": "TrackChords",
       "type": "object"
     },
     "TrackLevel": {

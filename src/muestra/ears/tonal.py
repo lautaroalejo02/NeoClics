@@ -25,6 +25,7 @@ from ..schemas.metrics import Alarm, BassVsSample, DetuneCheck, TonalReport, Tra
 from . import dsp
 from .alarms import bass_tracks, make_alarm
 from .context import RenderContext
+from .heard import measure_heard
 
 __all__ = ["measure_tonal"]
 
@@ -170,6 +171,7 @@ def measure_tonal(ctx: RenderContext) -> tuple[TonalReport, list[Alarm]]:
 
     report.detune = _detune(ctx, tunings, alarms)
     report.bass_vs_sample = _bass_vs_sample(ctx, chromas, alarms)
+    measure_heard(ctx, report, alarms)
     _soften_transpositions(report, alarms)
     return report, alarms
 

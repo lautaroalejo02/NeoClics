@@ -174,7 +174,9 @@ messages come back in English.
    from `plugins.list`), validates it and renders **v001**.
    *"The riff at 0:15"* is one call: `source.find_chops(at_s="0:15",
    length_beats=8)`. It uses the full analysis and reliable regions by
-   default. Repeated bass lines are written as `phrases`.
+   default. Before writing a bass over a chop the agent can ask what it plays:
+   `source.harmony(chop="c1")` returns the chord of every bar and the record's
+   bass notes. Repeated bass lines are written as `phrases`.
 3. Listen. Comment at the exact second (`M`), mark like / dislike.
 4. *"More filtering in the intro, a fatter bass and the sample a semitone up"*.
    The agent reads your feedback, edits, renders **v002** and tells you the
@@ -220,6 +222,6 @@ uv run python -m muestra.schemas.export   # regenerate schemas/ after changing a
 ```
 
 Contracts: [docs/contracts.md](docs/contracts.md). Decisions:
-[docs/decisions.md](docs/decisions.md). Per package: `docs/ingest.md`,
+[docs/decisions.md](docs/decisions.md). Per package: `docs/ingest.md`, `docs/harmony.md`,
 `docs/render.md`, `docs/instruments.md`, `docs/library.md`, `docs/versions.md`,
 `docs/ears.md`, `docs/server.md`, `docs/agents.md`, `ui/README.md`.

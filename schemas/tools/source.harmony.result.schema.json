@@ -1,0 +1,270 @@
+{
+  "$defs": {
+    "HarmonyBar": {
+      "additionalProperties": false,
+      "properties": {
+        "bar": {
+          "description": "1-based bar inside the stretch.",
+          "title": "Bar",
+          "type": "integer"
+        },
+        "chords": {
+          "items": {
+            "$ref": "#/$defs/HarmonyChord"
+          },
+          "title": "Chords",
+          "type": "array"
+        },
+        "start_s": {
+          "description": "Where the bar starts in the source file, seconds.",
+          "title": "Start S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "bar",
+        "start_s",
+        "chords"
+      ],
+      "title": "HarmonyBar",
+      "type": "object"
+    },
+    "HarmonyChord": {
+      "additionalProperties": false,
+      "properties": {
+        "beat": {
+          "description": "1-based beat inside the bar where the chord starts.",
+          "title": "Beat",
+          "type": "number"
+        },
+        "chord": {
+          "description": "Chord name (`Dm7`, `G7`, `A`); `N` = none recognised.",
+          "title": "Chord",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "beat",
+        "chord",
+        "confidence"
+      ],
+      "title": "HarmonyChord",
+      "type": "object"
+    },
+    "HarmonyNote": {
+      "additionalProperties": false,
+      "properties": {
+        "beat": {
+          "description": "1-based beat inside the stretch (like a track's notes).",
+          "title": "Beat",
+          "type": "number"
+        },
+        "cents": {
+          "description": "Deviation of the note from equal temperament at A440.",
+          "title": "Cents",
+          "type": "number"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "length_beats": {
+          "title": "Length Beats",
+          "type": "number"
+        },
+        "pitch": {
+          "description": "Note name with octave, e.g. `A1`.",
+          "title": "Pitch",
+          "type": "string"
+        }
+      },
+      "required": [
+        "beat",
+        "pitch",
+        "length_beats",
+        "cents",
+        "confidence"
+      ],
+      "title": "HarmonyNote",
+      "type": "object"
+    },
+    "KeyEstimate": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "mode": {
+          "enum": [
+            "major",
+            "minor"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "tonic": {
+          "description": "Tonic note, e.g. 'A', 'F#', 'Bb'.",
+          "pattern": "^[A-G](#|b)?$",
+          "title": "Tonic",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tonic",
+        "mode",
+        "confidence"
+      ],
+      "title": "KeyEstimate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "bars": {
+      "items": {
+        "$ref": "#/$defs/HarmonyBar"
+      },
+      "title": "Bars",
+      "type": "array"
+    },
+    "bass_from": {
+      "anyOf": [
+        {
+          "enum": [
+            "bass",
+            "mix_lowpass"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "`bass` = the separated bass stem; `mix_lowpass` = the mix under 160 Hz (less reliable: the kick is in there too); null = no bass line found.",
+      "title": "Bass From"
+    },
+    "bass_notes": {
+      "items": {
+        "$ref": "#/$defs/HarmonyNote"
+      },
+      "title": "Bass Notes",
+      "type": "array"
+    },
+    "bpm": {
+      "description": "Tempo of the stretch in the source.",
+      "title": "Bpm",
+      "type": "number"
+    },
+    "chop": {
+      "anyOf": [
+        {
+          "description": "Lowercase slug: ^[a-z][a-z0-9_-]{0,63}$",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Chop"
+    },
+    "chords_from": {
+      "enum": [
+        "drums",
+        "bass",
+        "vocals",
+        "other",
+        "mix"
+      ],
+      "title": "Chords From",
+      "type": "string"
+    },
+    "detune_cents": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "How far the result sits from equal temperament: the record's own tuning plus the part of the chop's resample that is not a whole semitone.",
+      "title": "Detune Cents"
+    },
+    "end_s": {
+      "title": "End S",
+      "type": "number"
+    },
+    "files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Files",
+      "type": "array"
+    },
+    "key": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KeyEstimate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "progression": {
+      "description": "One chord cell per bar: `| Dm7 | G7 | C | C |`.",
+      "title": "Progression",
+      "type": "string"
+    },
+    "source_id": {
+      "description": "Lowercase slug: ^[a-z][a-z0-9_-]{0,63}$",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "title": "Source Id",
+      "type": "string"
+    },
+    "start_s": {
+      "title": "Start S",
+      "type": "number"
+    },
+    "text": {
+      "description": "Short summary to read.",
+      "title": "Text",
+      "type": "string"
+    },
+    "transposed_semitones": {
+      "description": "Semitones added to every name because of how the chop plays in the song (0 = names are the record's own pitch).",
+      "title": "Transposed Semitones",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "source_id",
+    "start_s",
+    "end_s",
+    "bpm",
+    "chords_from",
+    "bass_from",
+    "transposed_semitones",
+    "detune_cents",
+    "key",
+    "bars",
+    "progression",
+    "bass_notes",
+    "text"
+  ],
+  "title": "SourceHarmonyResult",
+  "type": "object"
+}

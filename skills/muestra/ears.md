@@ -141,6 +141,8 @@ mide.
 | code | qué significa | qué cambiar |
 |---|---|---|
 | `bass_sample_clash` | el bajo encajaría mejor transpuesto (`best_shift_semitones`) | transponé el bajo esa cantidad (todas las notas) |
+| `bass_chord_clash` | en algunos compases el bajo toca una nota que choca con el acorde del sample (`tonal.bass_vs_chords`: compases y ejemplos "F over E (bar 3)") | mové esas notas a la fundamental, tercera o quinta del acorde de ese compás (`tonal.chords`) |
+| `bass_pitch_off` / `bass_detuned` | el instrumento del bajo suena a otra altura que sus notas escritas (medido con seguidor de tono) | transponé las notas o corregí el preset; no toques el sample |
 | `track_transposed` | un track encaja con `meta.key` corrido k semitonos | aviso solo si k no es ±5/±7 y el bajo y el sample no encajan entre sí; si no, ears lo baja a `info` ("probablemente a propósito": pedal de dominante) |
 | `key_mismatch` | el mix suena en otra tonalidad que `meta.key` | con confianza < 0.4, no persigas el número; confiá en `bass_vs_sample` |
 | `sample_detuned` | el sample cae entre dos notas | ver abajo |

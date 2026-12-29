@@ -585,6 +585,7 @@ reorders `tracks` / `tracks.<id>.fx` (full grammar: `docs/versions.md`),
 | `alarms` | `[{code,severity∈info|warn|error,message,track?,at_s?}]` + (WP6) `bar, beat, lane, clip, chop, value, threshold, unit, count, where[], fix` | computed heads-ups |
 | `technical?` (WP6) | `dc_offset_db, stereo_correlation, low_band_correlation, low_band_mono_loss_db, tracks{peak/rms/dc/audible_share/muted}, silent_tracks, inaudible_tracks` | extras |
 | `balance?` (WP18) | `method`, `roles{role: {level_db, tracks[]}}`, `lanes{"<track>.<lane>": dB}`, `loudest`, `levels_db` (each role vs loudest, dB) | relative loudness of kick/drums/bass/sample/other while sounding |
+| `tonal.chords`, `tonal.bass_heard`, `tonal.bass_vs_chords` | `chords[{track, progression, repeats_every_bars, bars[{bar, chords[{beat, chord, confidence}]}]}]`; `bass_heard[{track, source∈written\|heard, notes[], notes_checked, semitone_offset, octave_offset, cents}]`; `bass_vs_chords[{bass_track, sample_track, bars[], share, examples[]}]` | what sounds bar by bar (optional, defaulted; `docs/harmony.md`) |
 | `summary` (WP6) | compact English text: 1 headline + ≤5 alarm lines (+ the always-on `balance` info line, WP18) | inline in tool results |
 | `skipped`, `analysis_time_s`, `ears_version` (WP6) | checks that could not run (and why), timing, analyzer version | honesty/debug |
 
@@ -758,6 +759,7 @@ params/result models fixed — see `src/muestra/<pkg>/tools.py` and
 | `song.get/validate` | `muestra.project.tools` | real; `check_files` param |
 | `feedback.read/append` | `muestra.feedback.tools` | real; cursor + skipped reporting |
 | `source.import/separate/analyze/find_chops` | `muestra.ingest.tools` | WP1; WP12: `source.analyze` takes `min_bpm`/`max_bpm`, returns `analysis` as an `AnalysisSummary` (no beat lists; read the file) + `grid: GridReport` + `hint` |
+| `source.harmony` | `muestra.harmony.tools` | readonly; chords per bar + bass notes of a source stretch or of a song chop (named as it sounds in the song); see `docs/harmony.md` |
 | `source.regrid`, `source.preview_grid` | `muestra.ingest.grid_tools` (registered via `ingest.tools.TOOLS`) | WP12; see `docs/ingest.md` "Grid correction" |
 | `chops.choose`, `chops.list` | `muestra.ingest.tools` | WP1; choose gains `chop_id` (writes that chop into song.yaml via ruamel) |
 | `preview`, `render` | `muestra.render.tools` | WP2; top-level CLI; `preview.target` = `mix\|chop:<id>\|track:<id>\|clip:<track>:<i>` (0-based); `render` gains `request/summary/agent/version`; its result carries `metrics_summary` (compact ears text) + `metrics_path`, never the full metrics (WP11) |

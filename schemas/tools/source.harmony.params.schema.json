@@ -1,0 +1,88 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "bars": {
+      "default": 4,
+      "description": "Without `chop`: bars to read.",
+      "maximum": 64,
+      "minimum": 1,
+      "title": "Bars",
+      "type": "integer"
+    },
+    "chop": {
+      "anyOf": [
+        {
+          "description": "Lowercase slug: ^[a-z][a-z0-9_-]{0,63}$",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "A chop of song.yaml: reads exactly the audio it cuts and reports it AS IT SOUNDS IN THE SONG (the resample to meta.bpm and pitch_semitones included).",
+      "title": "Chop"
+    },
+    "project": {
+      "description": "Path to the project directory.",
+      "minLength": 1,
+      "title": "Project",
+      "type": "string"
+    },
+    "source_id": {
+      "anyOf": [
+        {
+          "description": "Lowercase slug: ^[a-z][a-z0-9_-]{0,63}$",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Source to read. Not needed with `chop`.",
+      "title": "Source Id"
+    },
+    "start_downbeat": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Without `chop`: downbeat (1-based, current grid) where the stretch starts.",
+      "title": "Start Downbeat"
+    },
+    "stem": {
+      "anyOf": [
+        {
+          "enum": [
+            "drums",
+            "bass",
+            "vocals",
+            "other",
+            "mix"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Stem the chords are read from. Default: the chop's stem, else `other` when the source is separated, else `mix`.",
+      "title": "Stem"
+    }
+  },
+  "required": [
+    "project"
+  ],
+  "title": "SourceHarmonyParams",
+  "type": "object"
+}

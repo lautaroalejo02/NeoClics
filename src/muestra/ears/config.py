@@ -87,6 +87,12 @@ class Thresholds:
     detune_error_cents: float = 35.0
     tuning_min_strength: float = 0.15
     bass_clash_warn_share: float = 0.3
+    #: bass notes wrong for the chord under them: share of the bass time, and the
+    #: chord confidence needed to judge a bar
+    bass_chord_clash_share: float = 0.2
+    chord_min_confidence: float = 0.5
+    #: share of an instrument bass's notes that must sound at another pitch
+    bass_pitch_off_share: float = 0.6
     out_of_key_warn_share: float = 0.35
     # clicks
     click_ratio: float = 8.0  # edge prediction error vs the 5 ms before the edge

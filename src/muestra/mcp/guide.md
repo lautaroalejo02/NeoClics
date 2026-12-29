@@ -37,6 +37,9 @@ comments) is in `skills/muestra/SKILL.md` of the Muestra repo.
    "The riff at 0:15": `source_find_chops(at_s="0:15", length_beats=8)` in one call.
    It uses reliable regions by default (`allow_unreliable=true` to explore others).
    Windows use the grid of the full file: do not trim/re-import to verify.
+   **Before writing a bass or chords over a chop:** `source_harmony(chop="c1")` gives the
+   chord of every bar and the record's bass notes, named as they sound in the song. Low
+   confidence or `N` means: ask the human to listen.
 4. **Arrangement:** edit `song.yaml` keeping its comments. Bars/beats are 1-indexed,
    `start_downbeat` 1-based, `range_bars` [start, end), `clip:<track>:<i>` 0-based;
    units by suffix (`_ms`, `_hz`, `_db`, `_beats`). Bass and keys as repeating phrases

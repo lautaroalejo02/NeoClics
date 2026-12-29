@@ -1073,3 +1073,25 @@ This supersedes every earlier entry and contract line that specified Spanish out
   `docs/skill-findings.md` and `docs/spec.md` (read-only). The skill quotes product
   messages in their old Spanish wording until it is translated.
 - Earlier entries in this log quote the Spanish strings that existed when they were written.
+
+### 2026-12-28 — harmony: chords per bar, measured bass, `source.harmony`
+
+Additive. No existing field or alarm changed meaning.
+
+- **New package `muestra.harmony`** (pitch tracker, chord reader, bar analysis), numpy
+  and scipy only. A learned transcriber was tried first: `basic-pitch` does not load its
+  model on Python 3.12, and PESTO read the test bass with up to 32 cents of bias where
+  YIN (and librosa's pYIN) read 1. `librosa` is only present through the separation
+  extra, so the tracker is our own.
+- **New tool `source.harmony`** (readonly, package `harmony` added to the registry's
+  list): chords per bar and bass notes of a source stretch or of a song chop.
+- **`TonalReport` gains `chords`, `bass_heard`, `bass_vs_chords`** (defaulted lists) and
+  ears gains the alarms `bass_chord_clash`, `bass_pitch_off`, `bass_detuned` (all warn).
+  `bass_sample_clash` keeps its code, value and fix; its message now ends with what the
+  sample and the bass play. Thresholds: `bass_chord_clash_share` 0.2,
+  `chord_min_confidence` 0.5, `bass_pitch_off_share` 0.6.
+- **In ears the chords never use the song's bass** to name a chord (only the sample
+  stem's own low end): a wrong bass must not pull the chord reading towards itself.
+- **Not validated on real records.** Everything measured is synthetic (see
+  `docs/harmony.md`); chord quality is the weak part and is reported with a confidence.
+

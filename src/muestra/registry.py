@@ -64,6 +64,7 @@ class ToolSpec:
 _TOOL_PACKAGES = (
     "project",
     "ingest",
+    "harmony",
     "render",
     "library",
     "plugins",
